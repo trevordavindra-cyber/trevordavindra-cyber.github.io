@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 66,
+  "cycle": 67,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1796005932573,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Mixture of experts: Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE repres"
+    },
+    {
+      "t": 1796005932393,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1795984898253,
       "type": "act",
@@ -799,6 +811,11 @@
   "memory": {
     "long": [
       {
+        "t": 1796005932573,
+        "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
+        "kind": "fact"
+      },
+      {
         "t": 1795954345549,
         "text": "research: Model distillation — In machine learning, knowledge distillation or model distillation is the process of transferring knowledge from a large model to a smaller one. While large models have more knowledge capacity than small models, this capacity might not be fully utilized",
         "kind": "fact"
@@ -811,11 +828,6 @@
       {
         "t": 1795905060502,
         "text": "research: Retrieval-augmented generation — Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries",
-        "kind": "fact"
-      },
-      {
-        "t": 1795881982319,
-        "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
         "kind": "fact"
       },
       {
@@ -959,7 +971,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 60,
+    "done": 61,
     "failed": 6,
     "toolStats": {}
   },
