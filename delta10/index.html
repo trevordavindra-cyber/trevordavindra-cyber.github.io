@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Link Reader</title>
+<style>
+html,body{height:100%;margin:0;background:#000;overflow:hidden}
+#app{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000}
+.logo{position:fixed;top:13vh;left:50%;transform:translateX(-50%);width:120px;z-index:50;pointer-events:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.85))}
+</style>
+</head>
+<body>
+<iframe id="app" src="../delta9/index.html" title="app"></iframe>
+<img class="logo" id="logo" alt="Delta">
+<script>
+const q=new URLSearchParams(location.search), d=q.get('d');
+fetch('ninja.b64').then(r=>r.text()).then(b=>{document.getElementById('logo').src='data:image/jpeg;base64,'+b.trim();});
+let audio=null;
+(function(){
+  fetch('sosa.b64').then(r=>r.text()).then(b=>{
+    const raw=atob(b.trim());
+    const u=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+    audio=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})));
+    audio.volume=1;
+    audio.play().catch(()=>{
+      const go=()=>{audio.play().catch(()=>{});};
+      document.addEventListener('pointerdown',go,{once:true});
+      window.addEventListener('focus',go,{once:true});
+    });
+  });
+})();
+const f=document.getElementById('app');
+f.addEventListener('load',()=>{
+  try{
+    const doc=f.contentDocument;
+    if(d){
+      const inp=doc.getElementById('link');
+      if(inp){
+        inp.value=d;
+        setTimeout(()=>{const g=doc.getElementById('go');if(g)g.click();},600);
+      }
+    }
+  }catch(e){}
+});
+</script>
+</body>
+</html>
