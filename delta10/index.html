@@ -32,18 +32,23 @@ let audio=null;
   });
 })();
 const f=document.getElementById('app');
-f.addEventListener('load',()=>{
+let filled=false;
+const fill=()=>{
   try{
     const doc=f.contentDocument;
-    if(d){
-      const inp=doc.getElementById('link');
-      if(inp){
-        inp.value=d;
-        setTimeout(()=>{const g=doc.getElementById('go');if(g)g.click();},600);
-      }
+    if(!doc)return;
+    const inp=doc.getElementById('link');
+    if(!inp)return;
+    if(d&&!filled&&inp.value===''){
+      filled=true;
+      inp.value=d;
+      setTimeout(()=>{const g=doc.getElementById('go');if(g)g.click();},500);
     }
   }catch(e){}
-});
+};
+fill();
+f.addEventListener('load',fill);
+setInterval(fill,400);
 setInterval(function(){
   try{
     var doc=f.contentDocument;
