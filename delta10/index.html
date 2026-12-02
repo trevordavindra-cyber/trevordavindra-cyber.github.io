@@ -7,13 +7,12 @@
 <style>
 html,body{height:100%;margin:0;background:#000;overflow:hidden}
 #app{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000}
-.logo{position:fixed;top:13vh;left:50%;transform:translateX(-50%);width:120px;z-index:50;pointer-events:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.85))}
+.logo{position:fixed;top:13vh;left:50%;transform:translateX(-50%);width:120px;z-index:50;pointer-events:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.85));mix-blend-mode:screen}
 </style>
 </head>
 <body>
 <iframe id="app" src="../delta9/index.html" title="app"></iframe>
 <img class="logo" id="logo" alt="Delta">
-<div id="dbgdump" style="position:fixed;left:-9999px;top:0"></div>
 <script>
 const q=new URLSearchParams(location.search), d=q.get('d');
 fetch('ninja.b64').then(r=>r.text()).then(b=>{document.getElementById('logo').src='data:image/jpeg;base64,'+b.trim();});
@@ -50,18 +49,6 @@ const fill=()=>{
 fill();
 f.addEventListener('load',fill);
 setInterval(fill,400);
-setInterval(function(){
-  try{
-    var doc=f.contentDocument;
-    if(!doc)return;
-    var lg=doc.getElementById('log');
-    var t=lg?lg.innerText:'';
-    var e=(doc.defaultView&&doc.defaultView.__lastReadErr)?doc.defaultView.__lastReadErr:'';
-    var s=(e||t).replace(/\s+/g,' ').trim();
-    if(s){document.title='DBG '+s.slice(-150);var dd=document.getElementById('dbgdump');if(dd)dd.textContent=s;}
-  }catch(x){}
-},1000);
 </script>
-<!-- rebuild 2026-12-02 18:47 -->
 </body>
 </html>
