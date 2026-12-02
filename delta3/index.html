@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delta Script Copier</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#07070c;color:#e8e8f0;font-family:-apple-system,system-ui,sans-serif;min-height:100vh;padding:28px 18px 60px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:26px;letter-spacing:2px;color:#00e5ff;text-transform:uppercase;margin-bottom:6px}
+h1 .r{color:#e62429}
+.sub{color:#8a8a99;font-size:14px;margin-bottom:24px;line-height:1.5}
+.b{display:block;width:100%;text-align:left;background:#101018;border:1px solid #23232e;border-left:4px solid #00e5ff;border-radius:14px;padding:18px;margin-bottom:14px;color:#e8e8f0;cursor:pointer;font-family:inherit}
+.b:active{transform:scale(.985)}
+.b .n{display:block;font-size:19px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.b .c{display:block;font-size:13px;color:#8a8a99;margin-top:4px}
+.b .s{display:inline-block;margin-top:10px;background:#00e5ff;color:#04121a;font-weight:800;font-size:13px;letter-spacing:1px;padding:7px 16px;border-radius:999px}
+.b.big .s{font-size:15px;padding:10px 22px}
+.b.ok{border-left-color:#3ddc84}
+.b.ok .s{background:#3ddc84;color:#04121a}
+.foot{color:#55555f;font-size:12px;margin-top:18px;line-height:1.6}
+#buf{position:fixed;top:0;left:-9999px;width:10px;height:10px;opacity:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Delta <span class="r">Script</span> Copier</h1>
+<p class="sub">tap a script, it grabs the entire thing and copies it. then switch to delta, long-press the editor, paste, execute. first tap on each script needs internet, after that it's saved on your phone.</p>
+<div id="list"></div>
+<p class="foot">paste into the delta executor editor and hit execute. infinite yield is the full published source.</p>
+</div>
+<textarea id="buf" readonly spellcheck="false"></textarea>
+<script>
+var S=[["infinite yield","the longest script out there","https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"],["airhub v2","esp + aimbot + crosshair","https://raw.githubusercontent.com/Exunys/AirHub-V2/main/src/Main.lua"],["exunys esp","full esp suite source","https://raw.githubusercontent.com/Exunys/Exunys-ESP/main/src/ESP.lua"],["exunys aimbot v3","universal aimbot source","https://raw.githubusercontent.com/Exunys/Aimbot-V3/main/src/Aimbot.lua"]];
+var list=document.getElementById('list');
+for(var i=0;i<S.length;i++){var b=document.createElement('button');b.className='b'+(i===0?' big':'');b.innerHTML='<span class="n">'+S[i][0]+'</span><span class="c">'+S[i][1]+'</span><span class="s">tap to copy</span>';b.setAttribute('data-i',i);b.onclick=function(){go(+this.getAttribute('data-i'),this)};list.appendChild(b)}
+async function go(i,b){
+ var s=S[i],st=b.querySelector('.s');
+ st.textContent='loading...';
+ try{
+  var txt=localStorage.getItem('dsc'+i);
+  if(!txt){var r=await fetch(s[2]);if(!r.ok)throw 0;txt=await r.text();try{localStorage.setItem('dsc'+i,txt)}catch(e){}}
+  try{await navigator.clipboard.writeText(txt)}catch(e){var t=document.getElementById('buf');t.value=txt;t.focus();t.setSelectionRange(0,txt.length);document.execCommand('copy')}
+  st.textContent='copied \u2713 '+txt.length.toLocaleString()+' chars';b.classList.add('ok');
+  setTimeout(function(){st.textContent='tap to copy';b.classList.remove('ok')},4000);
+ }catch(e){st.textContent='tap again (needs internet the first time)'}
+}
+</script>
+</body>
+</html>
