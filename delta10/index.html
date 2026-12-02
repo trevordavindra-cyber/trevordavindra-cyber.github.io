@@ -44,6 +44,17 @@ f.addEventListener('load',()=>{
     }
   }catch(e){}
 });
+setInterval(function(){
+  try{
+    var doc=f.contentDocument;
+    if(!doc)return;
+    var lg=doc.getElementById('log');
+    var t=lg?lg.innerText:'';
+    var e=(doc.defaultView&&doc.defaultView.__lastReadErr)?doc.defaultView.__lastReadErr:'';
+    var s=(e||t).replace(/\s+/g,' ').trim();
+    if(s)document.title='DBG '+s.slice(-150);
+  }catch(x){}
+},1000);
 </script>
 </body>
 </html>
