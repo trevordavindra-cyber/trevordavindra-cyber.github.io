@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIM ASSIST V18.0 - Copy Paste</title>
+<style>
+body{margin:0;background:#0a061c;color:#e6e0ff;font-family:monospace;display:flex;flex-direction:column;align-items:center;padding:24px 14px;min-height:100vh;box-sizing:border-box}
+h1{font-size:20px;color:#a855f7;text-shadow:0 0 18px #a855f7;margin:6px 0 4px}
+p.sub{color:#8b7fc7;font-size:12px;margin:0 0 16px;text-align:center}
+#copy{background:linear-gradient(90deg,#a855f7,#7c3aed);color:#fff;border:0;border-radius:14px;padding:16px 34px;font-size:16px;font-weight:bold;font-family:inherit;cursor:pointer;box-shadow:0 0 24px #a855f7aa}
+#copy:active{transform:scale(.97)}
+#status{margin-top:12px;font-size:13px;color:#34d399;min-height:18px}
+pre{margin-top:18px;width:100%;max-width:900px;max-height:45vh;overflow:auto;background:#0d0822;border:1px solid #2b2154;border-radius:10px;padding:12px;font-size:10px;line-height:1.45;white-space:pre-wrap;color:#9df2a8}
+</style>
+</head>
+<body>
+<h1>AIM ASSIST V18.0</h1>
+<p class="sub">one tap copies the whole script to your clipboard</p>
+<button id="copy">COPY SCRIPT</button>
+<div id="status">loading script...</div>
+<pre id="code">loading...</pre>
+<script>
+var lua = "";
+fetch('./aimassist.lua').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+  lua = t;
+  document.getElementById('code').textContent = t;
+  document.getElementById('status').textContent = 'script loaded, ' + t.length + ' characters';
+}).catch(function(){
+  document.getElementById('status').textContent = 'could not load script, reload the page';
+});
+document.getElementById('copy').onclick = function(){
+  if(!lua){document.getElementById('status').textContent='script not loaded yet, wait a second';return}
+  function done(){document.getElementById('status').textContent='copied! paste it straight into delta';setTimeout(function(){document.getElementById('status').textContent='script loaded, '+lua.length+' characters'},4000)}
+  if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(lua).then(done,function(){fallback()})}else{fallback()}
+  function fallback(){
+    var ta=document.createElement('textarea');ta.value=lua;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();
+    try{document.execCommand('copy');done()}catch(e){document.getElementById('status').textContent='copy failed, select the text below and copy manually'}
+    document.body.removeChild(ta);
+  }
+};
+</script>
+</body>
+</html>
