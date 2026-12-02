@@ -298,7 +298,6 @@ const read = async () => {
     log("client version ok: " + version, "ok");
     const metaResp = await api("session/metadata?ticket=" + encodeURIComponent(t),
       { headers: { "Accept": "application/json" } });
-    log("meta: " + JSON.stringify(metaResp).slice(0, 150), "t");
     if (metaResp && metaResp.success === false) {
       const msg = String(metaResp.message || metaResp.error || "").toLowerCase();
       if (/(invalid payload|expired|not found|invalid session|invalid ticket|does not exist)/.test(msg))
@@ -393,7 +392,7 @@ $("modal").addEventListener("click", e => { if (e.target === $("modal")) $("moda
 (function texcheck() {
   const img = new Image();
   img.onerror = () => $("globe").classList.add("notex");
-  img.src = getComputedStyle(document.querySelector(".globe-strip")).backgroundImage.replace(/^url(["']?/, "").replace(/["']?\)$/, "");
+  img.src = getComputedStyle(document.querySelector(".globe-strip")).backgroundImage.replace(/^url\(["']?/, "").replace(/["']?\)$/, "");
 })();
 (function autograb() {
   const looksLike = t => t && t.indexOf("auth.platorelay.com/a?d=") > -1;
