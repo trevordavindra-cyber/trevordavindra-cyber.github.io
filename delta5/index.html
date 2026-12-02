@@ -30,7 +30,7 @@ color:#fff;font-family:inherit;font-size:13px;letter-spacing:3px;font-weight:700
 .btn:active{transform:scale(.98)}
 .btn[disabled]{opacity:.5;cursor:wait}
 .btn2{background:#101828;border:1px solid #26314a;color:var(--cyan);margin-top:8px;font-size:11px;padding:9px;letter-spacing:2px}
-.log{font-size:10.5px;line-height:1.75;max-height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
+.log{font-size:10.5px;line-height:1.75;max-height:260px;overflow-y:auto;white-space:pre-wrap;word-break:break-all}
 .log .t{color:var(--dim)}
 .log .ok{color:#39d98a}.log .warn{color:#ffb02e}.log .err{color:var(--red)}.log .cy{color:var(--cyan)}
 .keywrap{display:none;text-align:center;padding:6px 0 2px}
@@ -137,11 +137,27 @@ const probeVersion = async (v) => {
     const m = await buildMeta(fake);
     const j = await api("session/step?ticket=" + encodeURIComponent(fake) + "&service=3",
       { method: "PUT", headers: hdrs(v), body: stepBody(m) });
-    return JSON.stringify(j).indexOf("outdated client") === -1;
-  } catch (e) { return false; }
+    const raw = JSON.stringify(j);
+    log("probe " + v + ": " + raw.slice(0, 90), "t");
+    return raw.indexOf("outdated client") === -1;
+  } catch (e) {
+    log("probe " + v + " threw: " + (e.message || e), "err");
+    return false;
+  }
 };
 const resolveVersion = async () => {
-  for (const c of CANDIDATES) if (await probeVersion(c)) return c;
+  let cands = [];
+  try {
+    const vj = await (await fetch("./version.json?t=" + Date.now())).json();
+    if (vj && vj.versions) cands = cands.concat(vj.versions);
+  } catch (e) { log("version.json: " + (e.message || e), "t"); }
+  cands = cands.concat(CANDIDATES);
+  const seen = {};
+  for (const c of cands) {
+    if (seen[c]) continue;
+    seen[c] = 1;
+    if (await probeVersion(c)) return c;
+  }
   log("auto-fetching current client version...", "warn");
   try {
     const html = await (await fetch(APP)).text();
@@ -152,9 +168,13 @@ const resolveVersion = async () => {
       const js = await (await fetch(jsUrl)).text();
       const found = [...new Set((js.match(/'(\d+\.\d+\.\d+)'/g) || []).map(s => s.slice(1, -1)))];
       log("candidates: " + found.join(", "), "t");
-      for (const c of found) if (await probeVersion(c)) { CANDIDATES.unshift(c); return c; }
+      for (const c of found) {
+        if (seen[c]) continue;
+        seen[c] = 1;
+        if (await probeVersion(c)) { CANDIDATES.unshift(c); return c; }
+      }
     }
-  } catch (e) {}
+  } catch (e) { log("version auto-fetch blocked: " + (e.message || e), "t"); }
   throw new Error("no working client version found, reader needs an update");
 };
 const decodeCallback = (u) => {
@@ -227,6 +247,11 @@ const read = async () => {
     if (t && t.bad === "linkvertise") throw new Error("that's an old linkvertise link. use the Receive the Key link from the current delta app (starts with auth.platorelay.com)");
     if (!t || t.bad) throw new Error("that doesn't look like a delta key link. open delta, tap Receive the Key, copy the link, paste it here");
     log("ticket loaded (" + t.length + " chars)", "t");
+    try {
+      const ping = await api("session/metadata?ticket=" + encodeURIComponent("x".repeat(64)),
+        { headers: { "Accept": "application/json" } });
+      log("api reachable: " + JSON.stringify(ping).slice(0, 70), "t");
+    } catch (e) { log("api unreachable: " + (e.message || e), "err"); }
     const version = await resolveVersion();
     $("ver").textContent = "CLIENT VERSION: " + version;
     log("client version ok: " + version, "ok");
