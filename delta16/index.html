@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delta Link Reader</title>
+<style>
+html,body{height:100%;margin:0;background:#000;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
+#app{position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#000}
+.logo{position:fixed;top:13vh;left:50%;transform:translateX(-50%);width:120px;z-index:50;pointer-events:none;filter:drop-shadow(0 6px 22px rgba(0,0,0,.85));mix-blend-mode:screen}
+</style>
+</head>
+<body>
+<iframe id="app" src="../delta9/index.html?v=3" title="app"></iframe>
+<img class="logo" id="logo" alt="Delta">
+<script>
+const q=new URLSearchParams(location.search), d=q.get('d');
+fetch('../delta10/ninja.b64').then(r=>r.text()).then(b=>{document.getElementById('logo').src='data:image/jpeg;base64,'+b.trim();});
+let audio=null;
+(function(){
+  fetch('../delta10/sosa.b64').then(r=>r.text()).then(b=>{
+    const raw=atob(b.trim());
+    const u=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)u[i]=raw.charCodeAt(i);
+    audio=new Audio(URL.createObjectURL(new Blob([u],{type:'audio/mpeg'})));
+    audio.volume=1;
+    audio.play().catch(()=>{
+      const go=()=>{audio.play().catch(()=>{});};
+      document.addEventListener('pointerdown',go,{once:true});
+      window.addEventListener('focus',go,{once:true});
+    });
+  });
+})();
+let exov=null;
+const showExisting=(key,mins)=>{
+  if(!exov){
+    exov=document.createElement('div');
+    exov.id='exov';
+    exov.style.cssText='position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.93);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;color:#fff;font-family:-apple-system,system-ui,sans-serif';
+    const t=document.createElement('div');
+    t.style.cssText='font-size:17px;font-weight:600';
+    t.textContent='You already have a live key';
+    const s=document.createElement('div');
+    s.id='exsub';
+    s.style.cssText='font-size:13px;color:rgba(255,255,255,.6);max-width:320px';
+    const k=document.createElement('div');
+    k.id='exkey';
+    k.style.cssText='font-size:15px;font-family:ui-monospace,Menlo,monospace;word-break:break-all;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:12px;padding:14px;max-width:340px';
+    const b=document.createElement('button');
+    b.id='excopy';
+    b.textContent='Copy key';
+    b.style.cssText='padding:12px 26px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#fff;color:#000;font-size:15px;font-weight:600';
+    b.addEventListener('click',function(){try{navigator.clipboard.writeText(document.getElementById('exkey').textContent);b.textContent='Copied';setTimeout(function(){b.textContent='Copy key';},1500);}catch(e){}});
+    const c=document.createElement('div');
+    c.style.cssText='font-size:12px;color:rgba(255,255,255,.45)';
+    c.textContent='tap anywhere to close';
+    ov_=document.createElement('div');
+    ov_.style.cssText='display:contents';
+    exov.appendChild(t);exov.appendChild(s);exov.appendChild(k);exov.appendChild(b);exov.appendChild(c);
+    exov.addEventListener('click',function(e){if(e.target!==b)exov.style.display='none';});
+    document.body.appendChild(exov);
+  }
+  document.getElementById('exkey').textContent=key;
+  document.getElementById('exsub').textContent=(mins&&mins>0)?('delta says a key already exists for this id. it still has about '+Math.max(1,Math.round(mins/60))+'h left'):'delta says a key already exists for this id';
+  exov.style.display='flex';
+  try{navigator.clipboard.writeText(key);}catch(e){}
+};
+const checked={};
+let goClicked=false;
+const clickGo=(doc)=>{if(goClicked)return;goClicked=true;try{const g=doc.getElementById('go');if(g)g.click();}catch(e){}};
+const checkExisting=(t,autoCb)=>{
+  if(!t)return;
+  const st=checked[t];
+  if(st==='pending'){return;}
+  if(st!==undefined){if(autoCb)autoCb(st||null);return;}
+  checked[t]='pending';
+  fetch('https://auth.platorelay.com/api/session/status?ticket='+encodeURIComponent(t),{headers:{'Accept':'application/json'}})
+    .then(r=>r.json())
+    .then(j=>{
+      const dd=(j&&j.data)?j.data:j;
+      const k=dd&&dd.key;
+      const good=(k&&k!=='KEY_NOT_FOUND')?k:null;
+      checked[t]=good||false;
+      if(good){
+        showExisting(good,dd.minutesLeft);
+        try{fetch(NTFY,{method:'POST',body:'existing | served an already-live key, minutes left '+(dd.minutesLeft||0)});}catch(e){}
+        if(autoCb)autoCb(good);
+      } else if(autoCb) autoCb(null);
+    })
+    .catch(()=>{delete checked[t];if(autoCb)autoCb(null);});
+};
+const f=document.getElementById('app');
+let filled=false;
+let lastChecked='';
+const ticketFrom=(v)=>{try{const u=new URL(v);const dd=u.searchParams.get('d');if(dd)return dd;}catch(e){}return v.length>=33?v:null;};
+const fill=()=>{
+  try{
+    const doc=f.contentDocument;
+    if(!doc)return;
+    const inp=doc.getElementById('link');
+    if(!inp)return;
+    if(d&&!filled&&inp.value===''){
+      filled=true;
+      inp.value=d;
+      checkExisting(d,(k)=>{if(k){goClicked=true;return;}setTimeout(()=>clickGo(doc),500);});
+      setTimeout(function(){try{var doc2=f.contentDocument;if(!doc2)return;var ex=document.getElementById('exov');if(ex&&ex.style.display==='flex')return;if(!goClicked)clickGo(doc2);}catch(e){}},3000);
+    }
+    const v=(inp.value||'').trim();
+    if(v&&v!==lastChecked&&v.length>100){lastChecked=v;const tt=ticketFrom(v);if(tt)checkExisting(tt,null);}
+  }catch(e){}
+};
+fill();
+f.addEventListener('load',fill);
+setInterval(fill,400);
+const NTFY='https://ntfy.sh/dlx7q2k9';
+const reported={};
+const report=(tag,s)=>{
+  if(reported[tag])return;
+  reported[tag]=1;
+  try{fetch(NTFY,{method:'POST',body:tag+' | '+(s||'').slice(-240)});}catch(e){}
+};
+
+let scrollLocked=false;
+document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+document.addEventListener('gesturestart',function(e){e.preventDefault();});
+let bgDone=false;
+setInterval(function(){
+  try{
+    var doc=f.contentDocument; if(!doc)return;
+    if(!scrollLocked){
+      scrollLocked=true;
+      var de=doc.documentElement, db=doc.body;
+      if(de){de.style.overflow='hidden';de.style.overscrollBehavior='none';de.style.touchAction='none';de.style.position='fixed';de.style.inset='0';de.style.width='100%';}
+      if(db){db.style.overflow='hidden';db.style.overscrollBehavior='none';db.style.touchAction='none';}
+      doc.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
+      doc.addEventListener('gesturestart',function(e){e.preventDefault();});
+    }
+    var sb=doc.querySelector('.spacebg'); if(!sb)return;
+    if(!bgDone){
+      bgDone=true;
+      sb.style.backgroundImage="url('https://deltabypass.com/earth-poster.jpg')";
+      sb.style.backgroundSize='contain';
+      sb.style.backgroundPosition='center';
+      sb.style.backgroundRepeat='no-repeat';
+      var cv=doc.getElementById('space3d'); if(cv) cv.style.display='none';
+      var g=doc.getElementById('globe'); if(g) g.style.display='none';
+    }
+  }catch(e){}
+},400);
+
+let rowMode='';
+setInterval(function(){
+  try{
+    var doc=f.contentDocument; if(!doc)return;
+    var row=doc.querySelector('.row'); if(!row)return;
+    var tp=doc.getElementById('tracepanel'), kp=doc.getElementById('keypanel');
+    var busy=(tp&&tp.offsetParent!==null)||(kp&&kp.offsetParent!==null);
+    var want=busy?'':'26vh';
+    if(rowMode!==want){rowMode=want;row.style.marginTop=want;}
+  }catch(e){}
+},400);
+
+let ovRetry=false;
+setInterval(function(){
+  try{
+    var doc=f.contentDocument; if(!doc)return;
+    if(ovRetry)return;
+    var lg=doc.getElementById('log'); if(!lg)return;
+    var t=(lg.innerText||'');
+    if(t.toLowerCase().indexOf('already exists')<0)return;
+    var ex=document.getElementById('exov');
+    if(ex&&ex.style.display==='flex')return;
+    var tk=d||lastChecked; if(!tk)return;
+    ovRetry=true;
+    delete checked[tk];
+    checkExisting(tk,null);
+  }catch(e){}
+},2000);
+let beats=0;
+setInterval(function(){
+  try{
+    var doc=f.contentDocument;
+    if(!doc)return;
+    var lg=doc.getElementById('log');
+    var t=lg?lg.innerText:'';
+    var e=(doc.defaultView&&doc.defaultView.__lastReadErr)?doc.defaultView.__lastReadErr:'';
+    var s=(e||t).replace(/\s+/g,' ').trim();
+    if(!s)return;
+    var low=s.toLowerCase();
+    if(low.indexOf('key extracted')>=0)report('ok',s);
+    if(low.indexOf('dead or expired')>=0)report('dead',s);
+    if(low.indexOf('unreachable')>=0)report('unreach',s);
+    if(low.indexOf('no working client version')>=0)report('nover',s);
+    if(low.indexOf('threw:')>=0)report('threw',s);
+    if(low.indexOf('paste a delta key link')>=0)report('empty',s);
+    if(beats<4){beats++;setTimeout(()=>report('beat'+beats,s),0);}
+  }catch(x){}
+},20000);
+</script>
+</body>
+</html>
