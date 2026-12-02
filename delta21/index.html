@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>AIM ASSIST V18.0</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{background:#06040f;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:#eae6ff;overscroll-behavior:none;touch-action:pan-y;min-height:100%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+radial-gradient(900px 500px at 8% 100%,rgba(109,40,217,.38),transparent 65%),
+radial-gradient(1000px 600px at 95% 0%,rgba(37,99,235,.4),transparent 60%),
+radial-gradient(600px 600px at 50% 40%,rgba(76,29,149,.15),transparent 70%),
+linear-gradient(165deg,#0a0622,#050310 55%,#090520)}
+#win{max-width:1252px;margin:10px auto;border:1px solid #32215f;border-radius:18px;overflow:hidden;background:rgba(8,5,22,.86);box-shadow:0 0 70px rgba(109,40,217,.3),inset 0 0 60px rgba(30,15,70,.3)}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#6d28d9;border-radius:4px}
+body[data-theme]{--acc:#a855f7;--acc2:#7c3aed;--cy:#22d3ee;--on:#a855f7;--glow:rgba(168,85,247,.4);--panel:#131030;--panel2:#100c28;--line:#2b2154}
+body[data-theme="matrix"]{--acc:#22c55e;--acc2:#15803d;--cy:#4ade80;--glow:rgba(34,197,94,.4);--panel:#0e1f14;--panel2:#0a170e;--line:#1e4230}
+body[data-theme="ocean"]{--acc:#0ea5e9;--acc2:#0369a1;--cy:#67e8f9;--glow:rgba(14,165,233,.4);--panel:#0c1a2e;--panel2:#0a1424;--line:#1e3a5c}
+body[data-theme="cyberpunk"]{--acc:#ec4899;--acc2:#be185d;--cy:#22d3ee;--glow:rgba(236,72,153,.4);--panel:#2a0e2c;--panel2:#200a22;--line:#57194e}
+body[data-theme="sunset"]{--acc:#f97316;--acc2:#c2410c;--cy:#fbbf24;--glow:rgba(249,115,22,.4);--panel:#2a150c;--panel2:#1f100a;--line:#5c2e18}
+body[data-theme="minimal"]{--acc:#94a3b8;--acc2:#64748b;--cy:#cbd5e1;--glow:rgba(148,163,184,.3);--panel:#1a1e26;--panel2:#141820;--line:#2e3440}
+#topbar{position:relative;display:flex;align-items:center;height:62px;padding:0 16px;background:rgba(11,7,30,.92);border-bottom:1px solid var(--line)}
+#topdash{position:absolute;top:2px;right:110px;width:26px;height:3px;border-radius:2px;background:#6d5fb0;opacity:.8}
+.brand{display:flex;align-items:center;gap:10px}
+.bicon{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#4c1d95);display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 0 16px var(--glow)}
+.bname{font-style:italic;font-weight:800;font-size:21px;line-height:1;background:linear-gradient(90deg,#fff,var(--acc) 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bsub{font-size:8px;letter-spacing:2.4px;color:#8b7fc7;margin-top:3px;font-weight:600}
+.bver{font-size:12px;color:#c4b5fd;border:1px solid #4c3a8a;border-radius:6px;padding:2px 7px;font-style:italic;font-weight:700;margin-left:2px}
+nav{display:flex;gap:8px;margin-left:22px}
+.nv{display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:10px;font-size:12.5px;font-weight:600;color:#cfc8f5;background:rgba(255,255,255,.02);border:1px solid transparent;cursor:pointer}
+.nv.on{background:rgba(124,58,237,.14);border-color:var(--acc);color:#fff;box-shadow:0 0 14px rgba(124,58,237,.35)}
+.tright{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:11.5px}
+.tright .k{color:#9ca3af;font-weight:400}
+.tright .v{color:#4ade80;font-weight:700}
+.fpsv{color:#4ade80;font-weight:700}
+#clock{color:#cfc8f5;font-weight:600;font-variant-numeric:tabular-nums}
+.gear,.closeb{color:#8b7fc7;cursor:pointer;font-size:14px}.gear:hover,.closeb:hover{color:#fff}
+#lay{display:grid;grid-template-columns:248px 1fr 248px;gap:13px;padding:13px}
+#midcol{display:flex;flex-direction:column;gap:13px;min-width:0}
+#rightcol{display:flex;flex-direction:column;gap:13px}
+#leftcol{display:flex;flex-direction:column;gap:13px}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:13px}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.ph .chip{width:24px;height:24px;border-radius:7px;background:rgba(124,58,237,.16);display:flex;align-items:center;justify-content:center;font-size:12px;border:1px solid rgba(124,58,237,.3)}
+.ph b{font-size:13px}
+.psub{font-size:9.5px;color:#8b7fc7;margin:2px 0 10px 32px}
+#prof{display:flex;gap:10px;align-items:center}
+#avat{width:54px;height:54px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 14px var(--glow);overflow:hidden;background:radial-gradient(circle at 50% 35%,#2a2150,#120d28);flex:0 0 auto}
+#prof .nm{font-weight:700;font-size:14px}
+#prof .pr{font-size:10.5px;color:#eab308;margin-top:2px}
+.lvwrap{display:flex;align-items:center;gap:8px;font-size:9.5px;color:#8b7fc7;margin-top:11px}
+.lvbar{flex:1;height:5px;background:#241448;border-radius:4px;overflow:hidden}
+.lvbar i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--acc2),var(--cy));border-radius:4px}
+#snav .sn{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;font-size:12.5px;color:#cfc8f5;cursor:pointer;background:transparent;border:none;text-align:left;margin-bottom:1px}
+#snav .sn .ic{width:16px;text-align:center}
+#snav .sn.on{background:linear-gradient(90deg,var(--acc2),var(--acc));color:#fff;font-weight:700;box-shadow:0 0 14px var(--glow)}
+#snav .sn.on .ar{margin-left:auto;font-size:10px}
+.fhd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fhd b{font-size:12px}
+.fhd span{font-size:10px;color:#8b7fc7}
+.feat{display:flex;align-items:center;gap:8px;font-size:11px;color:#d8d2f7;padding:2.5px 0}
+.feat .d{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e;flex:0 0 auto}
+#mrow{display:flex;gap:9px;align-items:center;margin-bottom:9px}
+#thumb{width:40px;height:40px;border-radius:9px;background:
+radial-gradient(30px 22px at 30% 30%,#f472b6,transparent),
+radial-gradient(34px 26px at 70% 70%,#7c3aed,transparent),
+linear-gradient(135deg,#3b0764,#831843);flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:6px}
+#thumb i{width:3px;background:#fff;border-radius:2px;height:5px}
+#music.playing #thumb i{animation:eqb .8s ease-in-out infinite}
+#thumb i:nth-child(2){animation-delay:.15s}#thumb i:nth-child(3){animation-delay:.3s}
+@keyframes eqb{0%,100%{height:5px}50%{height:15px}}
+.mlb{font-size:9px;color:#8b7fc7}
+#track{font-size:11.5px;color:#fff;font-weight:600}
+.mctl{display:flex;justify-content:center;gap:22px;font-size:15px;color:#cfc8f5;margin:4px 0 2px}
+.mctl span{cursor:pointer}.mctl span:hover{color:var(--cy)}
+#tag{margin-top:8px;text-align:center;font-size:10.5px;color:#6d5fb0;font-style:italic}
+#crownc{text-align:center;margin-top:6px;color:var(--acc);font-size:17px;cursor:pointer;filter:drop-shadow(0 0 6px var(--glow))}
+#herorow{display:grid;grid-template-columns:1fr 250px;gap:13px}
+#hero{position:relative;height:262px;border-radius:14px;overflow:hidden;border:1px solid #32215f;background:linear-gradient(115deg,#0d0a2e 0%,#131040 40%,#1b1152 100%)}
+#hero svg.art{position:absolute;inset:0;width:100%;height:100%}
+#hero .htxt{position:absolute;left:47%;top:34px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#hero .htxt h1{font-style:italic;font-size:27px;letter-spacing:.5px}
+#hero .htxt h1 b{background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+#hero .htxt h2{font-size:11px;letter-spacing:5px;color:#c4b5fd;margin-top:5px;font-weight:600}
+#hero .htxt p{font-size:10.5px;color:#a78bfa;margin-top:8px}
+#launch{position:absolute;left:49%;top:148px;padding:11px 26px;border:none;border-radius:24px;font-weight:800;font-size:13px;color:#fff;cursor:pointer;background:linear-gradient(90deg,#7c3aed,#06b6d4);box-shadow:0 0 26px var(--glow);display:flex;align-items:center;gap:8px}
+#launch:active{transform:scale(.96)}
+#qcol{display:flex;flex-direction:column;gap:13px}
+#qs .row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:12px;color:#d8d2f7}
+#qs .row .l{display:flex;gap:8px;align-items:center}
+#gstat .st{font-size:13px;font-weight:800;color:#fbbf24;margin:2px 0 4px}
+#gstat .gs2{font-size:10.5px;color:#8b7fc7}
+.tg{width:38px;height:20px;border-radius:12px;background:#2a2050;border:1px solid #3b2a6e;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.tg i{position:absolute;top:2px;left:2.5px;width:15px;height:15px;border-radius:50%;background:#8b7fc7;transition:all .2s}
+.tg.on{background:var(--on);box-shadow:0 0 10px var(--glow)}
+.tg.on i{left:19.5px;background:#fff}
+.tg.cy{--on:#22d3ee}
+.tg.cy.on{background:#22d3ee;box-shadow:0 0 10px rgba(34,211,238,.5)}
+#thgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.th{position:relative;height:74px;border-radius:10px;border:2px solid transparent;cursor:pointer;overflow:hidden}
+.th.on{border-color:#fff;box-shadow:0 0 10px rgba(255,255,255,.35)}
+.th .tl{position:absolute;left:0;right:0;bottom:0;padding:3px 0;text-align:center;font-size:9px;font-weight:700;color:#fff;background:rgba(0,0,0,.45);z-index:2}
+.th .art{position:absolute;inset:0}
+.th.darkneon .art{background:radial-gradient(60px 44px at 30% 35%,#7c3aed,transparent),linear-gradient(135deg,#0b0624,#1e1b4b)}
+.th.matrix .art{background:radial-gradient(50px 40px at 50% 45%,#166534,transparent),repeating-linear-gradient(90deg,#052e16 0 3px,#0a4218 3px 6px)}
+.th.ocean .art{background:radial-gradient(60px 44px at 40% 40%,#0284c7,transparent),linear-gradient(135deg,#082f49,#0c4a6e)}
+.th.cyberpunk .art{background:radial-gradient(60px 44px at 45% 45%,#db2777,transparent),linear-gradient(135deg,#1a0320,#500724)}
+.th.sunset .art{background:radial-gradient(60px 44px at 50% 70%,#ea580c,transparent),radial-gradient(40px 30px at 30% 30%,#f59e0b,transparent),linear-gradient(180deg,#1c0a02,#7c2d12)}
+.th.minimal .art{background:conic-gradient(from 210deg at 50% 60%,#e2e8f0,#94a3b8,#cbd5e1,#64748b,#e2e8f0)}
+#applyrow{display:flex;gap:8px;margin-top:11px}
+#applyT{flex:1;padding:10px 0;border:none;border-radius:10px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--acc2),var(--acc));box-shadow:0 0 16px var(--glow)}
+#tset{width:40px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:#8b7fc7;font-size:15px;cursor:pointer}
+#tabs{display:flex;gap:10px}
+.tb{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 0;border-radius:12px;font-size:13px;font-weight:600;color:#cfc8f5;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);cursor:pointer}
+.tb.on{background:linear-gradient(90deg,var(--acc2),var(--acc));color:#fff;font-weight:800;box-shadow:0 0 18px var(--glow);border-color:transparent}
+#main4{display:grid;grid-template-columns:1.02fr 1.02fr 1.02fr 1fr;gap:13px;align-items:stretch}
+#main4 .card{padding:12px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:5.5px 0;font-size:11.5px;color:#d8d2f7}
+.row .l{display:flex;gap:8px;align-items:center}
+.row .ic{width:16px;text-align:center;font-size:12px;opacity:.9}
+.sl{margin:3px 0 8px;padding-left:24px}
+.sl .lab{display:flex;justify-content:space-between;font-size:10.5px;color:#b9aef0;margin-bottom:5px;padding-right:2px}
+.sl .lab b{color:#fff;font-variant-numeric:tabular-nums;font-size:11.5px}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:3px;background:linear-gradient(90deg,var(--cy) 0%,var(--cy) 30%,#241448 30%);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:#e0f2fe;box-shadow:0 0 8px var(--cy);cursor:pointer;border:1px solid var(--cy)}
+select{background:#1a1040;color:#e8e4ff;border:1px solid #3b2a6e;border-radius:7px;padding:5px 9px;font-size:11px;outline:none;cursor:pointer}
+#fovwrap{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}
+#fovwrap .fl{font-size:10px;color:#8b7fc7}
+#fovwrap .fl b{display:block;color:var(--cy);font-size:15px;text-align:center;margin-top:2px}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:4.5px 0;font-size:11.5px;color:#d8d2f7}
+.sw .l{display:flex;gap:8px;align-items:center}
+.sw i{width:30px;height:15px;border-radius:4px;border:1px solid rgba(255,255,255,.15);display:inline-block}
+#plcol{display:flex;flex-direction:column;gap:13px}
+.abtn{width:100%;padding:10px 0;border:none;border-radius:10px;font-weight:800;font-size:12.5px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--acc2),var(--acc));box-shadow:0 0 16px var(--glow);display:flex;align-items:center;justify-content:center;gap:7px}
+.abtn:active{transform:scale(.97)}
+#brow{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}
+#brow .card{padding:12px}
+.sc{display:flex;align-items:center;justify-content:space-between;padding:6.5px 0;font-size:11.5px;color:#d8d2f7;border-bottom:1px solid rgba(59,42,110,.35)}
+.sc:last-of-type{border-bottom:none}
+.sc .go{width:22px;height:22px;border-radius:6px;border:1px solid var(--acc);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:9px;cursor:pointer;background:rgba(124,58,237,.08)}
+.sc .go:hover{background:var(--acc);color:#fff}
+#logsbox{font-size:10px;font-family:ui-monospace,Menlo,monospace;max-height:128px;overflow-y:auto;touch-action:pan-y;background:rgba(8,5,22,.5);border-radius:8px;padding:7px 8px;margin-bottom:8px}
+#logsbox div{padding:1.5px 0;color:#4ade80;white-space:nowrap}
+#logsbox .t{color:#8b7fc7}
+#bot{display:flex;align-items:center;gap:12px;height:46px;padding:0 16px;background:rgba(11,7,30,.92);border-top:1px solid var(--line);font-size:10.5px;color:#8b7fc7}
+#bot .mid{flex:1;text-align:center;letter-spacing:1.5px;color:#6d5fb0;font-weight:600}
+#vol{-webkit-appearance:none;width:100px;height:4px;background:#241448;border-radius:3px}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--cy)}
+#uisound{display:flex;align-items:center;gap:5px;cursor:pointer;color:#d8d2f7}
+#clickbar{position:sticky;bottom:10px;margin:12px auto 14px;width:560px;max-width:92vw;display:flex;align-items:center;gap:12px;background:rgba(13,8,34,.95);border:1px solid #34206e;border-radius:26px;padding:8px 16px;font-size:10.5px;color:#cfc8f5;box-shadow:0 0 26px rgba(109,40,217,.45);z-index:50}
+#cspill{display:flex;align-items:center;gap:6px;background:#0b0624;border:1px solid #3b2a6e;border-radius:16px;padding:4px 10px;font-weight:600}
+#cspill b{color:#4ade80}
+#prog2{flex:1;height:4px;background:#241448;border-radius:3px;position:relative;min-width:90px}
+#prog2 i{position:absolute;left:0;top:0;height:100%;width:45%;background:linear-gradient(90deg,var(--acc),var(--cy));border-radius:3px}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-6px);background:rgba(20,12,52,.95);border:1px solid var(--acc);color:#fff;font-size:12px;padding:8px 16px;border-radius:10px;opacity:0;transition:all .25s;z-index:70;pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#reopen{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:none;padding:10px 22px;border-radius:24px;background:linear-gradient(90deg,var(--acc2),var(--cy));color:#fff;font-weight:800;font-size:12px;border:none;cursor:pointer;box-shadow:0 0 24px var(--glow);z-index:60}
+body.min #win{display:none}
+body.min #reopen{display:block}
+</style></head>
+<body data-theme="darkneon">
+<div id="win">
+  <div id="topbar">
+    <div id="topdash"></div>
+    <div class="brand">
+      <div class="bicon">👑</div>
+      <div><div style="display:flex;align-items:center;gap:8px"><span class="bname">AIM ASSIST</span><span class="bver">V18.0</span></div><div class="bsub">ULTIMATE HACK SUITE</div></div>
+    </div>
+    <nav>
+      <div class="nv on">🏠 Home</div><div class="nv">📜 Scripts</div><div class="nv">⚙️ Settings</div><div class="nv">🎨 Themes</div><div class="nv">📊 Logs</div><div class="nv">ℹ️ Info</div>
+    </nav>
+    <div class="tright"><span><span class="k">Game: </span><span class="v" id="gdet">Not Detected</span></span><span><span class="k">FPS: </span><span class="fpsv" id="fps">144</span> <span style="color:#4ade80">✓</span></span><span id="clock">4:23 PM</span><span class="gear" id="minb">⚙️</span><span class="closeb" id="closeb">✕</span></div>
+  </div>
+
+  <div id="lay">
+    <div id="leftcol">
+      <div class="card" id="profcard">
+        <div id="prof">
+          <div id="avat"><svg viewBox="0 0 64 64" width="50" height="50"><rect width="64" height="64" fill="#151031"/><circle cx="32" cy="27" r="12.5" fill="#2a2150"/><path d="M13 64c2-15 10-21 19-21s17 6 19 21z" fill="#221a44"/><path d="M18 21c2-10 9-14 14-14s12 4 14 14c-5-4-9-6-14-6s-9 2-14 6z" fill="#0d0a20"/><circle cx="26.5" cy="27" r="2.4" fill="#22d3ee"/><circle cx="37.5" cy="27" r="2.4" fill="#22d3ee"/><path d="M27 34h10l-5 4z" fill="#170f33"/></svg></div>
+          <div><div class="nm">Trevor Singh</div><div class="pr">👑 Premium User</div></div>
+        </div>
+        <div class="lvwrap"><span>Lv. 18</span><div class="lvbar"><i></i></div><span>72%</span></div>
+      </div>
+      <div class="card" id="snav" style="padding:8px">
+        <button class="sn on" data-go="combat"><span class="ic">🏠</span>Home<span class="ar">›</span></button>
+        <button class="sn" data-go="combat"><span class="ic">⚔️</span>Combat</button>
+        <button class="sn" data-go="aimbot"><span class="ic">🎯</span>Aimbot</button>
+        <button class="sn" data-go="esp"><span class="ic">👁️</span>ESP</button>
+        <button class="sn" data-go="visuals"><span class="ic">🖥️</span>Visuals</button>
+        <button class="sn" data-go="movement"><span class="ic">🏃</span>Movement</button>
+        <button class="sn" data-go="world"><span class="ic">🌐</span>World</button>
+        <button class="sn" data-go="player"><span class="ic">👤</span>Player</button>
+        <button class="sn" data-go="teleports"><span class="ic">📍</span>Teleports</button>
+        <button class="sn" data-go="scripts"><span class="ic">🧩</span>Misc</button>
+        <button class="sn" data-go="logs"><span class="ic">⚙️</span>Settings</button>
+      </div>
+      <div class="card" id="feat">
+        <div class="fhd"><b>✳ Active Features</b><span>12/12</span></div>
+        <div id="featlist"></div>
+      </div>
+      <div class="card" id="music">
+        <div class="fhd"><b>Now Playing</b><span>12/12</span></div>
+        <div id="mrow"><div id="thumb"><i></i><i></i><i></i></div><div><div class="mlb">Now Playing</div><div id="track">Night Drive</div></div></div>
+        <div class="mctl"><span id="mprev">⏮</span><span id="mplay">▶</span><span id="mnext">⏭</span></div>
+        <div id="tag">Better. Faster. Stronger.</div>
+        <div id="crownc">👑</div>
+      </div>
+    </div>
+
+    <div id="midcol">
+      <div id="herorow">
+        <div id="hero">
+          <svg class="art" viewBox="0 0 760 262" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="bg1" cx="0.2" cy="0.75" r="0.8"><stop offset="0" stop-color="#4c1d95" stop-opacity=".55"/><stop offset="1" stop-color="#4c1d95" stop-opacity="0"/></radialGradient>
+              <radialGradient id="bg2" cx="0.45" cy="0.1" r="0.7"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".5"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></radialGradient>
+              <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#67e8f9" stop-opacity="0"/><stop offset=".5" stop-color="#67e8f9" stop-opacity=".8"/><stop offset="1" stop-color="#67e8f9" stop-opacity="0"/></linearGradient>
+              <linearGradient id="arc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+              <filter id="gl"><feGaussianBlur stdDeviation="4"/></filter>
+            </defs>
+            <rect width="760" height="262" fill="#100c33"/>
+            <rect width="760" height="262" fill="url(#bg2)"/>
+            <rect width="760" height="262" fill="url(#bg1)"/>
+            <rect x="60" y="0" width="4" height="262" fill="url(#beam)" opacity=".7"/>
+            <rect x="150" y="0" width="2.5" height="262" fill="url(#beam)" opacity=".45"/>
+            <rect x="330" y="0" width="3" height="262" fill="url(#beam)" opacity=".4"/>
+            <rect x="640" y="0" width="2.5" height="262" fill="url(#beam)" opacity=".5"/>
+            <path d="M0 210 Q 120 150 260 190 T 520 170 T 760 200" stroke="url(#arc1)" stroke-width="2.5" fill="none" opacity=".6" filter="url(#gl)"/>
+            <path d="M40 240 Q 200 190 380 230 T 760 235" stroke="#7c3aed" stroke-width="1.5" fill="none" opacity=".4" filter="url(#gl)"/>
+            <path d="M0 120 Q 140 70 300 110 T 620 90 T 760 120" stroke="#22d3ee" stroke-width="1.5" fill="none" opacity=".3" filter="url(#gl)"/>
+            <g opacity=".95">
+              <path d="M96 262 C 92 190 100 130 130 96 C 152 72 186 62 208 66 C 236 71 258 92 266 122 C 274 152 272 210 268 262 Z" fill="#181233"/>
+              <path d="M130 96 C 152 72 186 62 208 66 C 236 71 258 92 266 122 L 258 124 C 244 96 224 82 204 80 C 178 78 152 88 136 106 Z" fill="#2a1f52"/>
+              <path d="M150 84 C 162 58 196 46 218 54 C 240 61 252 80 252 96 C 240 78 224 68 204 66 C 184 64 164 72 150 84 Z" fill="#0d0a20"/>
+              <path d="M148 90 L 156 62 L 168 84 L 178 52 L 192 80 L 204 46 L 216 76 L 230 52 L 238 84 L 250 68 L 250 96 C 236 76 220 66 202 64 C 182 62 162 74 148 90 Z" fill="#141029"/>
+              <ellipse cx="196" cy="112" rx="34" ry="30" fill="#0f0b26"/>
+              <circle cx="182" cy="110" r="4.5" fill="#67e8f9"/>
+              <circle cx="182" cy="110" r="9" fill="#22d3ee" opacity=".35" filter="url(#gl)"/>
+              <circle cx="212" cy="110" r="4.5" fill="#67e8f9"/>
+              <circle cx="212" cy="110" r="9" fill="#22d3ee" opacity=".35" filter="url(#gl)"/>
+              <path d="M170 92 C 180 84 196 82 210 86" stroke="#3b2a6e" stroke-width="2" fill="none"/>
+              <path d="M186 130 C 194 134 204 134 210 130" stroke="#2a1f52" stroke-width="2" fill="none"/>
+              <path d="M96 262 C 100 210 116 178 140 166 C 158 158 178 156 196 158 C 220 160 246 172 258 196 C 266 214 270 236 268 262 Z" fill="#141030"/>
+              <path d="M140 166 L 150 262 M 258 196 L 246 262 M 196 158 L 196 262" stroke="#241b4d" stroke-width="3" fill="none"/>
+              <path d="M120 210 C 140 200 158 206 172 218 C 158 226 138 226 120 210 Z" fill="#7c3aed" opacity=".7" filter="url(#gl)"/>
+              <path d="M228 216 C 244 206 258 208 266 218 C 254 230 238 230 228 216 Z" fill="#22d3ee" opacity=".6" filter="url(#gl)"/>
+              <path d="M104 250 C 130 236 160 240 186 254 M 236 244 C 250 236 262 238 270 248" stroke="url(#arc1)" stroke-width="2" fill="none" opacity=".8" filter="url(#gl)"/>
+              <path d="M112 190 C 130 178 152 176 170 184" stroke="#a855f7" stroke-width="1.6" fill="none" opacity=".8" filter="url(#gl)"/>
+            </g>
+            <circle cx="80" cy="60" r="1.6" fill="#c4b5fd" opacity=".8"/><circle cx="120" cy="34" r="1.2" fill="#67e8f9" opacity=".7"/><circle cx="300" cy="50" r="1.4" fill="#c4b5fd" opacity=".6"/><circle cx="420" cy="36" r="1.2" fill="#c4b5fd" opacity=".5"/><circle cx="600" cy="60" r="1.5" fill="#67e8f9" opacity=".6"/><circle cx="700" cy="100" r="1.2" fill="#c4b5fd" opacity=".5"/><circle cx="540" cy="140" r="1.3" fill="#c4b5fd" opacity=".4"/>
+          </svg>
+          <div class="htxt"><h1>AIM ASSIST <b>V18.0</b></h1><h2>THE ULTIMATE ADVANTAGE</h2><p>Dominate. Outplay. Be Unstoppable.</p></div>
+          <button id="launch">▷ LAUNCH GAME</button>
+        </div>
+        <div id="qcol">
+          <div class="card" id="qs">
+            <div class="ph"><div class="chip">⚡</div><b>Quick Settings</b></div>
+            <div style="height:8px"></div>
+            <div class="row"><span class="l"><span class="ic">⚡</span>Auto Enable</span><div class="tg cy on" data-f="Auto Enable"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🔔</span>Show Notifications</span><div class="tg cy on" data-f="Show Notifications"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🔊</span>Play Click Sounds</span><div class="tg cy on" data-f="Play Click Sounds"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🎯</span>Smooth Aim</span><div class="tg cy on" data-f="Smooth Aim"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🎵</span>UI Sound Effects</span><div class="tg cy on" data-f="UI Sound Effects"><i></i></div></div>
+          </div>
+          <div class="card" id="gstat">
+            <div class="ph"><div class="chip">🎮</div><b>Game Status</b></div>
+            <div class="st" id="gstatv">Not In Game</div>
+            <div class="gs2">Join a game to activate features!</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tabs">
+        <div class="tb on" data-go="combat">⚔️ Combat</div><div class="tb" data-go="aimbot">🎯 Aimbot</div><div class="tb" data-go="esp">👁️ ESP</div><div class="tb" data-go="visuals">🖥️ Visuals</div><div class="tb" data-go="scripts">🧩 Misc</div>
+      </div>
+
+      <div id="main4">
+        <div class="card" id="pan-combat">
+          <div class="ph"><div class="chip">⚔️</div><b>Combat Tools</b></div><div class="psub">Enhance your combat experience</div>
+          <div class="row"><span class="l"><span class="ic">⚔️</span>Auto Parry</span><div class="tg on" data-f="Auto Parry"><i></i></div></div>
+          <div class="sl"><div class="lab">Parry delay (ms)<b>120</b></div><input type="range" min="0" max="500" value="120"></div>
+          <div class="row"><span class="l"><span class="ic">🛡️</span>Auto Block</span><div class="tg on" data-f="Auto Block"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🎯</span>Hitbox Expander</span><div class="tg on" data-f="Hitbox Expander"><i></i></div></div>
+          <div class="sl"><div class="lab">Size<b>2.5</b></div><input type="range" min="0" max="10" step="0.1" value="2.5"></div>
+          <div class="row"><span class="l"><span class="ic">🚫</span>No Recoil</span><div class="tg on" data-f="No Recoil"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">⚡</span>Fast Attack</span><div class="tg on" data-f="Fast Attack"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">♾️</span>Infinite Stamina</span><div class="tg on" data-f="Infinite Stamina"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🤖</span>Auto Farm</span><div class="tg" data-f="Auto Farm"><i></i></div></div>
+          <div class="sl"><div class="lab">Select Mob</div><select data-log="Mob target"><option>Nearest</option><option>Lowest HP</option><option>Farthest</option><option>Bosses</option></select></div>
+          <div class="row"><span class="l"><span class="ic">💀</span>Kill Aura</span><div class="tg" data-f="Kill Aura"><i></i></div></div>
+          <div class="sl"><div class="lab">Radius<b>15</b></div><input type="range" min="0" max="50" value="15"></div>
+        </div>
+
+        <div class="card" id="pan-aimbot">
+          <div class="ph"><div class="chip">🎯</div><b>Aimbot Settings</b></div><div class="psub">Perfect aim. Every time.</div>
+          <div class="row"><span class="l"><span class="ic">🎯</span>Enable Aimbot</span><div class="tg on" data-f="Aimbot"><i></i></div></div>
+          <div class="sl"><div class="lab">Aim Part</div><select data-log="Aim part"><option>Head</option><option>Torso</option><option>Nearest</option></select></div>
+          <div class="sl"><div class="lab">FOV<b id="fovval">120°</b></div><input type="range" id="fov" min="10" max="360" value="120"></div>
+          <div class="sl"><div class="lab">Smoothness<b>0.15</b></div><input type="range" min="0" max="100" value="15" data-smooth="1"></div>
+          <div class="row"><span class="l"><span class="ic">◎</span>Show FOV Circle</span><div class="tg cy on" data-f="FOV Circle"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">👁️</span>Visible Check</span><div class="tg on" data-f="Visible Check"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">👥</span>Ignore Team</span><div class="tg" data-f="Ignore Team"><i></i></div></div>
+          <div class="sl"><div class="lab">Aim Key</div><select data-log="Aim key"><option>Right Mouse</option><option>Left Mouse</option><option>E</option><option>Q</option></select></div>
+          <div id="fovwrap"><svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="36" fill="rgba(34,211,238,.06)" stroke="#22d3ee" stroke-width="1.4" stroke-dasharray="6 5"/><circle cx="46" cy="46" r="2.6" fill="#22d3ee"/><line x1="46" y1="33" x2="46" y2="41" stroke="#22d3ee" stroke-width="1.2"/><line x1="46" y1="51" x2="46" y2="59" stroke="#22d3ee" stroke-width="1.2"/><line x1="33" y1="46" x2="41" y2="46" stroke="#22d3ee" stroke-width="1.2"/><line x1="51" y1="46" x2="59" y2="46" stroke="#22d3ee" stroke-width="1.2"/></svg><div class="fl">FOV<b id="fovlab">120°</b></div></div>
+        </div>
+
+        <div class="card" id="pan-esp">
+          <div class="ph"><div class="chip">👁️</div><b>ESP Settings</b></div><div class="psub">See everything. Always.</div>
+          <div class="row"><span class="l"><span class="ic">👁️</span>Enable ESP</span><div class="tg on" data-f="ESP"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🧊</span>Boxes</span><div class="tg on" data-f="Boxes"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">❤️</span>Health Bars</span><div class="tg on" data-f="Health Bars"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🏷️</span>Names</span><div class="tg on" data-f="Names"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">📏</span>Distance</span><div class="tg on" data-f="Distance"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">➤</span>Tracers</span><div class="tg on" data-f="Tracers"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🦴</span>Skeleton</span><div class="tg" data-f="Skeleton"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">👥</span>Team Check</span><div class="tg on" data-f="Team Check"><i></i></div></div>
+          <div style="height:6px"></div>
+          <div class="sw"><span class="l"><span class="ic">🎨</span>Box Color</span><i style="background:#a855f7"></i></div>
+          <div class="sw"><span class="l"><span class="ic">🎨</span>Name Color</span><i style="background:#22c55e"></i></div>
+          <div class="sw"><span class="l"><span class="ic">🎨</span>Health Color</span><i style="background:#ef4444"></i></div>
+          <div class="sw"><span class="l"><span class="ic">🎨</span>Tracer Color</span><i style="background:#22d3ee"></i></div>
+        </div>
+
+        <div id="plcol">
+          <div class="card" id="pan-player">
+            <div class="ph"><div class="chip">👤</div><b>Player</b></div><div class="psub">Modify your character</div>
+            <div class="sl" style="padding-left:0"><div class="lab">Walk Speed<b>50</b></div><input type="range" min="0" max="200" value="50"></div>
+            <div class="sl" style="padding-left:0"><div class="lab">Jump Power<b>50</b></div><input type="range" min="0" max="200" value="50"></div>
+            <div class="row"><span class="l"><span class="ic">🚧</span>Noclip</span><div class="tg" data-f="No Clip"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🕊️</span>Fly</span><div class="tg" data-f="Fly"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🛡️</span>God Mode</span><div class="tg" data-f="God Mode"><i></i></div></div>
+            <div class="row"><span class="l"><span class="ic">🦘</span>Infinite Jump</span><div class="tg" data-f="Infinite Jump"><i></i></div></div>
+          </div>
+          <div class="card" id="pan-teleports">
+            <div class="ph"><div class="chip">📍</div><b>Teleports</b></div><div class="psub">Instantly go anywhere</div>
+            <select id="tp" style="width:100%;margin-bottom:10px"><option>Select Location</option><option>Spawn</option><option>City Center</option><option>Hidden Cave</option><option>Sky Tower</option><option>Arena</option><option>Boss Room</option></select>
+            <button class="abtn" id="tpbtn">➤ Teleport</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="brow">
+        <div class="card" id="pan-visuals">
+          <div class="ph"><div class="chip">🖥️</div><b>Visuals</b></div><div class="psub">Make the game look better</div>
+          <div class="row"><span class="l"><span class="ic">☀️</span>Full Bright</span><div class="tg on" data-f="Full Bright"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🌫️</span>No Fog</span><div class="tg on" data-f="No Fog"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🌑</span>Better Shadows</span><div class="tg on" data-f="Better Shadows"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🎨</span>Color Correction</span><div class="tg on" data-f="Color Correction"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🌿</span>Remove Grass</span><div class="tg" data-f="Remove Grass"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🚀</span>FPS Boost</span><div class="tg on" data-f="FPS Boost"><i></i></div></div>
+        </div>
+        <div class="card" id="pan-movement">
+          <div class="ph"><div class="chip">🏃</div><b>Movement</b></div><div class="psub">Move smarter, faster</div>
+          <div class="row"><span class="l"><span class="ic">💨</span>Speed Boost</span><div class="tg on" data-f="Speed Boost"><i></i></div></div>
+          <div class="sl" style="padding-left:0"><div class="lab">Speed<b>100</b></div><input type="range" min="0" max="300" value="100"></div>
+          <div class="row"><span class="l"><span class="ic">🏃</span>Auto Run</span><div class="tg on" data-f="Auto Run"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🐇</span>Bunny Hop</span><div class="tg on" data-f="Bunny Hop"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🛷</span>Slide</span><div class="tg on" data-f="Slide"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🧗</span>Wall Climb</span><div class="tg" data-f="Wall Climb"><i></i></div></div>
+        </div>
+        <div class="card" id="pan-world">
+          <div class="ph"><div class="chip">🌐</div><b>World</b></div><div class="psub">Interact with the world</div>
+          <div class="row"><span class="l"><span class="ic">📦</span>Item ESP</span><div class="tg on" data-f="Item ESP"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🧲</span>Auto Collect</span><div class="tg" data-f="Auto Collect"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🧰</span>Chest ESP</span><div class="tg on" data-f="Chest ESP"><i></i></div></div>
+          <div class="row"><span class="l"><span class="ic">🔓</span>Auto Open</span><div class="tg" data-f="Auto Open"><i></i></div></div>
+          <div class="sl" style="padding-left:0"><div class="lab">Interact Range<b>10</b></div><input type="range" min="0" max="100" value="10"></div>
+        </div>
+        <div class="card" id="pan-scripts">
+          <div class="ph"><div class="chip">🧩</div><b>Custom Scripts</b></div><div class="psub">Load your own scripts</div>
+          <div class="sc">Example Script 1<span class="go" data-s="Example Script 1">▶</span></div>
+          <div class="sc">Example Script 2<span class="go" data-s="Example Script 2">▶</span></div>
+          <div class="sc">Free Scripts<span class="go" data-s="Free Scripts">▶</span></div>
+          <div class="sc">My Scripts<span class="go" data-s="My Scripts">📂</span></div>
+          <button class="abtn" id="hubbtn" style="margin-top:10px">🧩 Open Script Hub</button>
+        </div>
+        <div class="card" id="pan-logs">
+          <div class="ph"><div class="chip">📋</div><b>Logs</b></div><div class="psub">View your activity</div>
+          <div id="logsbox"></div>
+          <button class="abtn" id="clr">🧹 Clear Logs</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="rightcol">
+      <div class="card" id="themesCard">
+        <div class="ph"><div class="chip">🎨</div><b>THEME SELECTOR</b></div><div class="psub">Switch between amazing themes!</div>
+        <div id="thgrid">
+          <div class="th darkneon on" data-t="darkneon"><div class="art"></div><div class="tl">Dark Neon</div></div>
+          <div class="th matrix" data-t="matrix"><div class="art"></div><div class="tl">Matrix</div></div>
+          <div class="th ocean" data-t="ocean"><div class="art"></div><div class="tl">Ocean</div></div>
+          <div class="th cyberpunk" data-t="cyberpunk"><div class="art"></div><div class="tl">Cyberpunk</div></div>
+          <div class="th sunset" data-t="sunset"><div class="art"></div><div class="tl">Sunset</div></div>
+          <div class="th minimal" data-t="minimal"><div class="art"></div><div class="tl">Minimal</div></div>
+        </div>
+        <div id="applyrow"><button id="applyT">🔊 Apply Theme</button><button id="tset">⚙️</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bot">
+    <span>🔊</span><input type="range" id="vol" min="0" max="100" value="70">
+    <div class="mid">AIM ASSIST V18.0 | BUILT FOR TRUE PLAYERS</div>
+    <span id="uisound">🔊 UI Sound: <b>ON</b></span><span style="color:var(--acc);font-size:14px">👑</span>
+  </div>
+</div>
+
+<div id="clickbar"><span style="font-size:15px">👑</span><span id="cspill">🔊 Click Sound: <b id="csst">ON</b></span><div id="prog2"><i></i></div><span style="color:#6d5fb0">(Click)</span></div>
+<div id="reopen">👑 AIM ASSIST</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)};
+var logs=$("#logsbox"),uion=true,clickon=true,playing=false;
+function ts(){var d=new Date(),h=d.getHours(),m=("0"+d.getMinutes()).slice(-2),s=("0"+d.getSeconds()).slice(-2),ap=h>=12?"PM":"AM";h=h%12||12;return "["+h+":"+m+":"+s+"]"}
+function log(msg,g){var d=document.createElement("div");d.innerHTML='<span class="t">'+ts()+"</span> "+msg;logs.appendChild(d);logs.scrollTop=logs.scrollHeight}
+["Aimbot enabled","ESP enabled","Auto Parry enabled","Teleported to Spawn","Speed Boost enabled"].forEach(function(m){log(m)});
+function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show")},1600)}
+function beep(){if(!uion)return;try{var a=new (window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator(),g=a.createGain();o.frequency.value=clickon?880:440;o.type="sine";g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.06);setTimeout(function(){a.close()},200)}catch(e){}}
+$$(".tg").forEach(function(t){t.addEventListener("click",function(){t.classList.toggle("on");var on=t.classList.contains("on"),f=t.getAttribute("data-f");log(f+(on?" enabled":" disabled"),on);beep()})});
+function fill(r){var p=(r.value-r.min)/(r.max-r.min)*100;if(r.id==="vol"){r.style.background="linear-gradient(90deg,#22d3ee 0%,#22d3ee "+p+"%,#241448 "+p+"%)";return}var col=getComputedStyle(document.body).getPropertyValue("--cy");r.style.background="linear-gradient(90deg,"+col+" 0%,"+col+" "+p+"%,#241448 "+p+"%)"}
+$$("input[type=range]").forEach(function(r){fill(r);
+if(r.id!=="vol"){var lab=r.previousElementSibling&&r.previousElementSibling.querySelector("b");
+r.addEventListener("input",function(){fill(r);if(r.id==="fov"){$("#fovval").textContent=r.value+"°";$("#fovlab").textContent=r.value+"°";return}
+if(r.hasAttribute("data-smooth")&&lab){lab.textContent=(r.value/100).toFixed(2)}else if(lab){lab.textContent=r.value}});
+r.addEventListener("change",function(){beep()})}else{r.addEventListener("input",function(){uion=this.value>0;$("#uisound").innerHTML="🔊 UI Sound: <b>"+(uion?"ON":"OFF")+"</b>"})}});
+$$("select[data-log]").forEach(function(s){s.addEventListener("change",function(){log(s.getAttribute("data-log")+": "+s.value);beep()})});
+$("#tp").addEventListener("change",function(){beep()});
+function go(key){var p=$("#pan-"+key);if(p){p.scrollIntoView({behavior:"smooth",block:"center"});p.style.boxShadow="0 0 22px var(--glow)";setTimeout(function(){p.style.boxShadow=""},900)}}
+$$("#tabs .tb").forEach(function(t){t.addEventListener("click",function(){$$("#tabs .tb").forEach(function(x){x.classList.remove("on")});t.classList.add("on");beep();go(t.getAttribute("data-go"))})});
+$$("#snav .sn").forEach(function(s){s.addEventListener("click",function(){$$("#snav .sn").forEach(function(x){x.classList.remove("on")});s.classList.add("on");beep();go(s.getAttribute("data-go"))})});
+$$("#topbar nav .nv").forEach(function(n){n.addEventListener("click",function(){$$("#topbar nav .nv").forEach(function(x){x.classList.remove("on")});n.classList.add("on");beep();var t=n.textContent.replace(/[^A-Za-z]/g,"");if(t==="Themes")$("#themesCard").scrollIntoView({behavior:"smooth",block:"center"});if(t==="Logs")$("#pan-logs").scrollIntoView({behavior:"smooth",block:"center"});if(t==="Info")toast("AIM ASSIST V18.0 by Trevor Singh");if(t==="Scripts")go("scripts");if(t==="Settings")go("player")})});
+$("#launch").addEventListener("click",function(){var on=$("#gstatv").textContent!=="In Game";$("#gstatv").textContent=on?"In Game":"Not In Game";$("#gstatv").style.color=on?"#4ade80":"#fbbf24";$("#gdet").textContent=on?"Detected ✓":"Not Detected";$("#gdet").style.color=on?"#4ade80":"";toast(on?"Game launched, features active!":"Game closed");log(on?"Game launched, features active":"Game closed");beep()});
+$("#tpbtn").addEventListener("click",function(){var v=$("#tp").value;if(v==="Select Location"){toast("Pick a location first");return}log("Teleported to "+v);toast("Teleported to "+v);beep()});
+var pend=null;
+$$("#thgrid .th").forEach(function(t){t.addEventListener("click",function(){$$("#thgrid .th").forEach(function(x){x.classList.remove("on")});t.classList.add("on");pend=t.getAttribute("data-t");beep()})});
+$("#applyT").addEventListener("click",function(){if(!pend){toast("Pick a theme first");return}document.body.setAttribute("data-theme",pend);toast("Theme applied: "+pend.replace(/^\w/,function(c){return c.toUpperCase()}));log("Theme applied: "+pend);$$("input[type=range]").forEach(fill);beep()});
+$$(".sc .go").forEach(function(g){g.addEventListener("click",function(){log("Loaded "+g.getAttribute("data-s"));toast("Loaded "+g.getAttribute("data-s"));beep()})});
+$("#hubbtn").addEventListener("click",function(){log("Script hub opened");beep()});
+$("#clr").addEventListener("click",function(){logs.innerHTML="";toast("Logs cleared");beep()});
+["Aimbot","ESP","Visuals","Auto Parry","Infinite Stamina","No Clip","Speed Boost","Fly","God Mode","Anti Ban","Custom Crosshair","Auto Farm"].forEach(function(f){var d=document.createElement("div");d.className="feat";d.innerHTML='<span class="d"></span>'+f;$("#featlist").appendChild(d)});
+var tracks=["Night Drive","Midnight City","Neon Sky","Phantom Run"],ti=0;
+$("#mplay").addEventListener("click",function(){playing=!playing;$("#music").classList.toggle("playing",playing);this.textContent=playing?"⏸":"▶";beep()});
+$("#mnext").addEventListener("click",function(){ti=(ti+1)%tracks.length;$("#track").textContent=tracks[ti];log("Now playing: "+tracks[ti]);beep()});
+$("#mprev").addEventListener("click",function(){ti=(ti-1+tracks.length)%tracks.length;$("#track").textContent=tracks[ti];log("Now playing: "+tracks[ti]);beep()});
+$("#uisound").addEventListener("click",function(){uion=!uion;this.innerHTML="🔊 UI Sound: <b>"+(uion?"ON":"OFF")+"</b>"});
+$("#cspill").addEventListener("click",function(){clickon=!clickon;$("#csst").textContent=clickon?"ON":"OFF";beep()});
+$("#minb").addEventListener("click",function(){document.body.classList.add("min")});
+$("#closeb").addEventListener("click",function(){document.body.classList.add("min")});
+$("#reopen").addEventListener("click",function(){document.body.classList.remove("min")});
+setInterval(function(){$("#fps").textContent=138+Math.floor(Math.random()*22)},1200);
+function ck(){var d=new Date(),h=d.getHours(),m=("0"+d.getMinutes()).slice(-2),ap=h>=12?"PM":"AM";h=h%12||12;$("#clock").textContent=h+":"+m+" "+ap}
+ck();setInterval(ck,10000);
+})();
+</script>
+</body></html>
