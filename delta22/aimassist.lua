@@ -178,7 +178,7 @@ local function sliderRow(parent, label, def, maxv, fmt)
 	local val = mk("TextLabel", {BackgroundTransparency = 1, Position = UDim2.new(1, -60, 0, 0), Size = UDim2.new(0, 60, 0, 14), Font = Enum.Font.GothamBold, Text = fmt(def), TextSize = 11, TextColor3 = Color3.new(1,1,1), TextXAlignment = Enum.TextXAlignment.Right}, r)
 	local track = mk("Frame", {Position = UDim2.new(0, 2, 0, 17), Size = UDim2.new(1, -4, 0, 4), BackgroundColor3 = Color3.fromRGB(36,20,72), BorderSizePixel = 0}, r)
 	corner(track, 2)
-	local fill = mk("Frame", {Size = UDim2.new(math.clamp(def / maxv, 0, 1), 0, 1, 0), BackgroundColor3 = T().cy, BorderSizePixel = 0}, track)
+	local fill = mk("Frame", {Size = UDim2.new(math.clamp(def / maxv, 0, 1), 0, 1, 0), BackgroundColor3 = Color3.fromRGB(34,211,238), BorderSizePixel = 0}, track)
 	corner(fill, 2)
 	local minus = mk("TextButton", {Position = UDim2.new(0, 0, 0, 14), Size = UDim2.new(0, 24, 0, 22), BackgroundColor3 = T().panel, Font = Enum.Font.GothamBold, Text = "-", TextSize = 13, TextColor3 = Color3.fromRGB(207,200,245), BorderSizePixel = 0}, r)
 	corner(minus, 6)
@@ -472,33 +472,8 @@ applyBtn.MouseButton1Click:Connect(function()
 end)
 mk("TextButton", {Position = UDim2.new(1, -44, 1, -44), Size = UDim2.new(0, 32, 0, 32), BackgroundColor3 = T().panel, Font = Enum.Font.GothamBold, Text = "S", TextSize = 12, TextColor3 = Color3.fromRGB(139,127,199), BorderSizePixel = 0}, thCard).MouseButton1Click:Connect(function() beep() end)
 
--- footer --------------------------------------------------------------
-local foot = mk("Frame", {Position = UDim2.new(0, 0, 0.955, 0), Size = UDim2.new(1, 0, 0, 0.045), BackgroundColor3 = T().bg, BackgroundTransparency = 0.04, BorderSizePixel = 0}, base)
-tag(bgFrames, foot)
-mk("TextLabel", {BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), Font = Enum.Font.GothamBold, Text = "AIM ASSIST V18.0  |  BUILT FOR TRUE PLAYERS", TextSize = 10, TextColor3 = Color3.fromRGB(109,95,176)}, foot)
-local soundBtn = mk("TextButton", {Position = UDim2.new(1, -150, 0.5, -11), Size = UDim2.new(0, 140, 0, 22), BackgroundColor3 = T().panel, Font = Enum.Font.GothamBold, Text = "UI Sound: ON", TextSize = 10, TextColor3 = Color3.fromRGB(216,210,247), BorderSizePixel = 0}, foot)
-corner(soundBtn, 6)
-tag(panelFrames, soundBtn)
-soundBtn.MouseButton1Click:Connect(function()
-	uiSoundOn = not uiSoundOn
-	soundBtn.Text = "UI Sound: " .. (uiSoundOn and "ON" or "OFF")
-	beep()
-end)
-
--- click sound pill ----------------------------------------------------
-local pill = mk("Frame", {Position = UDim2.new(0.5, -140, 1, -34), Size = UDim2.new(0, 280, 0, 26), BackgroundColor3 = Color3.fromRGB(13,8,34), BorderSizePixel = 0}, base)
-corner(pill, 13)
-stroke(pill)
-local pillBtn = mk("TextButton", {Position = UDim2.new(0, 8, 0.5, -9), Size = UDim2.new(0, 110, 0, 18), BackgroundColor3 = Color3.fromRGB(11,6,36), Font = Enum.Font.GothamBold, Text = "Click Sound: ON", TextSize = 9, TextColor3 = Color3.fromRGB(216,210,247), BorderSizePixel = 0}, pill)
-corner(pillBtn, 9)
-pillBtn.MouseButton1Click:Connect(function()
-	clickOn = not clickOn
-	pillBtn.Text = "Click Sound: " .. (clickOn and "ON" or "OFF")
-	beep()
-end)
-
 -- recolor -------------------------------------------------------------
-local function recolor()
+function recolor()
 	for _, s in ipairs(lineStrokes) do s.Color = T().line end
 	for _, f in ipairs(bgFrames) do f.BackgroundColor3 = T().bg end
 	for _, f in ipairs(panelFrames) do f.BackgroundColor3 = T().panel end
