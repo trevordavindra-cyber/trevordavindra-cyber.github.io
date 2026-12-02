@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>AIM ASSIST V18.0</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:#050310;font-family:'Segoe UI',system-ui,sans-serif;color:#e8e4ff;overflow:hidden;position:fixed;inset:0;overscroll-behavior:none;touch-action:none}
+#app{position:fixed;inset:0;overflow:hidden;touch-action:none;background:
+radial-gradient(1000px 600px at 15% 110%,rgba(88,28,135,.5),transparent 60%),
+radial-gradient(900px 500px at 90% -10%,rgba(30,58,138,.55),transparent 60%),
+radial-gradient(700px 700px at 50% 50%,rgba(76,29,149,.18),transparent 70%),
+linear-gradient(160deg,#0a0620 0%,#070512 45%,#0b0624 100%)}
+#win{max-width:1268px;margin:8px auto;height:calc(100% - 74px);background:rgba(10,6,28,.82);border:1px solid #34206e;border-radius:16px;overflow:hidden;backdrop-filter:blur(10px);box-shadow:0 0 60px rgba(109,40,217,.35),inset 0 0 40px rgba(49,20,110,.25);display:flex;flex-direction:column}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-thumb{background:#6d28d9;border-radius:4px}
+body[data-theme]{--acc:#a855f7;--acc2:#8b5cf6;--cy:#22d3ee;--glow:rgba(168,85,247,.45)}
+body[data-theme="matrix"]{--acc:#22c55e;--acc2:#16a34a;--cy:#4ade80;--glow:rgba(34,197,94,.45)}
+body[data-theme="ocean"]{--acc:#0ea5e9;--acc2:#0284c7;--cy:#67e8f9;--glow:rgba(14,165,233,.45)}
+body[data-theme="cyberpunk"]{--acc:#ec4899;--acc2:#be185d;--cy:#22d3ee;--glow:rgba(236,72,153,.45)}
+body[data-theme="sunset"]{--acc:#f97316;--acc2:#ea580c;--cy:#fbbf24;--glow:rgba(249,115,22,.45)}
+body[data-theme="minimal"]{--acc:#94a3b8;--acc2:#64748b;--cy:#cbd5e1;--glow:rgba(148,163,184,.35)}
+#top{display:flex;align-items:center;gap:10px;padding:8px 14px;background:rgba(12,7,32,.9);border-bottom:1px solid #2c1a5c;flex:0 0 auto}
+.logo{display:flex;align-items:center;gap:8px}
+.crown{font-size:20px;filter:drop-shadow(0 0 6px var(--glow))}
+.lname{font-style:italic;font-weight:800;font-size:19px;background:linear-gradient(90deg,var(--acc),var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.5px}
+.lver{font-size:10px;color:var(--cy);font-weight:700;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.4);border-radius:4px;padding:2px 5px;font-style:italic}
+nav{display:flex;gap:6px;margin-left:14px}
+.nv{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:8px;font-size:12px;color:#cfc8f5;background:rgba(255,255,255,.03);border:1px solid transparent;cursor:pointer}
+.nv.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;font-weight:600;box-shadow:0 0 14px var(--glow)}
+.tright{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:11px}
+.gstat{color:#4ade80;font-weight:600}.gstat b{color:#9ca3af;font-weight:400}
+.fps{color:var(--cy)}.fps b{color:#9ca3af;font-weight:400}
+#clock{color:#cfc8f5;font-variant-numeric:tabular-nums}
+.mini{color:#8b7fc7;cursor:pointer;padding:0 4px}.mini:hover{color:#fff}
+#lay{flex:1;display:grid;grid-template-columns:218px 1fr 252px;gap:12px;padding:12px;overflow:auto;touch-action:pan-y;min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:rgba(22,13,52,.6);border:1px solid #2c1a5c;border-radius:12px;padding:12px}
+.card h3{font-size:12.5px;font-weight:700;margin-bottom:2px}
+.card h3 span.i{margin-right:5px}
+.sub{font-size:9.5px;color:#8b7fc7;margin-bottom:9px}
+#prof{display:flex;flex-direction:column;align-items:center;text-align:center}
+#avat{width:62px;height:62px;border-radius:50%;border:2px solid var(--acc);box-shadow:0 0 16px var(--glow);overflow:hidden;background:linear-gradient(135deg,#1e1b4b,#312e81);display:flex;align-items:center;justify-content:center}
+#prof .nm{font-weight:700;font-size:14px;margin-top:7px}
+#prof .pr{font-size:10.5px;color:var(--cy);margin-top:2px}
+.lvwrap{width:100%;margin-top:8px;display:flex;align-items:center;gap:7px;font-size:9.5px;color:#8b7fc7}
+.lvbar{flex:1;height:5px;background:#241448;border-radius:4px;overflow:hidden}
+.lvbar i{display:block;height:100%;width:72%;background:linear-gradient(90deg,var(--acc2),var(--cy));border-radius:4px}
+#sideNav{display:flex;flex-direction:column;gap:3px}
+.sn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:9px;font-size:12.5px;color:#cfc8f5;cursor:pointer;background:transparent;border:none;text-align:left}
+.sn.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;font-weight:600;box-shadow:0 0 16px var(--glow)}
+.sn .ar{margin-left:auto;font-size:10px;opacity:.7}
+#feat .hd,#music .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#feat .hd b{font-size:11.5px;color:#4ade80}
+.feat{display:flex;align-items:center;gap:7px;font-size:11px;color:#d8d2f7;padding:3px 0}
+.feat .d{width:6px;height:6px;border-radius:50%;background:#22c55e;box-shadow:0 0 6px #22c55e}
+#nowp{display:flex;gap:9px;align-items:center;margin-bottom:8px}
+.eq{width:38px;height:38px;border-radius:8px;background:linear-gradient(135deg,#7c3aed,#db2777);flex:0 0 auto;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding-bottom:7px}
+.eq i{width:3px;background:#fff;border-radius:2px;height:6px}
+#music.playing .eq i{animation:eqb .8s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}
+@keyframes eqb{0%,100%{height:6px}50%{height:16px}}
+#track{font-size:11px;color:#d8d2f7}
+#nowp .lb{font-size:9px;color:#8b7fc7}
+.mctl{display:flex;justify-content:center;gap:16px;font-size:14px;color:#cfc8f5}
+.mctl span{cursor:pointer}.mctl span:hover{color:var(--cy)}
+.tag{margin-top:9px;text-align:center;font-size:10px;color:#6d5fb0;font-style:italic}
+.crownbtn{text-align:center;margin-top:6px;color:var(--acc);font-size:16px;cursor:pointer;filter:drop-shadow(0 0 6px var(--glow))}
+#hero{position:relative;height:190px;border-radius:12px;overflow:hidden;border:1px solid #34206e;background:linear-gradient(120deg,#0b0a2a 0%,#14103f 45%,#1a1147 100%)}
+#hero .art{position:absolute;inset:0}
+#hero .beam{position:absolute;top:0;bottom:0;width:3px;background:linear-gradient(180deg,transparent,var(--cy),transparent);opacity:.6;filter:blur(1px)}
+#hero .glow{position:absolute;border-radius:50%;filter:blur(40px)}
+#hero .g1{width:220px;height:220px;left:-40px;top:40%;background:rgba(124,58,237,.5)}
+#hero .g2{width:260px;height:260px;left:28%;top:-60%;background:rgba(37,99,235,.45)}
+#hero .g3{width:160px;height:160px;right:-30px;bottom:-40%;background:rgba(168,85,247,.4)}
+#hero .sil{position:absolute;left:2%;bottom:-6px;height:130%;width:30%;opacity:.9}
+#hero .txt{position:absolute;left:32%;top:26px;color:#fff}
+#hero .txt h1{font-style:italic;font-size:25px;letter-spacing:.5px;text-shadow:0 0 18px var(--glow)}
+#hero .txt h1 b{background:linear-gradient(90deg,#fff,var(--cy));-webkit-background-clip:text;background-clip:text;color:transparent}
+#hero .txt h2{font-size:11px;letter-spacing:4px;color:#c4b5fd;margin-top:3px;font-weight:600}
+#hero .txt p{font-size:10.5px;color:#a78bfa;margin-top:5px}
+#launch{position:absolute;left:38%;top:118px;padding:10px 22px;border:none;border-radius:24px;font-weight:700;font-size:13px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--acc2),var(--cy));box-shadow:0 0 24px var(--glow);display:flex;align-items:center;gap:7px}
+#launch:active{transform:scale(.96)}
+#qs .row,#pan .row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;font-size:12px;color:#d8d2f7}
+#qs .row .l,#pan .row .l{display:flex;gap:7px;align-items:center}
+.tg{width:36px;height:19px;border-radius:12px;background:#241448;border:1px solid #3b2a6e;position:relative;cursor:pointer;flex:0 0 auto;transition:background .2s}
+.tg i{position:absolute;top:1.5px;left:2px;width:14px;height:14px;border-radius:50%;background:#6d5fb0;transition:all .2s}
+.tg.on{background:var(--acc);box-shadow:0 0 10px var(--glow)}
+.tg.on i{left:19px;background:#fff}
+.tg.cy{background:var(--cy);box-shadow:0 0 10px rgba(34,211,238,.5)}
+#tabs{display:flex;gap:10px}
+.tb{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:9px 0;border-radius:10px;font-size:12.5px;color:#cfc8f5;background:rgba(22,13,52,.6);border:1px solid #2c1a5c;cursor:pointer}
+.tb.on{background:linear-gradient(120deg,var(--acc),var(--acc2));color:#fff;font-weight:600;box-shadow:0 0 16px var(--glow)}
+#cgrid{display:grid;grid-template-columns:1fr 1fr 1fr 1.05fr;gap:12px;align-items:start}
+#bgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:stretch}
+.sl{margin:2px 0 7px}
+.sl .lab{display:flex;justify-content:space-between;font-size:11px;color:#b9aef0;margin-bottom:4px}
+.sl .lab b{color:#fff;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;border-radius:3px;background:#241448;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--cy);box-shadow:0 0 8px var(--cy);cursor:pointer}
+select{background:#1a1040;color:#e8e4ff;border:1px solid #3b2a6e;border-radius:7px;padding:5px 8px;font-size:11.5px;outline:none;cursor:pointer}
+.abtn{width:100%;margin-top:9px;padding:9px 0;border:none;border-radius:10px;font-weight:700;font-size:12.5px;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--acc),var(--acc2));box-shadow:0 0 16px var(--glow);display:flex;align-items:center;justify-content:center;gap:7px}
+.abtn:active{transform:scale(.97)}
+#fovwrap{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:6px}
+#fovwrap .fl{font-size:10px;color:#8b7fc7}
+#fovwrap .fl b{display:block;color:var(--cy);font-size:14px;text-align:center}
+.sw{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:11.5px;color:#d8d2f7}
+.sw i{width:34px;height:16px;border-radius:5px;border:1px solid #4c3a8a;display:inline-block}
+#themes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.th{height:52px;border-radius:9px;border:2px solid transparent;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:4px;font-size:8.5px;color:#fff;font-weight:600;text-shadow:0 1px 3px #000}
+.th.on{border-color:#fff;box-shadow:0 0 12px rgba(255,255,255,.4)}
+.th span{position:relative;z-index:2}
+.th.darkneon{background:radial-gradient(80px 50px at 30% 30%,#7c3aed,#0b0624 90%)}
+.th.matrix{background:radial-gradient(80px 50px at 50% 40%,#14532d,#020a04 90%)}
+.th.ocean{background:radial-gradient(80px 50px at 50% 40%,#0369a1,#020c1a 90%)}
+.th.cyberpunk{background:radial-gradient(80px 50px at 50% 40%,#be185d,#1a0320 90%)}
+.th.sunset{background:radial-gradient(80px 50px at 50% 60%,#ea580c,#180302 90%)}
+.th.minimal{background:linear-gradient(135deg,#64748b,#1e293b)}
+#applyT{margin-top:10px}
+.sc{display:flex;align-items:center;justify-content:space-between;padding:7px 2px;font-size:11.5px;color:#d8d2f7;border-bottom:1px solid rgba(59,42,110,.4)}
+.sc:last-of-type{border-bottom:none}
+.sc .go{width:22px;height:22px;border-radius:6px;border:1px solid var(--acc);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;background:rgba(124,58,237,.08)}
+.sc .go:hover{background:var(--acc);color:#fff}
+#logs{font-size:10.5px;font-family:ui-monospace,Menlo,monospace;max-height:150px;overflow:auto;touch-action:pan-y}
+#logs div{padding:2px 0;color:#d8d2f7;white-space:nowrap}
+#logs .t{color:#8b7fc7}
+#logs .g{color:#4ade80}
+#bot{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:8px 16px;background:rgba(12,7,32,.9);border-top:1px solid #2c1a5c;font-size:10.5px;color:#8b7fc7}
+#bot .mid{flex:1;text-align:center;letter-spacing:1px;color:#6d5fb0}
+#vol{-webkit-appearance:none;width:90px;height:4px;background:#241448;border-radius:3px}
+#vol::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--cy)}
+#uisound{display:flex;align-items:center;gap:5px;cursor:pointer;color:#d8d2f7}
+#clickbar{position:fixed;left:50%;bottom:8px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:rgba(15,9,38,.92);border:1px solid #34206e;border-radius:24px;padding:7px 16px;font-size:10.5px;color:#cfc8f5;box-shadow:0 0 20px rgba(109,40,217,.4);z-index:50}
+#cspill{display:flex;align-items:center;gap:6px;background:#0b0624;border:1px solid #3b2a6e;border-radius:14px;padding:3px 9px}
+#cspill b{color:#4ade80}
+#prog2{width:150px;height:4px;background:#241448;border-radius:3px;position:relative}
+#prog2 i{position:absolute;left:0;top:0;height:100%;width:45%;background:linear-gradient(90deg,var(--acc),var(--cy));border-radius:3px}
+#reopen{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:none;padding:9px 20px;border-radius:22px;background:linear-gradient(90deg,var(--acc2),var(--cy));color:#fff;font-weight:700;font-size:12px;border:none;cursor:pointer;box-shadow:0 0 24px var(--glow);z-index:60}
+#win.min{display:none}
+#win.min~#reopen{display:block}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-6px);background:rgba(20,12,52,.95);border:1px solid var(--acc);color:#fff;font-size:12px;padding:8px 16px;border-radius:10px;opacity:0;transition:all .25s;z-index:70;box-shadow:0 0 20px var(--glow);pointer-events:none}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:1300px){#win{margin:0 4px}}
+</style></head>
+<body data-theme="darkneon">
+<div id="app"><div id="win">
+  <div id="top">
+    <div class="logo"><span class="crown">👑</span><div><div class="lname">AIM ASSIST <span class="lver">V18.0</span></div><div style="font-size:8.5px;letter-spacing:2px;color:#8b7fc7">ULTIMATE HACK SUITE</div></div></div>
+    <nav>
+      <div class="nv on">🏠 Home</div><div class="nv">📜 Scripts</div><div class="nv">⚙️ Settings</div><div class="nv">🎨 Themes</div><div class="nv">📊 Logs</div><div class="nv">ℹ️ Info</div>
+    </nav>
+    <div class="tright"><span class="gstat"><b>Game:</b> <span id="gdet">Not Detected</span></span><span class="fps"><b>FPS:</b> <span id="fps">144</span> ◎</span><span id="clock">4:23 PM</span><span class="mini" id="minb">—</span><span class="mini" id="closeb">✕</span></div>
+  </div>
+
+  <div id="lay">
+    <div class="col" style="width:218px">
+      <div class="card" id="prof">
+        <div id="avat"><svg viewBox="0 0 64 64" width="58" height="58"><rect width="64" height="64" fill="#171033"/><circle cx="32" cy="26" r="13" fill="#2a2150"/><path d="M14 64c2-14 10-20 18-20s16 6 18 20z" fill="#241b47"/><path d="M19 20c2-9 9-13 13-13s11 4 13 13c-4-4-8-5-13-5s-9 1-13 5z" fill="#0d0a20"/><circle cx="26" cy="26" r="2.6" fill="#22d3ee"/><circle cx="38" cy="26" r="2.6" fill="#22d3ee"/></svg></div>
+        <div class="nm">Trevor Singh</div>
+        <div class="pr">👑 Premium User</div>
+        <div class="lvwrap"><span>Lv. 18</span><div class="lvbar"><i></i></div><span>72%</span></div>
+      </div>
+      <div class="card" id="sideNav" style="padding:8px">
+        <button class="sn on">🏠 Home <span class="ar">›</span></button>
+        <button class="sn">⚔️ Combat</button><button class="sn">🎯 Aimbot</button><button class="sn">👁️ ESP</button><button class="sn">🖥️ Visuals</button><button class="sn">🏃 Movement</button><button class="sn">🌍 World</button><button class="sn">👤 Player</button><button class="sn">📍 Teleports</button><button class="sn">🧩 Misc</button><button class="sn">⚙️ Settings</button>
+      </div>
+      <div class="card" id="feat">
+        <div class="hd"><b>✳ Active Features</b><span style="font-size:10px;color:#8b7fc7">12/12</span></div>
+        <div id="featlist"></div>
+      </div>
+      <div class="card" id="music">
+        <div class="hd" style="justify-content:flex-start;gap:9px"><div class="eq"><i></i><i></i><i></i></div><div><div class="lb">Now Playing</div><div id="track">Night Drive <span style="color:#8b7fc7;font-size:9px">12/12</span></div></div></div>
+        <div class="mctl"><span id="mprev">⏮</span><span id="mplay">▶</span><span id="mnext">⏭</span></div>
+        <div class="tag">Better. Faster. Stronger.</div>
+        <div class="crownbtn">👑</div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div id="hero">
+        <div class="art">
+          <div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+          <div class="beam" style="left:12%"></div><div class="beam" style="left:24%;opacity:.35"></div><div class="beam" style="left:70%;opacity:.5"></div>
+          <svg class="sil" viewBox="0 0 120 160"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a6e"/><stop offset="1" stop-color="#120a2e"/></linearGradient></defs><path d="M60 8c-18 0-28 12-30 26l-6 40c-6 8-10 40-10 86h92c0-46-4-78-10-86l-6-40C88 20 78 8 60 8z" fill="url(#hg)"/><path d="M32 34c4-16 16-24 28-24s24 8 28 24c-8-8-17-11-28-11s-20 3-28 11z" fill="#0c0722"/><circle cx="49" cy="52" r="4" fill="#22d3ee" opacity=".9"/><circle cx="71" cy="52" r="4" fill="#22d3ee" opacity=".9"/><path d="M14 100c14-10 30-14 46-14s32 4 46 14" stroke="#7c3aed" stroke-width="2" fill="none" opacity=".6"/><path d="M8 130c20-14 34-18 52-18s32 4 52 18" stroke="#22d3ee" stroke-width="1.5" fill="none" opacity=".4"/></svg>
+        </div>
+        <div class="txt"><h1>AIM ASSIST <b>V18.0</b></h1><h2>THE ULTIMATE ADVANTAGE</h2><p>Dominate. Outplay. Be Unstoppable.</p></div>
+        <button id="launch">▶ LAUNCH GAME</button>
+      </div>
+      <div id="tabs">
+        <div class="tb on">⚔️ Combat</div><div class="tb">🎯 Aimbot</div><div class="tb">👁️ ESP</div><div class="tb">🖥️ Visuals</div><div class="tb">🧩 Misc</div>
+      </div>
+      <div id="cgrid">
+        <div class="card" id="pan" data-pan="combat">
+          <h3><span class="i">⚔️</span>Combat Tools</h3><div class="sub">Enhance your combat experience</div>
+          <div class="row"><span class="l">⚔️ Auto Parry</span><div class="tg on" data-f="Auto Parry"><i></i></div></div>
+          <div class="sl"><div class="lab">Parry delay (ms)<b>120</b></div><input type="range" min="0" max="500" value="120"></div>
+          <div class="row"><span class="l">🛡️ Auto Block</span><div class="tg on" data-f="Auto Block"><i></i></div></div>
+          <div class="row"><span class="l">🎯 Hitbox Expander</span><div class="tg on" data-f="Hitbox Expander"><i></i></div></div>
+          <div class="sl"><div class="lab">Size<b>2.5</b></div><input type="range" min="0" max="10" step="0.1" value="2.5"></div>
+          <div class="row"><span class="l">🚫 No Recoil</span><div class="tg on" data-f="No Recoil"><i></i></div></div>
+          <div class="row"><span class="l">⚡ Fast Attack</span><div class="tg on" data-f="Fast Attack"><i></i></div></div>
+          <div class="row"><span class="l">♾️ Infinite Stamina</span><div class="tg on" data-f="Infinite Stamina"><i></i></div></div>
+          <div class="row"><span class="l">🤖 Auto Farm</span><div class="tg" data-f="Auto Farm"><i></i></div></div>
+          <div class="sl"><div class="lab">Select Mob</div><select id="mob"><option>Nearest</option><option>Lowest HP</option><option>Farthest</option><option>Bosses</option></select></div>
+          <div class="row"><span class="l">💀 Kill Aura</span><div class="tg" data-f="Kill Aura"><i></i></div></div>
+          <div class="sl"><div class="lab">Radius<b>15</b></div><input type="range" min="0" max="50" value="15"></div>
+        </div>
+        <div class="card" id="pan" data-pan="aimbot">
+          <h3><span class="i">🎯</span>Aimbot Settings</h3><div class="sub">Perfect aim. Every time.</div>
+          <div class="row"><span class="l">🎯 Enable Aimbot</span><div class="tg on" data-f="Aimbot"><i></i></div></div>
+          <div class="sl"><div class="lab">Aim Part</div><select id="aimpart"><option>Head</option><option>Torso</option><option>Nearest</option></select></div>
+          <div class="sl"><div class="lab">FOV<b id="fovval">120°</b></div><input type="range" id="fov" min="10" max="360" value="120"></div>
+          <div class="sl"><div class="lab">Smoothness<b>0.15</b></div><input type="range" min="0" max="1" step="0.01" value="0.15"></div>
+          <div class="row"><span class="l">◎ Show FOV Circle</span><div class="tg cy on" data-f="FOV Circle"><i></i></div></div>
+          <div class="row"><span class="l">👁️ Visible Check</span><div class="tg on" data-f="Visible Check"><i></i></div></div>
+          <div class="row"><span class="l">👥 Ignore Team</span><div class="tg" data-f="Ignore Team"><i></i></div></div>
+          <div class="sl"><div class="lab">Aim Key</div><select id="aimkey"><option>Right Mouse</option><option>Left Mouse</option><option>E</option><option>Q</option></select></div>
+          <div id="fovwrap"><svg width="86" height="86" viewBox="0 0 86 86"><circle cx="43" cy="43" r="34" fill="none" stroke="#22d3ee" stroke-width="1.4" stroke-dasharray="5 4" opacity=".85"/><line x1="43" y1="31" x2="43" y2="55" stroke="#22d3ee" stroke-width="1.2"/><line x1="31" y1="43" x2="55" y2="43" stroke="#22d3ee" stroke-width="1.2"/><circle cx="43" cy="43" r="2.5" fill="#22d3ee"/></svg><div class="fl">FOV<b id="fovlab">120°</b></div></div>
+        </div>
+        <div class="card" id="pan" data-pan="esp">
+          <h3><span class="i">👁️</span>ESP Settings</h3><div class="sub">See everything. Always.</div>
+          <div class="row"><span class="l">👁️ Enable ESP</span><div class="tg on" data-f="ESP"><i></i></div></div>
+          <div class="row"><span class="l">🧊 Boxes</span><div class="tg on" data-f="Boxes"><i></i></div></div>
+          <div class="row"><span class="l">❤️ Health Bars</span><div class="tg on" data-f="Health Bars"><i></i></div></div>
+          <div class="row"><span class="l">🏷️ Names</span><div class="tg on" data-f="Names"><i></i></div></div>
+          <div class="row"><span class="l">📏 Distance</span><div class="tg on" data-f="Distance"><i></i></div></div>
+          <div class="row"><span class="l">➤ Tracers</span><div class="tg on" data-f="Tracers"><i></i></div></div>
+          <div class="row"><span class="l">🦴 Skeleton</span><div class="tg" data-f="Skeleton"><i></i></div></div>
+          <div class="row"><span class="l">👥 Team Check</span><div class="tg on" data-f="Team Check"><i></i></div></div>
+          <div class="sw">Box Color<i style="background:#a855f7"></i></div>
+          <div class="sw">Name Color<i style="background:#22c55e"></i></div>
+          <div class="sw">Health Color<i style="background:#ef4444"></i></div>
+          <div class="sw">Tracer Color<i style="background:#22d3ee"></i></div>
+        </div>
+        <div class="col">
+          <div class="card" id="pan" data-pan="player">
+            <h3><span class="i">👤</span>Player</h3><div class="sub">Modify your character</div>
+            <div class="sl"><div class="lab">Walk Speed<b>50</b></div><input type="range" min="0" max="200" value="50"></div>
+            <div class="sl"><div class="lab">Jump Power<b>50</b></div><input type="range" min="0" max="200" value="50"></div>
+            <div class="row"><span class="l">🚧 Noclip</span><div class="tg" data-f="No Clip"><i></i></div></div>
+            <div class="row"><span class="l">🕊️ Fly</span><div class="tg" data-f="Fly"><i></i></div></div>
+            <div class="row"><span class="l">🛡️ God Mode</span><div class="tg" data-f="God Mode"><i></i></div></div>
+            <div class="row"><span class="l">🦘 Infinite Jump</span><div class="tg" data-f="Infinite Jump"><i></i></div></div>
+          </div>
+          <div class="card" id="pan" data-pan="teleports">
+            <h3><span class="i">📍</span>Teleports</h3><div class="sub">Instantly go anywhere</div>
+            <select id="tp" style="width:100%"><option>Select Location</option><option>Spawn</option><option>City Center</option><option>Hidden Cave</option><option>Sky Tower</option><option>Arena</option><option>Boss Room</option></select>
+            <button class="abtn" id="tpbtn">➤ Teleport</button>
+          </div>
+        </div>
+      </div>
+      <div id="bgrid">
+        <div class="card" id="pan" data-pan="visuals">
+          <h3><span class="i">🖥️</span>Visuals</h3><div class="sub">Make the game look better</div>
+          <div class="row"><span class="l">☀️ Full Bright</span><div class="tg on" data-f="Full Bright"><i></i></div></div>
+          <div class="row"><span class="l">🌫️ No Fog</span><div class="tg on" data-f="No Fog"><i></i></div></div>
+          <div class="row"><span class="l">🌑 Better Shadows</span><div class="tg on" data-f="Better Shadows"><i></i></div></div>
+          <div class="row"><span class="l">🎨 Color Correction</span><div class="tg on" data-f="Color Correction"><i></i></div></div>
+          <div class="row"><span class="l">🌿 Remove Grass</span><div class="tg" data-f="Remove Grass"><i></i></div></div>
+          <div class="row"><span class="l">🚀 FPS Boost</span><div class="tg on" data-f="FPS Boost"><i></i></div></div>
+        </div>
+        <div class="card" id="pan" data-pan="movement">
+          <h3><span class="i">🏃</span>Movement</h3><div class="sub">Move smarter, faster</div>
+          <div class="row"><span class="l">💨 Speed Boost</span><div class="tg on" data-f="Speed Boost"><i></i></div></div>
+          <div class="sl"><div class="lab">Speed<b>100</b></div><input type="range" min="0" max="300" value="100"></div>
+          <div class="row"><span class="l">🏃 Auto Run</span><div class="tg on" data-f="Auto Run"><i></i></div></div>
+          <div class="row"><span class="l">🐇 Bunny Hop</span><div class="tg on" data-f="Bunny Hop"><i></i></div></div>
+          <div class="row"><span class="l">🛷 Slide</span><div class="tg on" data-f="Slide"><i></i></div></div>
+          <div class="row"><span class="l">🧗 Wall Climb</span><div class="tg" data-f="Wall Climb"><i></i></div></div>
+        </div>
+        <div class="card" id="pan" data-pan="world">
+          <h3><span class="i">🌍</span>World</h3><div class="sub">Interact with the world</div>
+          <div class="row"><span class="l">📦 Item ESP</span><div class="tg on" data-f="Item ESP"><i></i></div></div>
+          <div class="row"><span class="l">🧲 Auto Collect</span><div class="tg" data-f="Auto Collect"><i></i></div></div>
+          <div class="row"><span class="l">🧰 Chest ESP</span><div class="tg on" data-f="Chest ESP"><i></i></div></div>
+          <div class="row"><span class="l">🔓 Auto Open</span><div class="tg" data-f="Auto Open"><i></i></div></div>
+          <div class="sl"><div class="lab">Interact Range<b>10</b></div><input type="range" min="0" max="100" value="10"></div>
+        </div>
+        <div class="card" id="pan" data-pan="scripts">
+          <h3><span class="i">🧩</span>Custom Scripts</h3><div class="sub">Load your own scripts</div>
+          <div class="sc">Example Script 1<span class="go" data-s="Example Script 1">▶</span></div>
+          <div class="sc">Example Script 2<span class="go" data-s="Example Script 2">▶</span></div>
+          <div class="sc">Free Scripts<span class="go" data-s="Free Scripts">▶</span></div>
+          <div class="sc">My Scripts<span class="go" data-s="My Scripts">📂</span></div>
+          <button class="abtn" id="hubbtn">🧩 Open Script Hub</button>
+        </div>
+        <div class="card" id="pan" data-pan="logs">
+          <h3><span class="i">📋</span>Logs</h3><div class="sub">View your activity</div>
+          <div id="logs"></div>
+          <button class="abtn" id="clr" style="margin-top:7px">🧹 Clear Logs</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="card" id="themesCard">
+        <h3><span class="i">🎨</span>THEME SELECTOR</h3><div class="sub">Switch between amazing themes!</div>
+        <div id="themes">
+          <div class="th darkneon on" data-t="darkneon"><span>Dark Neon</span></div>
+          <div class="th matrix" data-t="matrix"><span>Matrix</span></div>
+          <div class="th ocean" data-t="ocean"><span>Ocean</span></div>
+          <div class="th cyberpunk" data-t="cyberpunk"><span>Cyberpunk</span></div>
+          <div class="th sunset" data-t="sunset"><span>Sunset</span></div>
+          <div class="th minimal" data-t="minimal"><span>Minimal</span></div>
+        </div>
+        <button class="abtn" id="applyT">🔊 Apply Theme</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bot">
+    <span>🔊</span><input type="range" id="vol" min="0" max="100" value="70">
+    <div class="mid">AIM ASSIST V18.0 | BUILT FOR TRUE PLAYERS</div>
+    <span id="uisound">🔊 UI Sound: <b>ON</b></span><span style="color:var(--acc)">👑</span>
+  </div>
+</div>
+
+<div id="reopen">👑 AIM ASSIST</div>
+<div id="clickbar"><span>👑</span><span id="cspill">🔊 Click Sound: <b id="csst">ON</b></span><div id="prog2"><i></i></div><span style="color:#6d5fb0">(Click)</span></div>
+<div id="toast"></div>
+</div>
+
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return document.querySelectorAll(s)};
+var logs=$("#logs"),uion=true,clickon=true,playing=false;
+function ts(){var d=new Date(),h=d.getHours(),m=("0"+d.getMinutes()).slice(-2),s=("0"+d.getSeconds()).slice(-2);var ap=h>=12?"PM":"AM";h=h%12||12;return "["+h+":"+m+":"+s+"]"}
+function log(msg,g){var d=document.createElement("div");d.innerHTML='<span class="t">'+ts()+'</span> <span class="'+(g===false?"":"g")+'">'+msg+"</span>";logs.appendChild(d);logs.scrollTop=logs.scrollHeight}
+["Aimbot enabled","ESP enabled","Auto Parry enabled","Teleported to Spawn","Speed Boost enabled"].forEach(function(m){log(m)});
+function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("show")},1600)}
+function beep(){if(!uion)return;try{var a=new (window.AudioContext||window.webkitAudioContext)();var o=a.createOscillator(),g=a.createGain();o.frequency.value=clickon?880:440;o.type="sine";g.gain.value=.05;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.06);setTimeout(function(){a.close()},200)}catch(e){}}
+$$(".tg").forEach(function(t){t.addEventListener("click",function(){t.classList.toggle("on");var on=t.classList.contains("on");var f=t.getAttribute("data-f");log(f+(on?" enabled":" disabled"),on);beep()})});
+$$("input[type=range]").forEach(function(r){var lab=r.previousElementSibling.querySelector("b");if(lab&&r.id!=="vol"){r.addEventListener("input",function(){lab.textContent=r.value+(r.id==="fov"?"°":"")});r.addEventListener("change",function(){beep()})}});
+$("#fov").addEventListener("input",function(){$("#fovval").textContent=this.value+"°";$("#fovlab").textContent=this.value+"°"});
+$("#vol").addEventListener("input",function(){uion=this.value>0;$("#uisound").innerHTML='🔊 UI Sound: <b>'+(uion?"ON":"OFF")+"</b>"});
+$("#mob").addEventListener("change",function(){log("Mob target: "+this.value);beep()});
+$("#aimpart").addEventListener("change",function(){log("Aim part: "+this.value);beep()});
+$("#aimkey").addEventListener("change",function(){log("Aim key: "+this.value);beep()});
+var map={Combat:"combat",Aimbot:"aimbot",ESP:"esp",Visuals:"visuals",Misc:"scripts"};
+$$("#tabs .tb").forEach(function(t){t.addEventListener("click",function(){$$("#tabs .tb").forEach(function(x){x.classList.remove("on")});t.classList.add("on");beep();var key=t.textContent.trim().replace(/^\S+\s/,"");var p=$('[data-pan="'+(map[key]||key.toLowerCase())+'"]');if(p){p.scrollIntoView({behavior:"smooth",block:"center"});p.style.boxShadow="0 0 22px var(--glow)";setTimeout(function(){p.style.boxShadow=""},900)}})});
+$$("#sideNav .sn").forEach(function(s){s.addEventListener("click",function(){$$("#sideNav .sn").forEach(function(x){x.classList.remove("on")});s.classList.add("on");beep();var n=s.textContent.replace(/[^\w ]/g,"").trim();var p=$('[data-pan="'+(map[n]||n.toLowerCase())+'"]');if(p){p.scrollIntoView({behavior:"smooth",block:"center"})}})});
+$("#launch").addEventListener("click",function(){$("#gdet").textContent="Detected ✓";$("#gdet").style.color="#4ade80";toast("Game launched — features active!");log("Game launched, features active");beep()});
+$("#tpbtn").addEventListener("click",function(){var v=$("#tp").value;if(v==="Select Location"){toast("Pick a location first");return}log("Teleported to "+v);toast("Teleported to "+v);beep()});
+var pend=null;
+$$("#themes .th").forEach(function(t){t.addEventListener("click",function(){$$("#themes .th").forEach(function(x){x.classList.remove("on")});t.classList.add("on");pend=t.getAttribute("data-t");beep()})});
+$("#applyT").addEventListener("click",function(){if(!pend){toast("Pick a theme first");return}document.body.setAttribute("data-theme",pend);toast("Theme applied: "+pend);log("Theme applied: "+pend);beep()});
+$$(".sc .go").forEach(function(g){g.addEventListener("click",function(){log("Loaded "+g.getAttribute("data-s"));toast("Loaded "+g.getAttribute("data-s"));beep()})});
+$("#hubbtn").addEventListener("click",function(){log("Script hub opened");beep()});
+$("#clr").addEventListener("click",function(){logs.innerHTML="";toast("Logs cleared");beep()});
+["Aimbot","ESP","Visuals","Auto Parry","Infinite Stamina","No Clip","Speed Boost","Fly","God Mode","Anti Ban","Custom Crosshair","Auto Farm"].forEach(function(f){var d=document.createElement("div");d.className="feat";d.innerHTML='<span class="d"></span>'+f;$("#featlist").appendChild(d)});
+var tracks=["Night Drive","Midnight City","Neon Sky","Phantom Run"],ti=0;
+function settr(){$("#track").innerHTML=tracks[ti]+' <span style="color:#8b7fc7;font-size:9px">'+(ti+1)+"/"+tracks.length+"</span>"}
+$("#mplay").addEventListener("click",function(){playing=!playing;$("#music").classList.toggle("playing",playing);this.textContent=playing?"⏸":"▶";beep()});
+$("#mnext").addEventListener("click",function(){ti=(ti+1)%tracks.length;settr();log("Now playing: "+tracks[ti]);beep()});
+$("#mprev").addEventListener("click",function(){ti=(ti-1+tracks.length)%tracks.length;settr();log("Now playing: "+tracks[ti]);beep()});
+$("#uisound").addEventListener("click",function(){uion=!uion;this.innerHTML='🔊 UI Sound: <b>'+(uion?"ON":"OFF")+"</b>"});
+$("#cspill").addEventListener("click",function(){clickon=!clickon;$("#csst").textContent=clickon?"ON":"OFF";beep()});
+$$("#top nav .nv").forEach(function(n){n.addEventListener("click",function(){$$("#top nav .nv").forEach(function(x){x.classList.remove("on")});n.classList.add("on");beep();var t=n.textContent.replace(/[^\w ]/g,"").trim();if(t==="Themes"){$("#themesCard").scrollIntoView({behavior:"smooth",block:"center"})}if(t==="Logs"){logs.parentElement.scrollIntoView({behavior:"smooth",block:"center"})}})});
+$("#minb").addEventListener("click",function(){$("#win").classList.add("min")});
+$("#closeb").addEventListener("click",function(){$("#win").classList.add("min")});
+$("#reopen").addEventListener("click",function(){$("#win").classList.remove("min")});
+setInterval(function(){var f=138+Math.floor(Math.random()*22);$("#fps").textContent=f},1200);
+function ck(){var d=new Date(),h=d.getHours(),m=("0"+d.getMinutes()).slice(-2),ap=h>=12?"PM":"AM";h=h%12||12;$("#clock").textContent=h+":"+m+" "+ap}
+ck();setInterval(ck,10000);
+document.addEventListener("touchmove",function(e){if(!e.target.closest("#lay,#logs"))e.preventDefault()},{passive:false});
+})();
+</script>
+</body></html>
