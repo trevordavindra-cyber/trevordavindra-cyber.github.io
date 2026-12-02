@@ -13,6 +13,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden}
 <body>
 <iframe id="app" src="../delta9/index.html" title="app"></iframe>
 <img class="logo" id="logo" alt="Delta">
+<div id="dbgdump" style="position:fixed;left:-9999px;top:0"></div>
 <script>
 const q=new URLSearchParams(location.search), d=q.get('d');
 fetch('ninja.b64').then(r=>r.text()).then(b=>{document.getElementById('logo').src='data:image/jpeg;base64,'+b.trim();});
@@ -57,7 +58,7 @@ setInterval(function(){
     var t=lg?lg.innerText:'';
     var e=(doc.defaultView&&doc.defaultView.__lastReadErr)?doc.defaultView.__lastReadErr:'';
     var s=(e||t).replace(/\s+/g,' ').trim();
-    if(s)document.title='DBG '+s.slice(-150);
+    if(s){document.title='DBG '+s.slice(-150);var dd=document.getElementById('dbgdump');if(dd)dd.textContent=s;}
   }catch(x){}
 },1000);
 </script>
