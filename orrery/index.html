@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>ORRERY</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/orrery.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <div class="brand">ORRERY</div>
+    <div class="sub">clock-driven command center</div>
+  </div>
+  <div id="clockdot" class="dot" title="clock running"></div>
+</header>
+<nav class="tabs" role="tablist" aria-label="views">
+  <button class="tab active" data-tab="log" role="tab" aria-selected="true">Log</button>
+  <button class="tab" data-tab="agents" role="tab" aria-selected="false">Agents</button>
+  <button class="tab" data-tab="status" role="tab" aria-selected="false">Status</button>
+</nav>
+<main id="view" data-tab="log" aria-live="polite"></main>
+<canvas id="hud" aria-label="agent orbit display"></canvas>
+<form id="palette" autocomplete="off">
+  <input id="cmd" type="text" placeholder="type a verb (help)" enterkeyhint="send" autocapitalize="none" spellcheck="false" autocomplete="off">
+  <button type="submit" aria-label="run command">run</button>
+</form>
+<script type="module" src="ui/boot.js"></script>
+</body>
+</html>
