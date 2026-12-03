@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECT UNLOCK V2 - copy the script</title>
+<style>
+html,body{height:100%}
+body{margin:0;background:#0e060a;color:#f6e8ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+main{max-width:420px;width:100%;text-align:center}
+h1{font-size:26px;margin:0 0 4px;color:#dc143c;letter-spacing:1px}
+p{color:#a87a84;font-size:14px;margin:0 0 22px;line-height:1.5}
+button{width:100%;padding:16px 0;border:0;border-radius:14px;background:#dc143c;color:#fff;font-size:17px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+button:disabled{background:#4a1620;color:#a87a84}
+#st{margin-top:14px;font-size:13px;min-height:18px}
+#ok{color:#ff5070}
+</style>
+</head>
+<body>
+<main>
+<h1>PROJECT UNLOCK V2</h1>
+<p>Crimson dev suite. Tap once, the whole script lands on your clipboard. Paste it into Delta and run.</p>
+<button id="copy" disabled>LOADING SCRIPT...</button>
+<div id="st"></div>
+</main>
+<script>
+var btn=document.getElementById('copy'),st=document.getElementById('st'),code='';
+fetch('devmenu.lua').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){code=t;btn.textContent='COPY SCRIPT';btn.disabled=false}).catch(function(){st.textContent='could not load the script file, try refreshing'});
+btn.addEventListener('click',function(){
+ if(!code)return;
+ function done(){st.id='ok';st.textContent='copied. paste it into Delta.'}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done).catch(fb)}else{fb()}
+ function fb(){var ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){st.textContent='hold to select and copy manually'}document.body.removeChild(ta)}
+});
+</script>
+</body>
+</html>
