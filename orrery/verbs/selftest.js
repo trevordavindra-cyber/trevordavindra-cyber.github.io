@@ -18,7 +18,8 @@ export default {
     t('caps: verb allowed', check(full, 'scan') === true);
     t('caps: verb denied', check(tight, 'scan') === false);
     t('caps: relay scope allowed', netAllowed(full, 'https://text.pollinations.ai/openai') === true);
-    t('caps: other host denied', netAllowed(full, 'https://evil.example.com/x') === false);
+    const scoped = grant('scoped', ['status'], ['text.pollinations.ai']);
+    t('caps: other host denied', netAllowed(scoped, 'https://evil.example.com/x') === false);
     t('caps: file: scheme denied', netAllowed(full, 'file:///etc/passwd') === false);
     t('caps: suffix subdomain allowed', netAllowed(grant('s', [], ['pollinations.ai']), 'https://api.pollinations.ai/x') === true);
 

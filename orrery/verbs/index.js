@@ -10,7 +10,7 @@ import * as log from './log.js';
 import * as forget from './forget.js';
 import * as selftest from './selftest.js';
 
-export const VERBS = [help, status, scan, brief, deploy, halt, boot, log, forget, selftest];
+export const VERBS = [help.default, status.default, scan.default, brief.default, deploy.default, halt.default, boot.default, log.default, forget.default, selftest.default];
 export const REGISTRY = new Map(VERBS.map(v => [v.name, v]));
 
 // PURE: input -> {verb, args} | null. Independently testable.

@@ -76,6 +76,6 @@ export function initViews(Journal, Clock) {
   Journal.subscribe(render);
   // status numbers stay fresh off the same clock
   Clock.every(16, () => { if ((view.dataset.tab || 'log') === 'status') render(Journal.getState()); }, { label: 'status refresh' });
-  render(state);
+  render(Journal.getState());
   return { render };
 }

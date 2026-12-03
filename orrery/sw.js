@@ -1,6 +1,6 @@
 // ORRERY sw.js - cache-first shell for offline use + offline command
 // replay lives in the app (bridge.js); this worker only caches assets.
-const VER = 'orrery-v1';
+const VER = 'orrery-v2';
 const BASE = new URL('./', self.registration.scope).pathname;
 const ASSETS = [
   'index.html', 'manifest.json', 'icon.svg', 'styles/orrery.css',
