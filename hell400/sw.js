@@ -1,4 +1,4 @@
-const CACHE='hell400-dw-v433';
+const CACHE='hell400-dw-v434';
 const ASSETS=['./','./index.html','../hell400/upgrade510.js'];
 self.addEventListener('install',function(e){
  e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS)}).then(function(){return self.skipWaiting()}));

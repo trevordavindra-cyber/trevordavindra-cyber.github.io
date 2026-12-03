@@ -1,12 +1,15 @@
 /* ILLUMINATI upgrade #510: hl510-mobile (v19.274)
-   THE ASK: "It looks horrible fix everything" (phone screenshot of hell399).
+   THE ASK: "It looks horrible fix everything" (phone screenshot of hell399),
+   then "Get rid of this box" (the big model-roster panel on phone).
    Phone overhaul, 820px wide and under. Desktop untouched.
    - one column: chat replies take the full width instead of squeezing into a side column
    - the module sidebar becomes a horizontal scroll strip under the header
    - floating buttons (READ FILE, TALK, tool dots, mic fabs) gather into one tidy bar above the input
-   - floating model/mode bars pin above the input too, full width
+   - small floating mode bars pin above the input too, full width
+   - the big "16 brains fused" model-roster panel is OFF on phone (Trevor circled it); the ONE BRAIN
+     button and model chips still work, this is only the info panel
    - the clock chip and SCRIBE tab move below the header instead of covering the title
-   - duplicate version badges stack and clamp instead of overlap
+   - every version badge stacks on its own clamped line at the bottom, none overlap
    - 16px inputs so iOS stops zooming on focus
    - ?skipgate=1 auto-accepts the invitation (testing aid)
    Guard: __HL510 */
@@ -33,7 +36,6 @@
     '#txt{min-height:46px!important}',
     '#txt,input,textarea,select{font-size:16px!important}',
     '#foot .act,#foot button{padding:8px 9px!important;font-size:10px!important;letter-spacing:.05em!important}',
-    '#pgp{position:static!important;font-size:8px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}',
     '#sugs{max-height:40vh!important;overflow-y:auto!important}',
     '#hl510-bar{position:fixed!important;left:8px!important;right:8px!important;bottom:calc(58px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:row!important;gap:6px!important;overflow-x:auto!important;z-index:150!important;background:rgba(9,9,12,.88)!important;border:1px solid rgba(192,0,32,.28)!important;border-radius:14px!important;padding:6px!important;backdrop-filter:blur(12px)!important;-webkit-backdrop-filter:blur(12px)!important}',
     '#hl510-bar>*{flex:0 0 auto!important;position:static!important;inset:auto!important;transform:none!important;margin:0!important;white-space:nowrap!important}',
@@ -119,7 +121,8 @@
         if (el.parentElement !== bar) { try { bar.appendChild(el); } catch (e) {} }
       }
     }
-    /* 2) floating model/mode bars pin full-width above the bar */
+    /* 2) small floating mode bars pin full-width above the tool bar; the big
+       model-roster panel is off on phone (Trevor asked it gone) */
     var stack = 58 + bar.offsetHeight + 12;
     var fixedBars = [];
     var divs = document.querySelectorAll('div,section,aside');
@@ -130,6 +133,12 @@
       var h = d.offsetHeight, w = d.offsetWidth;
       if (h > 96 || h < 26 || w < 160) continue;
       var tx = (d.innerText || '');
+      if (/brains|fused|select model/i.test(tx) && tx.length < 900) {
+        if (!/hl510-hide/.test(String(d.className))) {
+          try { d.classList.add('hl510-hide'); } catch (e) { set(d, 'display', 'none'); }
+        }
+        continue;
+      }
       if (/one brain|cloud|nothing|model/i.test(tx) && tx.length < 400) fixedBars.push(d);
     }
     for (var k = 0; k < fixedBars.length; k++) {
@@ -145,7 +154,7 @@
     }
     /* 3) clock chip + SCRIBE tab drop below the header instead of covering the title */
     var slot = hdrBottom();
-    var chips = document.querySelectorAll('div,section,aside,span');
+    var chips = document.querySelectorAll('div,section,aside,span,button,a');
     for (var c = 0; c < chips.length; c++) {
       var ce = chips[c];
       if (!vis(ce) || !fixedish(ce) || prot(ce)) continue;
@@ -163,7 +172,7 @@
       set(ce, 'z-index', '130');
       slot += ce.offsetHeight + 6;
     }
-    /* 4) duplicate version badges stack and clamp instead of overlap */
+    /* 4) every version badge stacks on its own clamped line at the bottom */
     var seen = {}, order = [];
     var cand = document.querySelectorAll('div,b,span,p');
     for (var m = 0; m < cand.length; m++) {
@@ -180,7 +189,6 @@
     order.sort(function (a, b2) { return a.getBoundingClientRect().top - b2.getBoundingClientRect().top; });
     for (var q = 0; q < order.length; q++) {
       var ob = order[q];
-      if (ob.id === 'pgp') continue; /* pgp stays in flow under #foot */
       set(ob, 'position', 'fixed');
       set(ob, 'left', '0');
       set(ob, 'right', '0');
