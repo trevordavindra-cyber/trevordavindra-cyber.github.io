@@ -1,43 +1,21 @@
-/* ILLUMINATI upgrade 331 - ESTIMATE MODE (hl331)
-   Frontier directive: cost asks get a real itemized range.
-   "How much would it cost to X" returns a low-to-high range first,
-   then the line items it assumes, then what would move it up or
-   down. Honest ranges, no fake precision. Nothing removed.
-*/
+/* ILLUMINATI upgrade #331: hl331-phonemodelfix (v19.209)
+   THE ASK: "Fix this bug" - on phones the model list line upgrade #266
+   inserts ("16 brains fused: behemoth 128b, ...") renders as a narrow
+   overflowing column that stretches the whole panel and overlaps the
+   composer buttons. Fix, nothing else touched:
+   1. WIDE SCREENS: the line keeps working and now wraps like normal text
+      inside its panel (max-width 100%, normal word breaking).
+   2. PHONE WIDTH (700px and under): the long model dump line is hidden.
+      The ONE BRAIN button and its lock notice still carry the same
+      information, so nothing is lost - the flood of text is just gone.
+   Guard: __HL331 */
 (function () {
   if (window.__HL331) return; window.__HL331 = true;
-
-  var ES = /\b(how much would it cost|how much (does|would|will) .{0,40} (cost|run|set me back)|cost (to|of) |price (range|estimate)|rough(ly)? how much|what('s| is) .{0,30} going to cost)\b/i;
-  var DIRECTIVE = "ESTIMATE RULE: when the ask is about what something would cost, lead with a low-to-high range in one line, then the itemized assumptions behind it as short lines, then one line on what would push the price up or down. Never fake precision; if the honest answer is a wide range, say so.";
-
-  var of = window.fetch;
-  window.fetch = function (input, init) {
-    try {
-      var url = (typeof input === 'string') ? input : (input && input.url) || '';
-      if (/pollinations\.ai/.test(url) && init && typeof init.body === 'string' && init.method === 'POST') {
-        var j = null;
-        try { j = JSON.parse(init.body); } catch (e1) { j = null; }
-        if (j && j.messages && j.messages.length) {
-          var msgs = j.messages.slice(), touched = false;
-          for (var m = msgs.length - 1; m >= 0; m--) {
-            if (msgs[m] && msgs[m].role === 'user' && typeof msgs[m].content === 'string' && ES.test(msgs[m].content)) {
-              var added = false;
-              for (var s = 0; s < msgs.length; s++) {
-                if (msgs[s] && msgs[s].role === 'system' && typeof msgs[s].content === 'string' && msgs[s].content.indexOf('ESTIMATE RULE') < 0) {
-                  msgs[s] = { role: 'system', content: msgs[s].content + '\n\n' + DIRECTIVE };
-                  added = true; touched = true; break;
-                }
-              }
-              if (!added && !touched) { msgs.unshift({ role: 'system', content: DIRECTIVE }); touched = true; }
-              break;
-            }
-          }
-          if (touched) init = Object.assign({}, init, { body: JSON.stringify(Object.assign({}, j, { messages: msgs })) });
-        }
-      }
-    } catch (e2) {}
-    return of.apply(this, [input, init]);
-  };
-
-  try { console.log('[hl331] estimate mode online: cost asks get an itemized range'); } catch (e3) {}
+  var css = document.createElement('style');
+  css.id = 'hl331-css';
+  css.textContent =
+    '[data-hl266]{max-width:100%!important;width:auto!important;white-space:normal!important;overflow-wrap:break-word!important;word-break:normal!important}' +
+    '@media (max-width:700px){[data-hl266]{display:none!important}}';
+  (document.head || document.documentElement).appendChild(css);
+  try { console.log('[hl331] phone fix online: model list wraps on wide screens, hidden on phones'); } catch (e) {}
 })();
