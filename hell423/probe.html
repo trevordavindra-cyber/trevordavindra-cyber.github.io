@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 8</title></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 9</title></head><body>
 <pre id="out">booting...</pre>
 <script>
 var out=[];
@@ -14,46 +14,46 @@ function extractCode(docText){
   return null;
 }
 function runLevel(levelName, depth){
-  return fetch('../' + levelName + '/index.html?bust=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(stubText){
+  return fetch('../' + levelName + '/index.html', {cache:'default'}).then(function(r){ return r.text(); }).then(function(stubText){
+    log('L' + depth + ' ' + levelName + ' noquery len=' + stubText.length);
     if (stubText.indexOf('REROUTE') > -1) { log('L' + depth + ' ' + levelName + ' = REROUTE/404 page'); return {stop:true}; }
     var code = extractCode(stubText);
-    if (!code) { log('L' + depth + ' ' + levelName + ' = base app (no stub), len=' + stubText.length); return {stop:true}; }
+    if (!code) { log('L' + depth + ' ' + levelName + ' = base app (no stub)'); return {stop:true}; }
     var fm = code.match(/fetch\('\.\.\/([a-z0-9]+)\/index\.html'/);
     var target = fm ? fm[1] : null;
-    if (!target) { log('L' + depth + ' ' + levelName + ' stub: no fetch target found'); return {stop:true}; }
-    log('L' + depth + ' ' + levelName + ' stub -> ' + target);
-    var pairRe = /patched\s*=\s*patched\.split\(/g, m, pairs=[], i;
-    while ((m = pairRe.exec(code))) {
-      var cm = code.slice(m.index).match(/patched\.split\(([^;]*?)\);/);
-      if (cm) {
-        var parts = cm[1].split(').join(');
-        try {
-          var a = new Function('return (' + parts[0] + ')')();
-          var b = new Function('return (' + parts.slice(1).join(').join(') + ')')();
-          pairs.push([a,b]);
-        } catch(e) { log('  pair parse fail: ' + e.message); }
+    if (!target) { log('L' + depth + ' no fetch target'); return {stop:true}; }
+    return fetch('../' + levelName + '/index.html?bust=' + Date.now(), {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(freshStub){
+      log('  ' + levelName + ' fresh len=' + freshStub.length + (freshStub === stubText ? ' SAME' : ' STALE-DIFFERENT'));
+      var pairRe = /patched\s*=\s*patched\.split\(/g, m, pairs=[], i;
+      while ((m = pairRe.exec(code))) {
+        var cm = code.slice(m.index).match(/patched\.split\(([^;]*?)\);/);
+        if (cm) {
+          var parts = cm[1].split(').join(');
+          try {
+            var a = new Function('return (' + parts[0] + ')')();
+            var b = new Function('return (' + parts.slice(1).join(').join(') + ')')();
+            pairs.push([a,b]);
+          } catch(e) { log('  pair parse fail: ' + e.message); }
+        }
       }
-    }
-    return fetch('../' + target + '/index.html?bust=' + (Date.now()+1), {cache:'no-store'}).then(function(r){
-      log('  target fetch status=' + r.status);
-      return r.text();
-    }).then(function(t2){
-      if (t2.indexOf('REROUTE') > -1) { log('  target ' + target + ' = REROUTE/404 page'); return {stop:true, failLevel: levelName}; }
-      var patched = t2, misses=[];
-      for (i=0;i<pairs.length;i++){
-        var had = patched.indexOf(pairs[i][0]) > -1;
-        patched = patched.split(pairs[i][0]).join(pairs[i][1]);
-        log('  pair ' + i + ' ' + (had ? 'landed' : 'MISS: ' + JSON.stringify(pairs[i][0]).slice(0,90)));
-        if (!had) misses.push(i);
-      }
-      var gm = code.match(/var ok = ([\s\S]*?);\s*\n/);
-      if (gm) {
-        var okv;
-        try { okv = new Function('patched','return (' + gm[1] + ');')(patched); } catch(e){ okv = 'ERR ' + e.message; }
-        log('  guard=' + okv + (misses.length ? ' (pair misses: ' + misses.join(',') + ')' : ''));
-        return {stop: !okv, failLevel: levelName, next: target};
-      }
-      return {stop:true};
+      return fetch('../' + target + '/index.html', {cache:'default'}).then(function(r){ return r.text(); }).then(function(t2){
+        log('  target ' + target + ' noquery len=' + t2.length);
+        var patched = t2, misses=[];
+        for (i=0;i<pairs.length;i++){
+          var had = patched.indexOf(pairs[i][0]) > -1;
+          patched = patched.split(pairs[i][0]).join(pairs[i][1]);
+          log('  pair ' + i + ' ' + (had ? 'landed' : 'MISS: ' + JSON.stringify(pairs[i][0]).slice(0,90)));
+          if (!had) misses.push(i);
+        }
+        var gm = code.match(/var ok = ([\s\S]*?);\s*\n/);
+        if (gm) {
+          var okv;
+          try { okv = new Function('patched','return (' + gm[1] + ');')(patched); } catch(e){ okv = 'ERR ' + e.message; }
+          log('  guard=' + okv + (misses.length ? ' (misses: ' + misses.join(',') + ')' : ''));
+          return {stop: !okv, failLevel: levelName, next: target};
+        }
+        return {stop:true};
+      });
     });
   });
 }
