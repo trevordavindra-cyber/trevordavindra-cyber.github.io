@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ILLUMINATI</title>
+<script>
+(function () {
+  fetch('../hell334/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var patched = t;
+    patched = patched.replace("join('v19.208')", "join('v19.214')");
+    patched = patched.replace("'MIRROR hell334'", "'MIRROR hell414'");
+    patched = patched.replace("'327', '328', '329', '330']", "'327', '328', '329', '330', '331', '332', '333', '510', '511', '512', '513', '514', '515', '516']");
+    /* audit guard (B): every patch must actually land, else fall back clean */
+    if (patched.indexOf("join('v19.214')") > -1 && patched.indexOf("'516'") > -1 && patched.indexOf("'MIRROR hell414'") > -1) {
+      document.open(); document.write(patched); document.close();
+    } else {
+      try { console.error('[hell414] patch guard failed, falling back to hell334'); } catch (e) {}
+      location.replace('../hell334/');
+    }
+  })['catch'](function () { location.replace('../hell334/'); });
+})();
+</script>
+</head><body></body>
+</html>
