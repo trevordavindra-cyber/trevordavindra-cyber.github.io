@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ILLUMINATI</title>
+<!-- v19.221: frontier-only. Every outside AI model is stripped; the only brain left is FRONTIER, the model we are building. Global patches only, so no old string survives the guard -->
+<script>
+(function () {
+  fetch('../hell420/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var patched = t;
+    patched = patched.split("join('v19.220')").join("join('v19.221')");
+    patched = patched.split("'MIRROR hell420'").join("'MIRROR hell421'");
+    patched = patched.split("'519', '520', '521', '522', '523']").join("'519', '520', '521', '522', '523', '524']");
+    /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
+    var ok = patched.indexOf("join('v19.221')") > -1 && patched.indexOf("join('v19.220')") < 0 &&
+             patched.indexOf("'MIRROR hell421'") > -1 && patched.indexOf("'MIRROR hell420'") < 0 &&
+             patched.indexOf("'524']") > -1 && patched.indexOf("'523']") < 0;
+    if (ok) {
+      document.open(); document.write(patched); document.close();
+    } else {
+      try { console.error('[hell421] patch guard failed, falling back to hell420'); } catch (e) {}
+      location.replace('../hell420/');
+    }
+  })['catch'](function () { location.replace('../hell420/'); });
+})();
+</script>
+</head><body></body>
+</html>
