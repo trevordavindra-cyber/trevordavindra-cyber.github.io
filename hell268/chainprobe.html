@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 6</title></head><body><pre id="out">running...</pre><script>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 7 CASCADE</title></head><body><pre id="out">running...</pre><script>
 function readJsString(s, i) {
   while (s[i] === ' ') i++;
   const q = s[i]; if (q !== "'" && q !== '"') return null;
@@ -10,85 +10,116 @@ function readJsString(s, i) {
   }
   return null;
 }
-async function runLevel(url) {
-  const pageText = await fetch('../' + url, {cache:'no-store'}).then(r=>r.text());
-  const scripts = pageText.match(/<script>[\s\S]*?<\/script>/g) || [];
-  let code = null;
-  for (const s of scripts) { const inner = s.slice(8,-9); if (inner.indexOf('patched.split') > -1) { code = inner; break; } }
-  if (!code) return {base:true, url};
+function extractCode(docText) {
+  const scripts = docText.match(/<script>[\s\S]*?<\/script>/g) || [];
+  for (const s of scripts) { const inner = s.slice(8,-9); if (inner.indexOf('patched.split') > -1) return inner; }
+  return null;
+}
+async function runCascade(docText, label) {
+  const code = extractCode(docText);
+  if (!code) return {base:true};
   const fm = code.match(/fetch\('\.\.\/([a-z0-9]+)\/index\.html'/);
-  if (!fm) return {nofetch:true, url};
+  if (!fm) return {nofetch:true};
   const next = fm[1] + '/index.html';
   const targetText = await fetch('../' + next, {cache:'no-store'}).then(r=>r.text());
   let exec = code
     .replace(/fetch\('\.\.\/[a-z0-9]+\/index\.html', \{ cache: 'no-store' \}\)/g, () => 'Promise.resolve(new Response(__T__))')
     .replace(/window\.location\.replace\('\.\.\/([a-z0-9]+)\/'\)/g, (m, g1) => 'window.__REJ("fallback:' + g1 + '")');
-  exec = exec.replace('(function () {', '(function () { var console = {log:function(){var a=[].slice.call(arguments);window.__PLOG.push(a.join(" "));},error:function(){var a=[].slice.call(arguments);window.__PLOG.push("ERR "+a.join(" "));},warn:function(){}}; var document = {open:function(){},write:function(t){window.__RES(t);},close:function(){}}; var location = {replace:function(u){window.__REJ("fallback:"+u);}}; var __T__ = ' + JSON.stringify(targetText) + '; window.addEventListener("unhandledrejection", function (ev) { window.__REJ("async: " + ((ev.reason && ev.reason.message) || String(ev.reason))); });');
-  const execClean = exec.replace(/var __T__ = "[\s\S]*?";/, 'var __T__ = "TARGET_TEXT_HERE";');
+  exec = exec.replace('(function () {', '(function () { var console = {log:function(){},error:function(){},warn:function(){}}; var document = {open:function(){},write:function(t){window.__RES(t);},close:function(){}}; var location = {replace:function(u){window.__REJ("fallback:"+u);}}; var __T__ = ' + JSON.stringify(targetText) + '; window.addEventListener("unhandledrejection", function (ev) { window.__REJ("async: " + ((ev.reason && ev.reason.message) || String(ev.reason))); });');
   const run = new Promise((res, rej) => {
     window.__RES = res; window.__REJ = rej;
     try { new Function(exec)(); } catch(e) { rej('throw: ' + e.message); }
   }).then(p => ({ok:true, patched:p}), fb => ({ok:false, fb:String(fb)}));
-  const result = await Promise.race([run, new Promise(r => setTimeout(() => r({ok:false, fb:'timeout 6s, no branch captured'}), 6000))]);
+  const result = await Promise.race([run, new Promise(r => setTimeout(() => r({ok:false, fb:'timeout 6s'}), 6000))]);
   let det = [];
-  let markers = '';
-  try {
-    let patched = targetText;
-    const pairRe = /patched\s*=\s*patched\.split\(/g;
-    let m2;
-    while ((m2 = pairRe.exec(code))) {
-      const l1 = readJsString(code, m2.index + m2[0].length);
-      if (!l1) break;
-      const jm = code.indexOf('.join(', l1.end);
-      if (jm < 0 || jm > l1.end + 2) { pairRe.lastIndex = l1.end; continue; }
-      const l2 = readJsString(code, jm + 6);
-      if (!l2) break;
-      const a = eval(l1.src), b = eval(l2.src);
-      const had = patched.indexOf(a) > -1;
-      patched = patched.split(a).join(b);
-      if (!had) det.push('NOMATCH ' + JSON.stringify(a).slice(0,90));
-      pairRe.lastIndex = l2.end;
-    }
-    const vi = code.indexOf('var ok =');
-    if (vi > -1) {
-      const seg = code.slice(vi);
-      const gm = seg.match(/var ok = ([\s\S]*?);\s*\n/);
-      if (gm) {
-        const okv = new Function('patched', 'return (' + gm[1] + ');')(patched);
-        if (!okv) {
-          const condRe = /indexOf\(("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\)\s*(>|<)\s*-1/g;
-          let cm;
-          while ((cm = condRe.exec(gm[1]))) {
-            const litv = eval(cm[1]);
-            const present = patched.indexOf(litv) > -1;
-            const want = cm[2] === '>';
-            if (present !== want) det.push((want ? 'MISSING ' : 'STILLTHERE ') + JSON.stringify(litv).slice(0,90));
-          }
-        } else markers += ' guardRecheck=PASS';
-      } else det.push('(guard statement not isolated)');
-    }
-    const vt = patched.match(/join\('v19\.[0-9]+'\)/g);
-    if (vt) markers += ' versions=' + vt.join(',');
-    const mi = patched.indexOf('MIRROR hell');
-    if (mi > -1) markers += ' mirror=' + patched.slice(mi, mi + 14);
-  } catch(e) { det.push('detail err ' + e.message); }
-  return {ok: result.ok, fb: result.fb, det: det, markers: markers, next: next, url: url,
-          execClean: JSON.stringify(execClean), plogs: (window.__PLOG || []).splice(0).join(' || ')};
+  if (!result.ok) {
+    try {
+      let patched = targetText;
+      const pairRe = /patched\s*=\s*patched\.split\(/g;
+      let m2;
+      while ((m2 = pairRe.exec(code))) {
+        const l1 = readJsString(code, m2.index + m2[0].length);
+        if (!l1) break;
+        const jm = code.indexOf('.join(', l1.end);
+        if (jm < 0 || jm > l1.end + 2) { pairRe.lastIndex = l1.end; continue; }
+        const l2 = readJsString(code, jm + 6);
+        if (!l2) break;
+        const a = eval(l1.src), b = eval(l2.src);
+        const had = patched.indexOf(a) > -1;
+        patched = patched.split(a).join(b);
+        if (!had) det.push('NOMATCH ' + JSON.stringify(a).slice(0,90));
+        pairRe.lastIndex = l2.end;
+      }
+      const vi = code.indexOf('var ok =');
+      if (vi > -1) {
+        const seg = code.slice(vi);
+        const gm = seg.match(/var ok = ([\s\S]*?);\s*\n/);
+        if (gm) {
+          const okv = new Function('patched', 'return (' + gm[1] + ');')(patched);
+          if (!okv) {
+            const condRe = /indexOf\(("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\)\s*(>|<)\s*-1/g;
+            let cm;
+            while ((cm = condRe.exec(gm[1]))) {
+              const litv = eval(cm[1]);
+              const present = patched.indexOf(litv) > -1;
+              const want = cm[2] === '>';
+              if (present !== want) det.push((want ? 'MISSING ' : 'STILLTHERE ') + JSON.stringify(litv).slice(0,90));
+            }
+          } else det.push('recheck says PASS (exec/env difference)');
+        }
+      }
+    } catch(e) { det.push('detail err ' + e.message); }
+  }
+  return {ok: result.ok, fb: result.fb, det: det, next: next, code: code};
 }
 (async function(){
   const out = [];
   const log = s => { out.push(s); document.getElementById('out').textContent = out.join('\n'); };
   try {
-    let url = 'hell423/index.html';
-    for (let depth = 0; depth < 40; depth++) {
-      window.__PLOG = [];
-      const r = await runLevel(url);
-      if (r.base) { log(depth + ' ' + url + ' : base app reached'); break; }
-      if (r.nofetch) { log(depth + ' ' + url + ' : no fetch target'); break; }
-      const line = depth + ' ' + r.url + ' -> ' + (r.ok ? 'OK' : 'GUARD FAIL -> ' + r.fb) + (r.det.length ? ' | ' + r.det.join(' ; ') : '') + r.markers + (r.plogs ? ' | LOGS: ' + r.plogs : '');
-      log(line);
-      if (!r.ok) { log('EXEC: ' + r.execClean); break; }
-      url = r.next;
+    let docText = await fetch('../hell423/index.html', {cache:'no-store'}).then(r=>r.text());
+    const first = extractCode(docText);
+    const pairs = [];
+    const pairRe = /patched\s*=\s*patched\.split\(/g;
+    let m2;
+    while ((m2 = pairRe.exec(first))) {
+      const l1 = readJsString(first, m2.index + m2[0].length);
+      if (!l1) break;
+      const jm = first.indexOf('.join(', l1.end);
+      if (jm < 0 || jm > l1.end + 2) { pairRe.lastIndex = l1.end; continue; }
+      const l2 = readJsString(first, jm + 6);
+      if (!l2) break;
+      pairs.push(eval(l1.src) + '  =>  ' + eval(l2.src));
+      pairRe.lastIndex = l2.end;
+    }
+    log('hell423 pair lines (decoded):');
+    pairs.forEach((p, i) => log('  pair' + i + ': ' + JSON.stringify(p)));
+    let depth = 0;
+    let where = 'hell423';
+    while (depth < 40) {
+      const r = await runCascade(docText, where);
+      if (r.base) { log(depth + ' ' + where + ' : no patch script, base app reached'); break; }
+      if (r.nofetch) { log(depth + ' ' + where + ' : no fetch target'); break; }
+      if (!r.ok) {
+        log(depth + ' ' + where + ' -> ' + r.next + ' : CASCADE FAIL -> ' + r.fb + (r.det.length ? ' | ' + r.det.join(' ; ') : ''));
+        log('FAILING CODE PAIRS:');
+        const pf = [];
+        const pr = /patched\s*=\s*patched\.split\(/g;
+        let mm;
+        while ((mm = pr.exec(r.code))) {
+          const l1 = readJsString(r.code, mm.index + mm[0].length);
+          if (!l1) break;
+          const jm = r.code.indexOf('.join(', l1.end);
+          if (jm < 0 || jm > l1.end + 2) { pr.lastIndex = l1.end; continue; }
+          const l2 = readJsString(r.code, jm + 6);
+          if (!l2) break;
+          pf.push(eval(l1.src) + '  =>  ' + eval(l2.src));
+          pr.lastIndex = l2.end;
+        }
+        pf.forEach((p, i) => log('  pair' + i + ': ' + JSON.stringify(p)));
+        break;
+      }
+      log(depth + ' ' + where + ' -> ' + r.next + ' : OK');
+      docText = r.patched; where = r.next.replace('/index.html',''); depth++;
     }
   } catch(e) { log('FATAL ' + (e && e.message)); }
 })();
