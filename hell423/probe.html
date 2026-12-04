@@ -1,10 +1,10 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 10</title></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 11</title></head><body>
 <pre id="out">booting...</pre>
 <script>
 var out=[];
 function log(s){out.push(s);document.getElementById('out').textContent=out.join('\n');}
-log('SW controller: ' + (navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : 'NONE'));
 var of = window.fetch;
+window.__raws = {}; window.__stubCode = {};
 window.fetch = function(u){ log('  fetch: ' + u); return of.apply(window, arguments); };
 function findStub(text){
   var scripts = text.match(/<script>[\s\S]*?<\/script>/g) || [];
@@ -15,16 +15,62 @@ window.__ok = function(name, patched){
   log(name + ': GUARD PASSED len=' + patched.length);
   runStub(name, patched);
 };
-window.__gfail = function(name){ log(name + ': GUARD FAILED'); };
+window.__gfail = function(name, patched){
+  log(name + ': GUARD FAILED len=' + (patched ? patched.length : 'n/a'));
+  diagnose(name, patched);
+};
 window.__fall = function(name, to){ log(name + ': FALLBACK -> ' + to); };
 function runStub(name, text){
   var stub = findStub(text);
   if (!stub) { log(name + ': BASE APP REACHED, chain complete, len=' + text.length); return; }
   var code = stub
-    .replace(/console\.error\('\[([a-z0-9]+)\] patch guard failed[^']*'\);/, "window.__gfail('" + name + "');")
+    .replace(/console\.error\('\[([a-z0-9]+)\] patch guard failed[^']*'\);/, "window.__gfail('" + name + "', patched);")
     .replace(/document\.open\(\); document\.write\(patched\); document\.close\(\);/, "window.__ok('" + name + "', patched);")
     .replace(/location\.replace\('\.\.\/([a-z0-9]+)\/'\);/g, "window.__fall('" + name + "', '$1');");
+  window.__stubCode[name] = code;
   try { new Function(code)(); log(name + ': stub eval ok'); } catch(e){ log(name + ': EXEC ERR ' + e.message); }
+}
+function diagnose(name, patched){
+  var code = window.__stubCode[name];
+  if (!code || !patched) return;
+  log('--- DIAGNOSE ' + name + ' ---');
+  var pairRe = /patched\s*=\s*patched\.split\(/g, m, i=0;
+  while ((m = pairRe.exec(code))) {
+    var cm = code.slice(m.index).match(/patched\.split\(([^;]*?)\);/);
+    if (cm) {
+      var parts = cm[1].split(').join(');
+      try {
+        var a = new Function('return (' + parts[0] + ')')();
+        var b = new Function('return (' + parts.slice(1).join(').join(') + ')')();
+        var inRaw = patched.indexOf(a) > -1;
+        var inResult = patched.indexOf(b) > -1;
+        log('  pair ' + i + ' search ' + (inRaw ? 'was in text' : 'NOT in text: ' + JSON.stringify(a).slice(0,80)) + ' | replace ' + (inResult ? 'present after' : 'absent after'));
+      } catch(e) { log('  pair ' + i + ' parse fail: ' + e.message); }
+      i++;
+    }
+  }
+  var gexpr = code.match(/var ok = ([\s\S]*?);\s*\n/);
+  if (gexpr) {
+    var clauses = splitClauses(gexpr[1]);
+    for (var j=0;j<clauses.length;j++){
+      var v;
+      try { v = new Function('patched','return (' + clauses[j] + ');')(patched); } catch(e){ v = 'ERR ' + e.message; }
+      if (v !== true) log('  clause ' + j + ' = ' + v + ' : ' + clauses[j].slice(0,120));
+    }
+    log('  (only failing clauses shown; ' + clauses.length + ' clauses total)');
+  }
+}
+function splitClauses(expr){
+  var out=[], depth=0, cur='';
+  for (var i=0;i<expr.length;i++){
+    var c = expr[i];
+    if (c === '(' ) depth++;
+    if (c === ')' ) depth--;
+    if (c === '&' && expr[i+1] === '&' && depth === 0) { out.push(cur); cur=''; i++; continue; }
+    cur += c;
+  }
+  out.push(cur);
+  return out.map(function(s){ return s.trim(); }).filter(Boolean);
 }
 fetch('../hell423/index.html', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){ runStub('hell423', t); });
 </script></body></html>
