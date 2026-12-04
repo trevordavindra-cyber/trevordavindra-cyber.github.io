@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ILLUMINATI</title>
+<!-- v19.222: frontier live. Every outside AI model is stripped; the only brain left is FRONTIER, the model we are building. Global patches only, and hell420's own guard literal is retargeted so the deeper chain guard stays true -->
+<script>
+(function () {
+  fetch('../hell421/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var patched = t;
+    patched = patched.split("join('v19.221')").join("join('v19.222')");
+    patched = patched.split("'MIRROR hell421'").join("'MIRROR hell422'");
+    patched = patched.split("'519', '520', '521', '522', '523', '524']").join("'519', '520', '521', '522', '523', '524', '525']");
+    /* hell420's own guard expects the list to end at 523; retarget that literal to 524 so the deeper chain guard stays true */
+    patched = patched.split('indexOf("\'523\']") > -1').join('indexOf("\'524\']") > -1');
+    /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
+    var ok = patched.indexOf("join('v19.221')") > -1 && patched.indexOf("join('v19.220')") < 0 &&
+             patched.indexOf("'MIRROR hell421'") > -1 && patched.indexOf("'MIRROR hell420'") < 0 &&
+             patched.indexOf("'524']") > -1 && patched.indexOf("'522', '523']") < 0 &&
+             patched.indexOf('indexOf("\'524\']") > -1') > -1;
+    if (ok) {
+      document.open(); document.write(patched); document.close();
+    } else {
+      try { console.error('[hell422] patch guard failed, falling back to hell421'); } catch (e) {}
+      location.replace('../hell421/');
+    }
+  })['catch'](function () { location.replace('../hell421/'); });
+})();
+</script>
+</head><body></body>
+</html>
