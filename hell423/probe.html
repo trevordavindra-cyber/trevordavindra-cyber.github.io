@@ -26,5 +26,5 @@ function runStub(name, text){
     .replace(/location\.replace\('\.\.\/([a-z0-9]+)\/'\);/g, "window.__fall('" + name + "', '$1');");
   try { new Function(code)(); log(name + ': stub eval ok'); } catch(e){ log(name + ': EXEC ERR ' + e.message); }
 }
-runStub('hell423-boot');
+fetch('../hell423/index.html', {cache:'no-store'}).then(function(r){ return r.text(); }).then(function(t){ runStub('hell423', t); });
 </script></body></html>
