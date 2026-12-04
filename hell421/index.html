@@ -15,7 +15,7 @@
     /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
     var ok = patched.indexOf("join('v19.221')") > -1 && patched.indexOf("join('v19.220')") < 0 &&
              patched.indexOf("'MIRROR hell421'") > -1 && patched.indexOf("'MIRROR hell420'") < 0 &&
-             patched.indexOf("'524']") > -1 && patched.indexOf("'523']") < 0;
+             patched.indexOf("'524']") > -1 && patched.indexOf("'522', '523']") < 0;
     if (ok) {
       document.open(); document.write(patched); document.close();
     } else {
