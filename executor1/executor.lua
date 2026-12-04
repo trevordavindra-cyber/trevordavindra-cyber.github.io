@@ -463,7 +463,7 @@ refreshLog = function()
         if c:IsA("TextLabel") then c:Destroy() end
     end
     for i, line in ipairs(logLines) do
-        local l = mk("TextLabel", {
+        mk("TextLabel", {
             Size = UDim2.new(1, -8, 0, 14),
             BackgroundTransparency = 1,
             TextColor3 = line.color,
