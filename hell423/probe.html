@@ -1,0 +1,63 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>SW PROBE</title></head><body>
+<pre id="out">booting...</pre>
+<script>
+var out=[];
+function log(s){out.push(s);document.getElementById('out').textContent=out.join('\n');}
+log('SW controller: ' + (navigator.serviceWorker.controller ? navigator.serviceWorker.controller.scriptURL : 'NONE'));
+navigator.serviceWorker.getRegistrations().then(function(rs){
+  rs.forEach(function(r){ log('SW reg: scope=' + r.scope + ' active=' + (r.active?r.active.scriptURL:'none')); });
+  walk('hell423', 0);
+});
+function extractCode(docText){
+  var scripts = docText.match(/<script>[\s\S]*?<\/script>/g) || [];
+  for (var i=0;i<scripts.length;i++){ var inner = scripts[i].slice(8,-9); if (inner.indexOf('patched') > -1 && inner.indexOf('fetch(') > -1) return inner; }
+  return null;
+}
+function runLevel(levelName, depth){
+  return fetch('../' + levelName + '/index.html', {cache:'no-store'}).then(function(r){
+    log('L' + depth + ' fetch ' + levelName + ' status=' + r.status);
+    return r.text();
+  }).then(function(t){
+    if (t.indexOf('REROUTE') > -1) { log('L' + depth + ' ' + levelName + ' = REROUTE/404 page'); return {stop:true}; }
+    var code = extractCode(t);
+    if (!code) { log('L' + depth + ' ' + levelName + ' = base app (no stub), len=' + t.length); return {stop:true, text:t}; }
+    var fm = code.match(/fetch\('\.\.\/([a-z0-9]+)\/index\.html'/);
+    var target = fm ? fm[1] : null;
+    log('L' + depth + ' ' + levelName + ' stub -> ' + target);
+    var pairRe = /patched\s*=\s*patched\.split\(/g, m, pairs=[], misses=[], i;
+    while ((m = pairRe.exec(code))) {
+      var cm = code.slice(m.index).match(/patched\.split\(([^;]*?)\);/);
+      if (cm) {
+        var parts = cm[1].split(').join(');
+        try {
+          var a = new Function('return (' + parts[0] + ')')();
+          var b = new Function('return (' + parts.slice(1).join(').join(') + ')')();
+          pairs.push([a,b]);
+        } catch(e) { log('  pair parse fail: ' + e.message); }
+      }
+    }
+    var patched = t;
+    for (i=0;i<pairs.length;i++){
+      var had = patched.indexOf(pairs[i][0]) > -1;
+      patched = patched.split(pairs[i][0]).join(pairs[i][1]);
+      log('  pair ' + i + ' ' + (had ? 'landed' : 'MISS: ' + JSON.stringify(pairs[i][0]).slice(0,90)));
+      if (!had) misses.push(i);
+    }
+    var gm = code.match(/var ok = ([\s\S]*?);\s*\n/);
+    if (gm) {
+      var okv;
+      try { okv = new Function('patched','return (' + gm[1] + ');')(patched); } catch(e){ okv = 'ERR ' + e.message; }
+      log('  guard=' + okv + (misses.length ? ' (pair misses: ' + misses.join(',') + ')' : ''));
+      return {stop: !okv, failLevel: levelName, next: target};
+    }
+    return {stop:true};
+  });
+}
+function walk(levelName, depth){
+  if (depth > 15) { log('WALK DONE (depth cap)'); return; }
+  runLevel(levelName, depth).then(function(r){
+    if (!r || r.stop) { log('WALK STOPPED at ' + levelName + (r && r.failLevel ? ' FAIL=' + r.failLevel : '')); return; }
+    walk(r.next, depth+1);
+  })['catch'](function(e){ log('WALK ERR at ' + levelName + ': ' + e.message); });
+}
+</script></body></html>
