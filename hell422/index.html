@@ -14,6 +14,7 @@
     patched = patched.split("'519', '520', '521', '522', '523', '524']").join("'519', '520', '521', '522', '523', '524', '525']");
     /* hell421's own guard expects the list to end at 524; retarget that literal to 525 so the deeper chain guard stays true */
     patched = patched.split('indexOf("\'524\']") > -1').join('indexOf("\'525\']") > -1');
+    patched = patched.split('indexOf("\\\'524\\\']") > -1').join('indexOf("\\\'525\\\']") > -1');
     /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
     var ok = patched.indexOf("join('v19.222')") > -1 && patched.indexOf("join('v19.221')") < 0 &&
              patched.indexOf("'MIRROR hell422'") > -1 && patched.indexOf("'MIRROR hell421'") < 0 &&
