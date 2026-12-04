@@ -1,0 +1,62 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE</title></head><body><pre id="out">running...</pre><script>
+(async function(){
+  var out = [];
+  function log(s){ out.push(s); document.getElementById('out').textContent = out.join('\n'); }
+  try {
+    var url = 'hell423/index.html';
+    for (var depth = 0; depth < 40; depth++) {
+      var pageText = await fetch('../' + url, {cache:'no-store'}).then(function(r){return r.text();});
+      var scripts = pageText.match(/<script>[\s\S]*?<\/script>/g) || [];
+      var code = null;
+      for (var i = 0; i < scripts.length; i++) { if (scripts[i].indexOf('patched.split') > -1) { code = scripts[i].slice(8, -9); break; } }
+      if (!code) { log(depth + ' ' + url + ' : no stub script (base app)'); break; }
+      var fm = code.match(/fetch\('\.\.\/([a-z0-9]+)\/index\.html'/);
+      if (!fm) { log(depth + ' ' + url + ' : no fetch target in stub'); break; }
+      var next = fm[1] + '/index.html';
+      var targetText = await fetch('../' + next, {cache:'no-store'}).then(function(r){return r.text();});
+      var exec = code
+        .replace(/fetch\('\.\.\/[a-z0-9]+\/index\.html', \{ cache: 'no-store' \}\)/, 'Promise.resolve(' + JSON.stringify(targetText) + ')')
+        .replace(/\.then\(function \(r\) \{ return r\.text\(\); \}\)/, '')
+        .replace(/document\.open\(\); document\.write\(patched\); document\.close\(\);/g, 'RESOLVE(patched);')
+        .replace(/location\.replace\('\.\.\/([a-z0-9]+)\/'\)/g, 'REJECT("fallback:$1")');
+      exec = '(function () { var console = {log:function(){},error:function(){}};' + exec.slice('(function () {'.length);
+      var result = await new Promise(function(res, rej){
+        try { new Function('RESOLVE','REJECT', exec)(); } catch(e) { rej('throw: ' + e.message); }
+      }).then(function(p){ return {ok:true, patched:p}; }, function(fb){ return {ok:false, fb:String(fb)}; });
+      if (!result.ok) {
+        var det = [];
+        try {
+          var guardm = code.match(/var ok = ([\s\S]*?);/);
+          var patched = targetText;
+          function readStr(s, i){ var q = s[i]; i++; var o=''; while(i < s.length){ if(s[i]==='\\'){ o+=s[i]+s[i+1]; i+=2; continue;} if(s[i]===q) return [o, i+1]; o+=s[i]; i++; } return null; }
+          var idx = 0, src = code;
+          while (true) {
+            var k = src.indexOf('.split(', idx); if (k < 0) break;
+            var r1 = readStr(src, k + 7); if (!r1) break;
+            var a = r1[0];
+            var j = src.indexOf('.join(', r1[1]);
+            if (j < 0 || j > r1[1] + 4) { idx = r1[1]; continue; }
+            var r2 = readStr(src, j + 6); if (!r2) break;
+            patched = patched.split(a).join(b2(r2[0]));
+            function b2(x){ return x; }
+            idx = r2[1];
+          }
+          var condRe = /indexOf\(("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\)\s*(>|<)\s*-1/g, cm;
+          while ((cm = condRe.exec(guardm[1]))) {
+            var litv = eval(cm[1]);
+            var present = patched.indexOf(litv) > -1;
+            var want = cm[2] === '>';
+            if (present !== want) det.push((want?'MISSING ':'STILLTHERE ') + JSON.stringify(litv.slice(0,50)));
+          }
+        } catch(e) { det.push('detail err ' + e.message); }
+        log(depth + ' ' + url + ' : GUARD FAIL -> ' + result.fb + (det.length ? ' | ' + det.join(' ; ') : ''));
+        break;
+      }
+      log(depth + ' ' + url + ' -> ' + next + ' : OK');
+      url = next;
+      if (depth === 39) log('depth cap reached');
+    }
+  } catch(e) { log('FATAL ' + (e && e.message)); }
+  function b2(x){ return x; }
+})();
+</script></body></html>
