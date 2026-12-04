@@ -53,6 +53,7 @@
           var s = String(e && e.message || e);
           if (cutByOperator() || !/402|429|free limit/i.test(s)) throw e;
           feedNote('free relay limit hit — holding 46s for the window, the forge races meanwhile', 'warn');
+          try { if (typeof window.line === 'function') window.line('omen', 'free relay cooling down — your answer lands in about 45 seconds, the forge is racing meanwhile'); } catch (eLC) {}
           return new Promise(function (r) { setTimeout(r, 46000); }).then(function () {
             if (cutByOperator()) throw new Error('cut by operator');
             return Promise.resolve(orig.apply(self, args)).then(function (v) { lastRelay = Date.now(); return v; });
