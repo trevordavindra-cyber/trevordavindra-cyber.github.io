@@ -1,1 +1,29 @@
-auto
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ILLUMINATI</title>
+<!-- v19.218: rebuilt from hell417 pattern; hl521-nevermute: the AI can no longer go silent on the free-brain 45s rate limit -->
+<script>
+(function () {
+  fetch('../hell414/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var patched = t;
+    patched = patched.replace("join('v19.214')", "join('v19.218')");
+    patched = patched.replace("'MIRROR hell414'", "'MIRROR hell418'");
+    patched = patched.replace("'514', '515', '516', '517']", "'514', '515', '516', '517', '518', '519', '520', '521']");
+    /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
+    var ok = patched.indexOf("join('v19.218')") > -1 && patched.indexOf("join('v19.214')") < 0 &&
+             patched.indexOf("'MIRROR hell418'") > -1 && patched.indexOf("'MIRROR hell414'") < 0 &&
+             patched.indexOf("'521']") > -1 && patched.indexOf("'517']") < 0;
+    if (ok) {
+      document.open(); document.write(patched); document.close();
+    } else {
+      try { console.error('[hell418] patch guard failed, falling back to hell414'); } catch (e) {}
+      location.replace('../hell414/');
+    }
+  })['catch'](function () { location.replace('../hell414/'); });
+})();
+</script>
+</head><body></body>
+</html>
