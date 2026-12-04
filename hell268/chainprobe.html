@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 2</title></head><body><pre id="out">running...</pre><script>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 3</title></head><body><pre id="out">running...</pre><script>
 function readJsString(s, i) {
   while (s[i] === ' ') i++;
   const q = s[i]; if (q !== "'" && q !== '"') return null;
@@ -21,14 +21,15 @@ async function runLevel(url) {
   const next = fm[1] + '/index.html';
   const targetText = await fetch('../' + next, {cache:'no-store'}).then(r=>r.text());
   let exec = code
-    .replace(/fetch\('\.\.\/[a-z0-9]+\/index\.html', \{ cache: 'no-store' \}\)/g, () => 'Promise.resolve(__T__)')
-    .replace(/\.then\(function \(r\) \{ return r\.text\(\); \}\)/g, '')
-    .replace(/document\.open\(\); document\.write\(patched\); document\.close\(\);/g, () => 'RESOLVE(patched);')
+    .replace(/fetch\('\.\.\/[a-z0-9]+\/index\.html', \{ cache: 'no-store' \}\)/g, () => 'Promise.resolve(new Response(__T__))')
+    .replace(/\.then\(\s*(?:function\s*\(\s*r\s*\)\s*\{\s*return\s+r\.text\(\);\s*\}|r\s*=>\s*r\.text\(\)|\(r\)\s*=>\s*r\.text\(\))\s*\)/g, '')
+    .replace(/document\.open\(\)\s*;?\s*document\.write\(patched\)\s*;?\s*document\.close\(\)\s*;?/g, () => 'RESOLVE(patched);')
     .replace(/location\.replace\('\.\.\/([a-z0-9]+)\/'\)/g, (m, g1) => 'REJECT("fallback:' + g1 + '")');
-  exec = exec.replace('(function () {', '(function () { var console = {log:function(){},error:function(){}}; var __T__ = ' + JSON.stringify(targetText) + ';');
-  const result = await new Promise((res, rej) => {
+  exec = exec.replace('(function () {', '(function () { var console = {log:function(){},error:function(){},warn:function(){}}; var __T__ = ' + JSON.stringify(targetText) + '; window.addEventListener("unhandledrejection", function (ev) { REJECT("async: " + ((ev.reason && ev.reason.message) || String(ev.reason))); });');
+  const run = new Promise((res, rej) => {
     try { new Function('RESOLVE','REJECT', exec)(); } catch(e) { rej('throw: ' + e.message); }
   }).then(p => ({ok:true, patched:p}), fb => ({ok:false, fb:String(fb)}));
+  const result = await Promise.race([run, new Promise(r => setTimeout(() => r({ok:false, fb:'timeout 4s, neither branch ran'}), 4000))]);
   let det = [];
   if (!result.ok) {
     try {
