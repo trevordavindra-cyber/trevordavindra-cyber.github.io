@@ -14,7 +14,7 @@ function extractCode(docText){
   return null;
 }
 function runLevel(levelName, depth){
-  return fetch('../' + levelName + '/index.html', {cache:'no-store'}).then(function(r){
+  return fetch('../' + levelName + '/index.html?bust=' + Date.now(), {cache:'no-store'}).then(function(r){
     log('L' + depth + ' fetch ' + levelName + ' status=' + r.status);
     return r.text();
   }).then(function(t){
