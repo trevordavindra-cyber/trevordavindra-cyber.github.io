@@ -85,7 +85,7 @@
     if (LOADP) return LOADP;
     LOADP = Promise.all(MAN.chunks.map(function (u) { return fetch(u, { cache: 'force-cache' }).then(function (r) { return r.text(); }); }))
       .then(function (parts) {
-        var u8 = b64ToBytes(parts.join('')), k, i, n, d, f, t;
+        var bufs = parts.map(function (p) { return b64ToBytes(p); }), total = 0, bi; for (bi = 0; bi < bufs.length; bi++) total += bufs[bi].length; var u8 = new Uint8Array(total), uo = 0; for (bi = 0; bi < bufs.length; bi++) { u8.set(bufs[bi], uo); uo += bufs[bi].length; } var k, i, n, d, f, t;
         for (k = 0; k < MAN.t.length; k++) {
           t = MAN.t[k]; n = 1;
           for (d = 0; d < t.shape.length; d++) n *= t.shape[d];
