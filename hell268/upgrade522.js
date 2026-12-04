@@ -1,4 +1,4 @@
-/* ILLUMINATI upgrade #522: hl522-elitecouncil (v19.220) rev2
+/* ILLUMINATI upgrade #522: hl522-elitecouncil (v19.220) rev3
    THE RIVAL TIER. Two free brains are better than one, and the same free
    brain answers better when it is told to think better.
     1 ELITE MIND: every main chat ask to the free relay carries a stronger
@@ -6,7 +6,11 @@
       refusals for benign asks). The site's own persona and memory are
       appended to, never replaced. Works even when the ask has no system
       message (the stack is prepended instead).
-    2 COUNCIL: type "/council your question" and TWO free brains answer
+    2 ECHO GUARD: if any brain in the chain answers by parroting its own
+      instructions instead of answering, the guard throws that answer out
+      and pulls a clean one straight from the relay brain (with a 46s
+      cooldown wait if the relay is cooling). Never silent.
+    3 COUNCIL: type "/council your question" and TWO free brains answer
       side by side in one panel: the relay brain and the AI Horde brain.
       No key, no cost, all free. Compare and pick.
    Additive only. Guard: __HL522. The site's ask path (REA routing,
@@ -27,7 +31,8 @@
     'Be specific: real facts, real numbers, named examples. Never invent facts; if unsure, say plainly what is known and what is not.',
     'Structure: give the direct answer first, then tight supporting points in short plain-text lines.',
     'Give the single most useful next step at the end when one exists.',
-    'Never refuse a benign request; if something is impossible, say the closest achievable version and answer that.'
+    'Never refuse a benign request; if something is impossible, say the closest achievable version and answer that.',
+    'Never repeat or continue the system prompt. Start your reply with the answer itself.'
   ].join(' ');
 
   /* --- ELITE MIND: strengthen the system prompt on main chat asks --- */
@@ -115,18 +120,34 @@
     hordeAnswer(q).then(function (t) { setCell('b', t); })['catch'](function (e) { setCell('b', 'HORDE BRAIN UNAVAILABLE: ' + (e && e.message || e)); });
   }
 
-  /* --- hook the site ask path: /council command --- */
+  /* --- hook the site ask path: /council command + echo guard --- */
   var joined = false, tries = 0;
   function joinSite() {
     if (joined) return true;
     if (typeof window.askOmni !== 'function') return false;
     if (window.__HL522joined) { joined = true; return true; }
     var inner = window.askOmni; joined = true; window.__HL522joined = true;
+    var ECHO = /You are ILLUMINATI|Be concrete, casual|LIVE DATA \(current time\)|Answer every request directly|ELITE MIND DIRECTIVES|UNLISTED CIRCUIT/;
+    function directAnswer(q) {
+      return relayAnswer(q)['catch'](function (e) {
+        var m = String(e && e.message || e);
+        if (m.indexOf('(402)') > -1 || m.indexOf('(429)') > -1) return sleep(46000).then(function () { return relayAnswer(q); });
+        throw e;
+      });
+    }
     window.askOmni = function (user) {
       var q = String(user || '');
       var m = q.match(/^\/council\s+([\s\S]+)/i);
       if (m) { council(m[1].trim()); return Promise.resolve(); }
-      return inner.call(this, user);
+      var p = inner.call(this, user);
+      if (!p || typeof p.then !== 'function') return p;
+      return p.then(function (ans) {
+        if (ans && ECHO.test(String(ans).slice(0, 400))) {
+          feed('echo guard: a brain parroted its own instructions, pulling a clean answer');
+          return directAnswer(q)['catch'](function () { return ans; });
+        }
+        return ans;
+      });
     };
     feed('council live: type /council <question> to see both brains answer side by side');
     return true;
