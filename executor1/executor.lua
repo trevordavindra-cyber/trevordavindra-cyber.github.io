@@ -124,7 +124,8 @@ print("place id   : " .. tostring(game.PlaceId))
 print("job id     : " .. tostring(game.JobId))
 print("your name  : " .. tostring(game:GetService("Players").LocalPlayer.Name))
 print("players    : " .. tostring(#game:GetService("Players"):GetPlayers()))
-print("=== done ===")==],
+print("=== done ===")
+]==],
     },
 }
 
