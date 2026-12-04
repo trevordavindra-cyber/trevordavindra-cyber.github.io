@@ -19,7 +19,7 @@
     var ok = patched.indexOf("join('v19.223')") > -1 && patched.indexOf("join('v19.222')") < 0 &&
              patched.indexOf("'MIRROR hell423'") > -1 && patched.indexOf("'MIRROR hell422'") < 0 &&
              patched.indexOf("'526']") > -1 && patched.indexOf("'524', '525']") < 0 &&
-             patched.indexOf('indexOf("\'526\']") > -1') > -1;
+             (patched.indexOf('indexOf("\'526\']") > -1') > -1 || patched.indexOf('indexOf("\\\'526\\\']") > -1') > -1);
     if (ok) {
       document.open(); document.write(patched); document.close();
     } else {
