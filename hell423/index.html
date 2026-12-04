@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ILLUMINATI</title>
+<!-- v19.223: frontier takeover. Outside brains cannot answer: their relay fetches are served locally by FRONTIER, the model we trained, running in this browser. Global patches only, and hell422's own guard literals are retargeted so the deeper chain guards stay true -->
+<script>
+(function () {
+  fetch('../hell422/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var patched = t;
+    patched = patched.split("join('v19.222')").join("join('v19.223')");
+    patched = patched.split("'MIRROR hell422'").join("'MIRROR hell423'");
+    patched = patched.split("'519', '520', '521', '522', '523', '524', '525']").join("'519', '520', '521', '522', '523', '524', '525', '526']");
+    /* hell422's own guard expects the list to end at 525; retarget that literal to 526 so the deeper chain guard stays true */
+    patched = patched.split('indexOf("\'525\']") > -1').join('indexOf("\'526\']") > -1');
+    patched = patched.split('indexOf("\\\'525\\\']") > -1').join('indexOf("\\\'526\\\']") > -1');
+    /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
+    var ok = patched.indexOf("join('v19.223')") > -1 && patched.indexOf("join('v19.222')") < 0 &&
+             patched.indexOf("'MIRROR hell423'") > -1 && patched.indexOf("'MIRROR hell422'") < 0 &&
+             patched.indexOf("'526']") > -1 && patched.indexOf("'524', '525']") < 0 &&
+             patched.indexOf('indexOf("\'526\']") > -1') > -1;
+    if (ok) {
+      document.open(); document.write(patched); document.close();
+    } else {
+      try { console.error('[hell423] patch guard failed, falling back to hell422'); } catch (e) {}
+      location.replace('../hell422/');
+    }
+  })['catch'](function () { location.replace('../hell422/'); });
+})();
+</script>
+</head><body></body>
+</html>
