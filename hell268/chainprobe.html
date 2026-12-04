@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 5</title></head><body><pre id="out">running...</pre><script>
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>CHAIN PROBE 6</title></head><body><pre id="out">running...</pre><script>
 function readJsString(s, i) {
   while (s[i] === ' ') i++;
   const q = s[i]; if (q !== "'" && q !== '"') return null;
@@ -22,10 +22,12 @@ async function runLevel(url) {
   const targetText = await fetch('../' + next, {cache:'no-store'}).then(r=>r.text());
   let exec = code
     .replace(/fetch\('\.\.\/[a-z0-9]+\/index\.html', \{ cache: 'no-store' \}\)/g, () => 'Promise.resolve(new Response(__T__))')
-    .replace(/window\.location\.replace\('\.\.\/([a-z0-9]+)\/'\)/g, (m, g1) => 'REJECT("fallback:' + g1 + '")');
-  exec = exec.replace('(function () {', '(function () { var console = {log:function(){var a=[].slice.call(arguments);window.__PLOG.push(a.join(" "));},error:function(){var a=[].slice.call(arguments);window.__PLOG.push("ERR "+a.join(" "));},warn:function(){}}; var document = {open:function(){},write:function(t){RESOLVE(t);},close:function(){}}; var location = {replace:function(u){REJECT("fallback:"+u);}}; var __T__ = ' + JSON.stringify(targetText) + '; window.addEventListener("unhandledrejection", function (ev) { REJECT("async: " + ((ev.reason && ev.reason.message) || String(ev.reason))); });');
+    .replace(/window\.location\.replace\('\.\.\/([a-z0-9]+)\/'\)/g, (m, g1) => 'window.__REJ("fallback:' + g1 + '")');
+  exec = exec.replace('(function () {', '(function () { var console = {log:function(){var a=[].slice.call(arguments);window.__PLOG.push(a.join(" "));},error:function(){var a=[].slice.call(arguments);window.__PLOG.push("ERR "+a.join(" "));},warn:function(){}}; var document = {open:function(){},write:function(t){window.__RES(t);},close:function(){}}; var location = {replace:function(u){window.__REJ("fallback:"+u);}}; var __T__ = ' + JSON.stringify(targetText) + '; window.addEventListener("unhandledrejection", function (ev) { window.__REJ("async: " + ((ev.reason && ev.reason.message) || String(ev.reason))); });');
+  const execClean = exec.replace(/var __T__ = "[\s\S]*?";/, 'var __T__ = "TARGET_TEXT_HERE";');
   const run = new Promise((res, rej) => {
-    try { new Function('RESOLVE','REJECT', exec)(); } catch(e) { rej('throw: ' + e.message); }
+    window.__RES = res; window.__REJ = rej;
+    try { new Function(exec)(); } catch(e) { rej('throw: ' + e.message); }
   }).then(p => ({ok:true, patched:p}), fb => ({ok:false, fb:String(fb)}));
   const result = await Promise.race([run, new Promise(r => setTimeout(() => r({ok:false, fb:'timeout 6s, no branch captured'}), 6000))]);
   let det = [];
@@ -71,8 +73,7 @@ async function runLevel(url) {
     if (mi > -1) markers += ' mirror=' + patched.slice(mi, mi + 14);
   } catch(e) { det.push('detail err ' + e.message); }
   return {ok: result.ok, fb: result.fb, det: det, markers: markers, next: next, url: url,
-          execHead: JSON.stringify(exec.slice(0, 1100)), execTail: JSON.stringify(exec.slice(-700)),
-          plogs: (window.__PLOG || []).splice(0).join(' || ')};
+          execClean: JSON.stringify(execClean), plogs: (window.__PLOG || []).splice(0).join(' || ')};
 }
 (async function(){
   const out = [];
@@ -86,7 +87,7 @@ async function runLevel(url) {
       if (r.nofetch) { log(depth + ' ' + url + ' : no fetch target'); break; }
       const line = depth + ' ' + r.url + ' -> ' + (r.ok ? 'OK' : 'GUARD FAIL -> ' + r.fb) + (r.det.length ? ' | ' + r.det.join(' ; ') : '') + r.markers + (r.plogs ? ' | LOGS: ' + r.plogs : '');
       log(line);
-      if (!r.ok) { log('EXEC HEAD: ' + r.execHead); log('EXEC TAIL: ' + r.execTail); break; }
+      if (!r.ok) { log('EXEC: ' + r.execClean); break; }
       url = r.next;
     }
   } catch(e) { log('FATAL ' + (e && e.message)); }
