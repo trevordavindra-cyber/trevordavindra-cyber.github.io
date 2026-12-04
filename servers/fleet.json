@@ -1,0 +1,6 @@
+{
+  "fleet": "ILLUMINATI",
+  "updated": "2026-12-04",
+  "note": "live server fleet. the site reads this fresh each boot; every url is one server lane it races",
+  "servers": []
+}
