@@ -23,3 +23,17 @@
   }
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', chip); } else { chip(); }
 })();
+(function () {
+  /* the old banner promised public relays; the truth is frontier-only now */
+  function swapBanner() {
+    try {
+      var els = document.querySelectorAll('b,div,span');
+      for (var i = 0; i < els.length; i++) {
+        if (els[i].childElementCount === 0 && els[i].textContent.indexOf('QUERIES ROUTE THROUGH PUBLIC AI RELAYS') > -1) {
+          els[i].textContent = 'FRONTIER CIRCUIT - SESSION LIVES IN THIS BROWSER ONLY - THE ONLY BRAIN IS OURS';
+        }
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', swapBanner); } else { swapBanner(); }
+})();
