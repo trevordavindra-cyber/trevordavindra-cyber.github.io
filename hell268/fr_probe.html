@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>FR PROBE</title></head>
+<body style="background:#000;color:#39ff14;font:12px monospace">
+<pre id="out">starting...</pre>
+<script>
+var L = [];
+function log(m){ L.push(m); document.getElementById('out').textContent = L.join('\n'); }
+log('probe boot ' + new Date().toISOString());
+var MAN = null, TOK = null;
+(async function(){
+  try {
+    log('step1 fetch manifest');
+    var r = await fetch('fr_manifest.json', {cache:'no-store'});
+    log('manifest status ' + r.status);
+    MAN = JSON.parse(await r.text());
+    log('manifest ok: chunks=' + JSON.stringify(MAN.chunks));
+  } catch(e){ log('MANIFEST FAIL: ' + (e && e.message || String(e))); }
+  var parts = [];
+  if (MAN && MAN.chunks) {
+    for (var i = 0; i < MAN.chunks.length; i++) {
+      try {
+        var rr = await fetch(MAN.chunks[i], {cache:'no-store'});
+        var t = await rr.text();
+        parts.push(t);
+        log('chunk ' + i + ' status ' + rr.status + ' len ' + t.length + ' head ' + t.slice(0,24));
+      } catch(e){ log('CHUNK ' + i + ' FAIL: ' + (e && e.message || String(e))); }
+    }
+  }
+  var u8 = null;
+  try {
+    var joined = parts.join('');
+    log('joined b64 len ' + joined.length + ' mod4 ' + (joined.length % 4));
+    var bin = atob(joined);
+    u8 = new Uint8Array(bin.length);
+    for (var q = 0; q < bin.length; q++) u8[q] = bin.charCodeAt(q);
+    log('weights bytes ' + u8.length);
+  } catch(e){ log('ATOB FAIL: ' + (e && e.message || String(e))); }
+  if (u8 && MAN) {
+    try {
+      var T = {}, bad = 0;
+      for (var k = 0; k < MAN.t.length; k++) {
+        var t2 = MAN.t[k], n = 1;
+        for (var d = 0; d < t2.shape.length; d++) n *= t2.shape[d];
+        if (t2.off + n > u8.length) { log('TENSOR OOB ' + t2.n + ' off ' + t2.off + ' n ' + n); bad++; continue; }
+        var f = new Float32Array(n);
+        for (var ix = 0; ix < n; ix++) f[ix] = (u8[t2.off + ix] - 128) * t2.s;
+        T[t2.n] = f;
+      }
+      var names = Object.keys(T);
+      log('tensors built ' + names.length + ' bad ' + bad);
+      var tw = T['tok.weight'];
+      var s = 0; for (var z = 0; z < 8; z++) s += tw[z];
+      log('tok.weight[0..8] sum ' + s.toFixed(6));
+      window.PROBE_T = T;
+    } catch(e){ log('TENSOR FAIL: ' + (e && e.message || String(e))); }
+  }
+  try {
+    log('step2 fetch tok');
+    var rt = await fetch('frontier_tok.json', {cache:'no-store'});
+    var bt = await rt.text();
+    log('tok status ' + rt.status + ' len ' + bt.length);
+    TOK = JSON.parse(atob(bt));
+    log('tok ok vocab ' + TOK.vocab.length + ' merges ' + TOK.merges.length);
+    log('vocab[6233] ' + JSON.stringify(TOK.vocab[6233]) + ' vocab[73] ' + JSON.stringify(TOK.vocab[73]) + ' vocab[224] ' + JSON.stringify(TOK.vocab[224]));
+    var m0 = TOK.merges[0];
+    log('merges[0] ' + JSON.stringify(m0) + ' type ' + typeof m0 + ' len ' + (m0 && m0.length));
+  } catch(e){ log('TOK FAIL: ' + (e && e.message || String(e))); }
+  try {
+    log('step3 load upgrade525.js itself');
+    var sc = document.createElement('script');
+    sc.src = 'upgrade525.js';
+    sc.onload = function(){ log('525 loaded; wait 15s then read window.ILLU_FRONTIER'); };
+    sc.onerror = function(e){ log('525 SCRIPT LOAD FAIL'); };
+    document.head.appendChild(sc);
+    setTimeout(function(){
+      try {
+        var F = window.ILLU_FRONTIER;
+        log('ILLU_FRONTIER ready=' + (F && F.ready) + ' error=' + (F && F.error));
+        var chip = document.getElementById('illu-fr-chip');
+        log('chip=' + (chip && chip.textContent));
+        if (window.askOmni) {
+          log('asking via askOmni: def ');
+          var p = window.askOmni('def');
+          p.then(function(ans){ log('ANSWER: ' + JSON.stringify(String(ans).slice(0,200))); })
+           .catch(function(er){ log('ASK REJECT: ' + (er && er.message || String(er))); });
+        } else log('no window.askOmni');
+      } catch(e){ log('POST LOAD FAIL: ' + (e && e.message || String(e))); }
+    }, 15000);
+  } catch(e){ log('SCRIPT STEP FAIL: ' + (e && e.message || String(e))); }
+})();
+</script></body></html>
