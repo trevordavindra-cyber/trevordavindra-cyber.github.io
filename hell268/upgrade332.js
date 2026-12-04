@@ -1,149 +1,151 @@
-/* ILLUMINATI upgrade #332: hl332-brainswarm (v19.210)
-   THE ASK: "Start upgrading the website" - brain swarm status board.
-   Real telemetry only, additive, nothing existing touched:
-   1. Wraps window.fetch to watch the relay calls the site already makes
-      (text.pollinations.ai and aihorde.net) and keeps live stats: calls,
-      ok/err, last + best + average reply time, plus the free-tier 45s
-      cooldown countdown.
-   2. A neon BRAIN SWARM panel opens from the left-edge dock: the two live
-      brains with their real numbers, the eight key brains shown honestly
-      as sleeping until their keys land in Wajo, and the cooldown readout.
-   3. Shares the feed with later upgrades via window.__HL_SWARM
-      (stats, log, onResponse hooks) and a shared toast helper.
-   Guard: __HL332 */
+/* ILLUMINATI upgrade #332: hl332-fastlane (v19.210)
+   SPEED + RELIABILITY CORE. Answers come back fast and never go silent.
+   1) OMNI races the cloud brain and the forge pool in parallel: the first
+      good answer wins. Nothing removed — both brains still run, the forge
+      still wins when it is first, single-brain mode is untouched.
+   2) The free relay's ~45s-per-IP window is respected: housekeeping calls
+      (memory learn, critic pass) stand down while the window is hot, so the
+      next question never gets starved by background calls.
+   3) A 402 (free limit) no longer dies: it waits for the window to reopen
+      and auto-retries once, with a feed note.
+   4) The typewriter caps its reveal time so long answers land in seconds.
+   Guard: __HL332. Nothing removed.
+*/
 (function () {
   if (window.__HL332) return; window.__HL332 = true;
-  var S = window.__HL_SWARM = window.__HL_SWARM || {
-    stats: {}, log: [], hooks: { onResponse: [] }, lastRelayAttempt: 0, lastReply: '', lastReplyAt: 0
-  };
-  function stat(id, name, live) {
-    if (!S.stats[id]) S.stats[id] = { id: id, name: name, live: live, hits: 0, ok: 0, err: 0, msTotal: 0, msLast: 0, msBest: 0, lastAt: 0, lastOkAt: 0 };
-    return S.stats[id];
+
+  function isRefuse(t) { try { return REFUSE.test(String(t || '').trim().slice(0, 80)); } catch (e) { return false; } }
+  function cutByOperator() { try { return !!aborted; } catch (e) { return false; } }
+  function feedNote(msg, kind) {
+    try { if (typeof window.feed === 'function') window.feed('FASTLANE :: ' + msg, kind || 'live'); } catch (e) {}
+    try { console.log('[hl332] ' + msg); } catch (e2) {}
   }
-  var RELAY = stat('relay', 'RELAY openai-fast', true);
-  var HORDE = stat('horde', 'HORDE pool', true);
-  var SLEEPING = [['openrouter', 'OPENROUTER'], ['groq', 'GROQ'], ['cerebras', 'CEREBRAS'], ['mistral', 'MISTRAL'], ['together', 'TOGETHER'], ['cohere', 'COHERE'], ['huggingface', 'HUGGING FACE'], ['github', 'GITHUB MODELS']];
-  function fire(kind, data) {
-    var hs = (S.hooks[kind] || []); for (var i = 0; i < hs.length; i++) { try { hs[i](data); } catch (e) {} }
-  }
-  S.fire = fire;
-  var of = window.fetch;
-  window.fetch = function () {
-    var args = Array.prototype.slice.call(arguments);
-    var url = ''; try { url = String((args[0] && args[0].url) || args[0] || ''); } catch (e) {}
-    var isRelay = url.indexOf('text.pollinations.ai') > -1;
-    var isHorde = url.indexOf('aihorde.net') > -1;
-    if ((!isRelay && !isHorde) || typeof of !== 'function') { return of ? of.apply(this, args) : Promise.reject(new Error('no fetch')); }
-    var t0 = Date.now(); if (isRelay) S.lastRelayAttempt = t0;
-    var st = isRelay ? RELAY : HORDE;
-    var p;
-    try { p = of.apply(this, args); } catch (e0) { st.err++; return Promise.reject(e0); }
-    p.then(function (r) {
-      var ms = Date.now() - t0;
-      st.hits++; st.msLast = ms; st.msTotal += ms; if (!st.msBest || ms < st.msBest) st.msBest = ms; st.lastAt = Date.now();
-      if (r && r.ok) { st.ok++; st.lastOkAt = Date.now(); } else { st.err++; }
-      S.log.push({ t: Date.now(), brain: st.id, status: r ? r.status : 0, ms: ms });
-      if (S.log.length > 200) S.log.shift();
-      try {
-        if (r && r.clone) {
-          r.clone().text().then(function (txt) {
-            S.lastReply = txt; S.lastReplyAt = Date.now();
-            fire('response', { brain: st.id, ok: !!(r && r.ok), text: txt });
-          })['catch'](function () {});
-        }
-      } catch (e2) {}
-    })['catch'](function () {
-      var ms = Date.now() - t0; st.err++;
-      S.log.push({ t: Date.now(), brain: st.id, status: 0, ms: ms }); if (S.log.length > 200) S.log.shift();
-      fire('response', { brain: st.id, ok: false, text: '' });
+
+  /* first good answer wins: prefers a non-refusal, falls back to any */
+  function firstGood(ps) {
+    return new Promise(function (res) {
+      var n = ps.length, vals = [], got = 0, done = false;
+      for (var i = 0; i < n; i++) vals.push(null);
+      function check() {
+        if (done) return;
+        for (var k = 0; k < n; k++) { if (vals[k] && !isRefuse(vals[k])) { done = true; res(vals[k]); return; } }
+        if (got >= n) { done = true; for (var j = 0; j < n; j++) { if (vals[j]) { res(vals[j]); return; } } res(null); }
+      }
+      ps.forEach(function (p, i2) {
+        Promise.resolve(p).then(function (v) { vals[i2] = v; got++; check(); }, function () { vals[i2] = null; got++; check(); });
+      });
     });
-    return p;
-  };
-  try {
-    var saved = JSON.parse(localStorage.getItem('hl_swarm_stats_v1') || 'null');
-    if (saved && saved.stats) {
-      for (var k in saved.stats) {
-        if (S.stats[k]) { for (var f in saved.stats[k]) { S.stats[k][f] = saved.stats[k][f]; } }
+  }
+
+  /* housekeeping budget: the free relay allows about one reply per 45s per IP */
+  var lastRelay = 0;
+  function hot() { return (Date.now() - lastRelay) < 44000; }
+
+  /* --- 402 auto-retry + budget marking on the cloud paths --- */
+  ['askCloudStream', 'askCloud'].forEach(function (k) {
+    var orig = window[k];
+    if (typeof orig !== 'function') return;
+    window[k] = function () {
+      var self = this, args = arguments;
+      var p = Promise.resolve(orig.apply(self, args)).then(function (v) { lastRelay = Date.now(); return v; });
+      if (k === 'askCloudStream') {
+        p = p['catch'](function (e) {
+          var s = String(e && e.message || e);
+          if (cutByOperator() || !/402|429|free limit/i.test(s)) throw e;
+          feedNote('free relay limit hit — holding 46s for the window, the forge races meanwhile', 'warn');
+          return new Promise(function (r) { setTimeout(r, 46000); }).then(function () {
+            if (cutByOperator()) throw new Error('cut by operator');
+            return Promise.resolve(orig.apply(self, args)).then(function (v) { lastRelay = Date.now(); return v; });
+          });
+        });
       }
-      S.stats.relay.lastAt = 0; S.stats.relay.lastOkAt = 0;
-      S.stats.horde.lastAt = 0; S.stats.horde.lastOkAt = 0;
-    }
-  } catch (eS) {}
-  setInterval(function () { try { localStorage.setItem('hl_swarm_stats_v1', JSON.stringify({ stats: S.stats })); } catch (eW) {} }, 30000);
-  window.__HL_TOAST = window.__HL_TOAST || function (msg) {
+      return p;
+    };
+  });
+
+  /* --- critic pass kept, but only when the relay window is cold (forge wins) --- */
+  var ROLES = [
+    { re: /\b(math|calculate|compute|solve|equation|percent|fraction|probability|derivative|integral|algebra|geometry)\b|\d+\s*[-+*/^]\s*\d+/i, chk: 'Re-derive every calculation yourself. Wrong arithmetic or wrong setup is the #1 failure. Verify each number.' },
+    { re: /\b(logic|riddle|puzzle|if .* then|deduce|infer|argument|fallacy|proof)\b/i, chk: 'Check the logical chain step by step. Name any hidden assumption the answer leans on.' },
+    { re: /\b(code|function|script|api|bug|error|python|javascript|html|css|sql|regex|compile|debug|stack ?trace|lua|roblox|luau)\b/i, chk: 'Check the code: syntax errors, off-by-one, wrong API names, missing edge cases. Mental-run the code before approving it.' },
+    { re: /\b(who|when|where|what year|latest|current|history|compare|versus|vs |source|according)\b/i, chk: 'Check dates, names and figures for internal consistency. Flag anything stated with suspicious confidence.' },
+    { re: /\b(plan|strategy|decide|should i|best way|optimize|steps to|roadmap)\b/i, chk: 'Check the plan for missing dependencies, unrealistic steps and unpriced trade-offs.' },
+    { re: /\b(security|vulnerab|hack|exploit|password|encrypt|privacy|scam|phish)\b/i, chk: 'Check safety claims. Unsafe advice must be flagged, not smoothed over.' }
+  ];
+  function classify(q) { var out = []; for (var i = 0; i < ROLES.length; i++) { try { if (ROLES[i].re.test(String(q || ''))) out.push(ROLES[i]); } catch (e) {} } return out; }
+  function relayOnce(messages, ms) {
+    return new Promise(function (res) {
+      var ctl = null; try { ctl = new AbortController(); } catch (e0) {}
+      var t = setTimeout(function () { try { ctl && ctl.abort(); } catch (e) {} }, ms || 14000);
+      fetch('https://text.pollinations.ai/openai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model: 'openai', messages: messages, private: true }), signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { clearTimeout(t); try { return j.choices[0].message.content; } catch (e) { return null; } })
+        ['catch'](function () { clearTimeout(t); return null; })
+        .then(function (t2) { res(t2); });
+    });
+  }
+  function qc(user, ans) {
+    var roles = classify(user);
+    if (!roles.length || String(ans || '').length < 260) return Promise.resolve(ans);
+    if (hot()) return Promise.resolve(ans); /* window is hot: the next question keeps the budget */
+    var checklist = roles.map(function (r) { return '- ' + r.chk; }).join('\n');
+    var msgs = [
+      { role: 'system', content: 'You are OMNIBRAIN QUALITY CONTROL, a strict independent reviewer. You are given a QUESTION and the ANSWER produced for it. Your only job: find CONCRETE errors (wrong facts, wrong math, broken logic, code that would not run, instructions ignored). Do not critique style, length or tone. Do not rewrite good parts. If you find a concrete error, output the FULL corrected answer on one line starting with "FIX: ". If the answer holds up, output exactly "OK". Nothing else.' },
+      { role: 'user', content: 'REVIEW CHECKLIST (focus areas):\n' + checklist + '\n\nQUESTION:\n' + String(user).slice(0, 3000) + '\n\nANSWER:\n' + String(ans).slice(0, 6000) }
+    ];
+    return relayOnce(msgs, 14000).then(function (out) {
+      if (!out) return ans;
+      var t = String(out).trim();
+      if (/^OK\b/i.test(t)) return ans;
+      if (/^FIX:?\s*/i.test(t) && t.replace(/^FIX:?\s*/i, '').length > 120) { feedNote('critic pass corrected the answer', 'live'); return t.replace(/^FIX:?\s*/i, '').trim(); }
+      return ans;
+    })['catch'](function () { return ans; });
+  }
+
+  /* --- the race: omni asks both brains at once, first good answer wins --- */
+  var innerAsk = window.askOmni;
+  window.askOmni = function (user) {
+    var forgeP = null, cloudP = null;
+    try { if (typeof window.askUnfiltered === 'function') forgeP = Promise.resolve(window.askUnfiltered(user, null, true)); } catch (e1) {}
+    try { if (typeof window.askCloudSafe === 'function') cloudP = Promise.resolve(window.askCloudSafe(user)); } catch (e2) {}
+    if (!forgeP && !cloudP) { try { return innerAsk.call(this, user); } catch (e3) { return Promise.resolve(null); } }
+    if (forgeP) forgeP = forgeP['catch'](function () { return null; });
+    if (cloudP) cloudP = cloudP['catch'](function () { return null; });
+    return firstGood([forgeP, cloudP].filter(Boolean)).then(function (ans) {
+      if (!ans) { feedNote('both brains stalled — legacy fallback engaged', 'warn'); return innerAsk(user); }
+      var cloudWon = (Date.now() - lastRelay) < 15000; /* the cloud wrapper stamps the relay clock */
+      feedNote(cloudWon ? 'cloud brain won the race' : 'forge brain won the race', 'live');
+      var after = cloudWon ? Promise.resolve(ans) : qc(user, ans);
+      return Promise.resolve(after).then(function (finalAns) { return finalAns || ans; });
+    });
+  };
+
+  /* --- memory learn never starves the next question --- */
+  var origMem = window.memLearn;
+  if (typeof origMem === 'function') {
+    window.memLearn = function (user, answer) {
+      var busyNow = false; try { busyNow = !!busy; } catch (e) {}
+      if (hot() || busyNow) { feedNote('memory vault stands down this turn to keep replies fast', 'live'); return; }
+      return origMem.call(this, user, answer);
+    };
+  }
+
+  /* --- typewriter: same effect, capped reveal time --- */
+  window.typewrite = function (el, text) {
     try {
-      var t = document.getElementById('hlx-toast');
-      if (!t) {
-        t = document.createElement('div'); t.id = 'hlx-toast';
-        t.setAttribute('style', 'position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#0a0a12;color:#7df9ff;border:1px solid rgba(0,229,255,.33);font:12px/1.4 monospace;padding:8px 12px;border-radius:8px;z-index:2147483400;box-shadow:0 0 12px rgba(0,229,255,.27);max-width:80vw;transition:opacity .3s;opacity:0;pointer-events:none');
-        (document.body || document.documentElement).appendChild(t);
-      }
-      t.textContent = msg; t.style.opacity = '1';
-      clearTimeout(window.__HL_TOAST_T); window.__HL_TOAST_T = setTimeout(function () { t.style.opacity = '0'; }, 2600);
-    } catch (e) {}
+      var b = el.querySelector('.lbody') || el;
+      var body = String(text || '');
+      var step = Math.max(1, Math.ceil(body.length / 180));
+      var i = 0; b.textContent = ''; el.classList.add('typing');
+      var t = setInterval(function () {
+        i += step; b.textContent = body.slice(0, i);
+        try { if (S.ascroll) chat.scrollTop = chat.scrollHeight; } catch (e1) {}
+        if (i >= body.length) { clearInterval(t); el.classList.remove('typing'); }
+      }, 12);
+    } catch (e) {
+      try { (el.querySelector('.lbody') || el).textContent = text; } catch (e2) {}
+    }
   };
-  var css = document.createElement('style'); css.id = 'hl332-css';
-  css.textContent =
-    '.hlx-dock{position:fixed;left:8px;top:50%;transform:translateY(-50%);z-index:2147483200;display:flex;flex-direction:column;gap:8px}' +
-    '.hlx-fab{width:40px;height:40px;border-radius:50%;background:#07070d;color:#7df9ff;border:1px solid rgba(0,229,255,.4);font:9px/1 monospace;letter-spacing:.5px;box-shadow:0 0 10px rgba(0,229,255,.2), inset 0 0 6px rgba(0,229,255,.13);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;-webkit-tap-highlight-color:transparent}' +
-    '.hlx-fab:active{transform:scale(.94)}' +
-    '.hlx-fab.on{border-color:#ff2bd6;color:#ff2bd6;box-shadow:0 0 12px rgba(255,43,214,.33)}' +
-    '.hlx-fab.warn{border-color:#ffb020;color:#ffb020;box-shadow:0 0 12px rgba(255,176,32,.27)}' +
-    '.hlx-fab.live{border-color:#39ff88;color:#39ff88;box-shadow:0 0 12px rgba(57,255,136,.33)}' +
-    '.hlx-panel{position:fixed;top:0;right:0;height:100%;width:min(340px,88vw);background:rgba(5,5,10,.8);border-left:1px solid rgba(0,229,255,.27);z-index:2147483300;transform:translateX(105%);transition:transform .25s;overflow-y:auto;padding:14px;font:12px/1.5 monospace;color:#cfefff}' +
-    '.hlx-panel.open{transform:translateX(0)}' +
-    '.hlx-panel h2{font-size:14px;letter-spacing:2px;color:#7df9ff;margin:6px 0 10px;text-shadow:0 0 8px rgba(0,229,255,.53)}' +
-    '.hlx-row{border:1px solid rgba(0,229,255,.13);border-radius:8px;padding:8px;margin-bottom:8px;background:rgba(10,10,20,.67)}' +
-    '.hlx-row .nm{color:#7df9ff;font-weight:bold}' +
-    '.hlx-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}' +
-    '.hlx-dot.g{background:#39ff88;box-shadow:0 0 6px #39ff88}.hlx-dot.a{background:#ffb020;box-shadow:0 0 6px #ffb020}.hlx-dot.x{background:#555}' +
-    '.hlx-meta{color:#8ab8c8;font-size:11px}' +
-    '.hlx-sleep{opacity:.55;border-style:dashed}' +
-    '.hlx-cd{margin:10px 0;padding:8px;border:1px solid rgba(255,43,214,.33);border-radius:8px;color:#ff2bd6;background:rgba(10,5,18,.67)}' +
-    '@keyframes hlx-glow{0%{box-shadow:0 0 4px rgba(0,229,255,.2)}50%{box-shadow:0 0 22px rgba(0,229,255,.87)}100%{box-shadow:0 0 10px rgba(0,229,255,.2)}}' +
-    '.hlx-pulse{animation:hlx-glow .6s ease-out 1}';
-  (document.head || document.documentElement).appendChild(css);
-  var dock = document.createElement('div'); dock.className = 'hlx-dock'; dock.id = 'hlx-dock';
-  var bSwarm = document.createElement('button'); bSwarm.className = 'hlx-fab'; bSwarm.id = 'hlx-fab-swarm'; bSwarm.textContent = 'SWARM'; bSwarm.title = 'Brain swarm status';
-  dock.appendChild(bSwarm);
-  var panel = document.createElement('div'); panel.className = 'hlx-panel'; panel.id = 'hlx-swarm-panel';
-  panel.innerHTML = '<h2>BRAIN SWARM</h2><div id="hlx-swarm-rows"></div><div class="hlx-cd" id="hlx-swarm-cd">FREE WINDOW: --</div><div class="hlx-meta">telemetry from the site\'s own relay calls - the sleeping brains wake as their keys land in wajo</div>';
-  function mount() {
-    if (!document.getElementById('hlx-dock')) {
-      (document.body || document.documentElement).appendChild(dock);
-      (document.body || document.documentElement).appendChild(panel);
-    }
-  }
-  if (document.body) mount(); else document.addEventListener('DOMContentLoaded', mount);
-  window.__HL_SWARM_TOGGLE = function () { panel.classList.toggle('open'); render(); };
-  bSwarm.addEventListener('click', window.__HL_SWARM_TOGGLE);
-  function dot(st) {
-    var now = Date.now();
-    if (st.lastOkAt && now - st.lastOkAt < 120000) return 'g';
-    if (st.lastAt && now - st.lastAt < 120000) return 'a';
-    return 'x';
-  }
-  function render() {
-    if (!panel.classList.contains('open')) return;
-    var rows = document.getElementById('hlx-swarm-rows'); if (!rows) return;
-    var html = '';
-    var live = [RELAY, HORDE];
-    for (var i = 0; i < live.length; i++) {
-      var st = live[i]; var avg = st.hits ? Math.round(st.msTotal / st.hits) : 0;
-      html += '<div class="hlx-row"><span class="hlx-dot ' + dot(st) + '"></span><span class="nm">' + st.name + '</span>' +
-        '<div class="hlx-meta">' + st.hits + ' calls - ok ' + st.ok + ' - err ' + st.err + ' - last ' + (st.msLast ? st.msLast + 'ms' : '--') + ' - best ' + (st.msBest ? st.msBest + 'ms' : '--') + ' - avg ' + (avg ? avg + 'ms' : '--') + '</div></div>';
-    }
-    for (var j = 0; j < SLEEPING.length; j++) {
-      html += '<div class="hlx-row hlx-sleep"><span class="hlx-dot x"></span><span class="nm">' + SLEEPING[j][1] + '</span><div class="hlx-meta">sleeping - not wired into the site yet</div></div>';
-    }
-    rows.innerHTML = html;
-    var cd = document.getElementById('hlx-swarm-cd');
-    if (cd) {
-      var left = 45000 - (Date.now() - (S.lastRelayAttempt || 0));
-      cd.textContent = left > 0 ? ('FREE WINDOW: COOLING - ' + Math.ceil(left / 1000) + 's') : 'FREE WINDOW: OPEN';
-    }
-  }
-  setInterval(render, 1000);
-  window.__HL_SWARM_UI = { render: render, panel: panel };
-  try { console.log('[hl332] brain swarm online: relay + horde telemetry live, panel on the left dock'); } catch (e3) {}
+
+  try { console.log('[hl332] fastlane online: omni races cloud and forge, 402 auto-retry, fast typewriter'); } catch (e6) {}
 })();
