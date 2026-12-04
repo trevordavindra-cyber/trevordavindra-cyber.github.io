@@ -1,10 +1,11 @@
-/* ILLUMINATI upgrade #522: hl522-elitecouncil (v19.220) rev1
+/* ILLUMINATI upgrade #522: hl522-elitecouncil (v19.220) rev2
    THE RIVAL TIER. Two free brains are better than one, and the same free
    brain answers better when it is told to think better.
     1 ELITE MIND: every main chat ask to the free relay carries a stronger
       built-in directive stack (depth, structure, accuracy, no filler, no
       refusals for benign asks). The site's own persona and memory are
-      appended to, never replaced.
+      appended to, never replaced. Works even when the ask has no system
+      message (the stack is prepended instead).
     2 COUNCIL: type "/council your question" and TWO free brains answer
       side by side in one panel: the relay brain and the AI Horde brain.
       No key, no cost, all free. Compare and pick.
@@ -44,14 +45,14 @@
     var body = null; try { body = JSON.parse(init.body); } catch (e3) {}
     if (skipBody(body)) return origFetch.apply(window, arguments);
     var first = body.messages[0];
-    if (first && String(first.role).toLowerCase() === 'system' && String(first.content || '').indexOf('ELITE MIND DIRECTIVES') === -1) {
-      var nb = JSON.parse(JSON.stringify(body));
-      nb.messages[0] = { role: 'system', content: String(first.content) + '\n\n' + ELITE };
-      var init2 = {}; for (var k in init) init2[k] = init[k];
-      init2.body = JSON.stringify(nb);
-      return origFetch.call(window, input, init2);
-    }
-    return origFetch.apply(window, arguments);
+    var isSys = first && String(first.role).toLowerCase() === 'system';
+    if (isSys && String(first.content || '').indexOf('ELITE MIND DIRECTIVES') > -1) return origFetch.apply(window, arguments);
+    var nb = JSON.parse(JSON.stringify(body));
+    if (isSys) nb.messages[0] = { role: 'system', content: String(first.content) + '\n\n' + ELITE };
+    else nb.messages.unshift({ role: 'system', content: ELITE });
+    var init2 = {}; for (var k in init) init2[k] = init[k];
+    init2.body = JSON.stringify(nb);
+    return origFetch.call(window, input, init2);
   };
   feed('elite mind live: every ask now carries the directive stack');
 
