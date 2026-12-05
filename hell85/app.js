@@ -21,15 +21,11 @@ else {
   const sub=(from,to)=>{ if(code.includes(from)) code=code.split(from).join(to); };
 
   /* omni: fast cloud brain first, forge pool backup */
+  /* omni: ONE BRAIN - the trained brain answers everything (Trevor: no relays, no outside models) */
   const omniRe=/async function askOmni\(user\)\{[\s\S]*?\n\}/;
   const omniNew=`async function askOmni(user){
-  const poolP=askUnfiltered(user,null,true).catch(()=>null);
-  const fast=await Promise.race([askCloudSafe(user).catch(()=>null), new Promise(r=>setTimeout(()=>r(null),9000))]);
-  if(fast && String(fast).trim() && !REFUSE.test(fast.trim().slice(0,80))) return fast;
-  const first=await poolP;
-  if(first && String(first).trim() && !REFUSE.test(first.trim().slice(0,80))) return first;
-  if(first && String(first).trim()) return first;
-  throw new Error('every brain stalled');
+  if(typeof window.ILLUMINATI_ONE_ASK==='function') return window.ILLUMINATI_ONE_ASK(user);
+  throw new Error('the trained brain is still waking up, ask again in a moment');
 }`;
   if(omniRe.test(code)) code=code.replace(omniRe,omniNew);
 
@@ -65,6 +61,14 @@ else {
 
   /* deeper recall: the order keeps 60 turns of the conversation in mind, not 20 */
   sub("if(hist.length>20) hist=hist.slice(-20);","if(hist.length>60) hist=hist.slice(-60);");
+
+  /* ONE BRAIN: every lane answers with the trained brain only - no relays, no outside models */
+  code += '\n/* ONE BRAIN (Trevor): every lane answers with the trained brain only */\n' +
+    'const __ONE=function(q){ if(typeof window.ILLUMINATI_ONE_ASK==="function") return window.ILLUMINATI_ONE_ASK(q); return Promise.reject(new Error("the trained brain is still waking up, ask again in a moment")); };\n' +
+    'try{ askOmni=__ONE; }catch(e){}\n' +
+    'try{ askCloudStream=function(u,cb){ return __ONE(u); }; }catch(e){}\n' +
+    'try{ askCloud=function(u){ return __ONE(u); }; }catch(e){}\n' +
+    'try{ askUnfiltered=function(u,m,p){ return __ONE(u); }; }catch(e){}\n';
 
   try {
     const blob = new Blob([code], { type: 'text/javascript' });

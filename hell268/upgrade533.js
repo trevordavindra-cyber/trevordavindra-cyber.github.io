@@ -96,23 +96,14 @@
       return finish(qq, localAsk(qq, 72).then(function (a) { return a ? 'ILLUMINATI AI: ' + a : null; }), name);
     };
   }
-  var LANES = { askOmni: 'keep', askCloudStream: 'local', askCloud: 'local', askUnfiltered: 'local' };
   var n = 0;
   (function install() {
-    var i, f, any = false, all = true;
-    for (i = 0; i < 4; i++) {
-      f = ['askOmni', 'askCloudStream', 'askCloud', 'askUnfiltered'][i];
-      if (typeof window[f] === 'function') any = true; else all = false;
-    }
-    if (!all) { if (n++ < 240 && any) return setTimeout(install, 500); if (!any) { feed('no ask lanes found, gate install skipped'); return; } }
-    for (i = 0; i < 4; i++) {
-      f = ['askOmni', 'askCloudStream', 'askCloud', 'askUnfiltered'][i];
-      if (typeof window[f] !== 'function') continue;
-      var w = (LANES[f] === 'keep') ? wrapKeep(window[f], f) : wrapLocal(f);
-      try { Object.defineProperty(window, f, { value: w, writable: true, configurable: true }); }
-      catch (e) { try { window[f] = w; } catch (e2) {} }
-    }
-    feed('one brain v2: every lane answers with the trained brain only, gate v3 catches one-word noise');
+    if (typeof window.askOmni !== 'function') { if (n++ < 240) return setTimeout(install, 500); feed('askOmni never appeared, gate install skipped'); return; }
+    var w = wrapKeep(window.askOmni, 'askOmni');
+    try { Object.defineProperty(window, 'askOmni', { value: w, writable: true, configurable: true }); }
+    catch (e) { try { window.askOmni = w; } catch (e2) {} }
+    window.ILLUMINATI_ONE_ASK = w;
+    feed('one brain v2 armed: every lane answers with the trained brain, gate v3 catches one-word noise');
   })();
 
   if (typeof document !== 'undefined') {
