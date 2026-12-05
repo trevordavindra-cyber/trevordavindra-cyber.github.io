@@ -41,11 +41,16 @@ jobs:
             gh api "repos/${{ github.repository }}/actions/artifacts/$ART/zip" > /tmp/brain.zip
             unzip -o /tmp/brain.zip -d farm/ brain.pt || true
           fi
-      - name: Train on own shard
+      - name: Download own data shard
         run: |
           IDX=$(( ${{ github.run_number }} * 8 + ${{ matrix.worker }} ))
-          echo "shard index: $IDX"
-          python3 farm/train_stream.py --shard-index $IDX --steps 12000 --max_hours 4.3 --cap_tokens 150000000 --ckpt farm/brain.pt --log farm/training_log_w${{ matrix.worker }}.jsonl
+          SH=$(( IDX % 143 ))
+          FILE=$(printf '000_%05d.parquet' $SH)
+          echo "shard index: $IDX -> $FILE"
+          curl -sL -o /tmp/shard.parquet "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/$FILE"
+          ls -la /tmp/shard.parquet
+      - name: Train on own shard
+        run: python3 farm/train_stream.py --parquet /tmp/shard.parquet --steps 12000 --max_hours 4.3 --cap_tokens 150000000 --ckpt farm/brain.pt --log farm/training_log_w${{ matrix.worker }}.jsonl
       - name: Upload worker brain
         uses: actions/upload-artifact@v4
         with:
