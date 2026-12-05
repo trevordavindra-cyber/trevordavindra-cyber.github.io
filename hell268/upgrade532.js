@@ -58,6 +58,7 @@
         s = els[i].textContent || '';
         if (s.indexOf('relay calls') > -1) els[i].textContent = 'retired: the trained brain answers everything in this browser - no relays, no outside models';
         else if (s.indexOf('two tiers') > -1 || s.indexOf('free cloud tier') > -1) els[i].textContent = 'one brain: the trained model answers everything in this browser, offline';
+        else if (s.indexOf('answers through open relays') > -1) els[i].textContent = 'the terminal answers with its own trained brain. nothing leaves this browser';
       }
     } catch (e) {}
   }
