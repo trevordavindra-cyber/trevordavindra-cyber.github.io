@@ -375,7 +375,7 @@ el("send").addEventListener("click",send);
 el("box").addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
 el("box").addEventListener("input",function(){this.style.height="auto";this.style.height=Math.min(this.scrollHeight,140)+"px";});
 document.getElementById("settings").addEventListener("click",function(e){if(e.target===this)closeSettings();});
-if(!S.key){openSettings();}
+if(!S.key&&S.provider!=="free"){openSettings();}
 renderList();render();
 </script>
 </body>
