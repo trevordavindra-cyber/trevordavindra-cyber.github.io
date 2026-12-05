@@ -2,7 +2,7 @@ name: frontier-farm
 on:
   schedule:
     - cron: '0 */6 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
   push:
     paths:
       - 'farm/**'
@@ -10,9 +10,6 @@ on:
 permissions:
   actions: write
   contents: read
-concurrency:
-  group: farm
-  cancel-in-progress: false
 jobs:
   train:
     runs-on: ubuntu-latest
@@ -22,40 +19,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: install deps
+      - name: Install deps
+        run: pip install torch --index-url https://download.pytorch.org/whl/cpu tokenizers
+      - name: Rebuild tokenizer from stored pieces
         run: |
-          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
-          pip install --quiet numpy tokenizers pyarrow
-      - name: rebuild tokenizer
-        run: |
-          cat farm/chunk_*.txt | base64 -d > farm/bpe_min.bin
+          cat farm/chunk_0a.txt farm/chunk_0b.txt farm/chunk_0c.txt farm/chunk_0d.txt farm/chunk_1.txt farm/chunk_2.txt farm/chunk_3.txt | base64 -d > farm/bpe_min.bin
           echo "3ff5ee1cc73b35385741c7f2383c96eb6bc1c78b56f73eb98fa2ef986db99584  farm/bpe_min.bin" | sha256sum --check -
-      - name: fetch latest brain
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          ART=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=brain&per_page=1" --jq '.artifacts[0].id' || true)
-          echo "artifact: $ART"
-          if [ -n "$ART" ] && [ "$ART" != "null" ]; then
-            gh api "repos/${{ github.repository }}/actions/artifacts/$ART/zip" > /tmp/brain.zip
-            unzip -o /tmp/brain.zip -d . brain.pt training_log.jsonl || true
-          fi
-      - name: train on a fresh fineweb-edu shard
-        run: |
-          IDX=${{ github.run_number }}
-          LIST=$(curl -sL "https://huggingface.co/api/datasets/HuggingFaceFW/fineweb-edu/tree/main/sample/100BT")
-          SHARD_PATH=$(echo "$LIST" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[$IDX % len(d)]['path'])")
-          echo "shard: $SHARD_PATH"
-          curl -sL --retry 3 -o shard.parquet "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/$SHARD_PATH"
-          python farm/train_stream.py --parquet shard.parquet --steps 12000 --max_hours 4.3 --ckpt brain.pt --log training_log.jsonl
-          echo "---- last log lines ----"
-          tail -15 training_log.jsonl || true
-      - name: save brain
+      - name: Fetch latest brain
+        run: python3 farm/fetch_brain.py || true
+      - name: Train slice
+        run: python3 farm/train_stream.py --steps 12000 --max_hours 4.3 --cap_tokens 150000000 --ckpt farm/brain.pt --log farm/training_log.jsonl
+      - name: Upload brain
         uses: actions/upload-artifact@v4
         with:
           name: brain
-          path: |
-            brain.pt
-            training_log.jsonl
-          if-no-files-found: error
           overwrite: true
+          path: farm/brain.pt
+      - name: Upload training log
+        uses: actions/upload-artifact@v4
+        with:
+          name: training_log
+          overwrite: true
+          path: farm/training_log.jsonl
