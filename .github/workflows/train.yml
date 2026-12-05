@@ -47,10 +47,11 @@ jobs:
           SH=$(( IDX % 143 ))
           FILE=$(printf '000_%05d.parquet' $SH)
           echo "shard index: $IDX -> $FILE"
-          for i in 1 2 3 4 5; do
-            curl -sfL --retry 5 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/$FILE" && break
-            echo "attempt $i failed"; sleep 10
-          done
+          get() {
+            curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "$1/$2" \
+              || curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "$3/$2"
+          }
+          get "https://hf-mirror.com/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT" "$FILE" "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT"
           MAGIC=$(head -c 4 /tmp/shard.parquet)
           echo "magic: $MAGIC size: $(stat -c%s /tmp/shard.parquet)"
           if [ "$MAGIC" != "PAR1" ]; then
