@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080808">
+<title>ILLUMINATI</title>
+<!-- v19.226: ILLUMINATI AI. The unified multi-model orchestrator ships as upgrade529: our local FRONTIER brain stays primary, the free cloud GPT-OSS tier joins for hard asks when online with horde fallback, shared memory reaches both engines, and everything answers as ONE AI named ILLUMINATI AI, built by Trevor. Global patches only, and hell425's own guard literals are retargeted so the deeper chain guards stay -->
+<script>
+(function () {
+  fetch('../hell425/index.html', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var patched = t;
+    patched = patched.split("join('v19.225')").join("join('v19.226')");
+    patched = patched.split("'MIRROR hell425'").join("'MIRROR hell426'");
+    patched = patched.split("'526', '528']").join("'526', '528', '529']");
+    patched = patched.split("'528']").join("'529']");
+    /* hell425's own guard expects the list to end at 528; retarget those literals to 529 so the deeper chain guards stay true */
+    patched = patched.split("indexOf(\"\\'528\\']\") > -1").join("indexOf(\"\\'529\\']\") > -1");
+    patched = patched.split("indexOf(\\\'528\\\']\") > -1").join("indexOf(\\\'529\\\']\") > -1");
+    /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
+    var ok = patched.indexOf("join('v19.226')") > -1 && patched.indexOf("join('v19.225')") < 0 &&
+             patched.indexOf("'MIRROR hell426'") > -1 && patched.indexOf("'MIRROR hell425'") < 0 &&
+             patched.indexOf("'528', '529']") > -1 && patched.indexOf("'526', '528']") < 0 &&
+             (patched.indexOf("indexOf(\"\\'529\\']\") > -1") > -1 || patched.indexOf("indexOf(\\\'529\\\']\") > -1") > -1);
+    if (ok) {
+      document.open(); document.write(patched); document.close();
+    } else {
+      try { console.error('[hell426] patch guard failed, falling back to hell425'); } catch (e) {}
+      location.replace('../hell425/');
+    }
+  })['catch'](function () { location.replace('../hell425/'); });
+})();
+</script>
+</head><body></body>
+</html>
