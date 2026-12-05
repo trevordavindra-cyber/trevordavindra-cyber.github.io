@@ -1,7 +1,7 @@
 name: frontier-farm
 on:
   schedule:
-    - cron: '0 */6 * * *'
+    - cron: '0 */3 * * *'
   workflow_dispatch:
   push:
     paths:
@@ -14,6 +14,10 @@ jobs:
   train:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,24 +26,52 @@ jobs:
       - name: Install deps
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install tokenizers
+          pip install numpy tokenizers
       - name: Rebuild tokenizer from stored pieces
         run: |
           cat farm/chunk_0a.txt farm/chunk_0b.txt farm/chunk_0c.txt farm/chunk_0d.txt farm/chunk_1.txt farm/chunk_2.txt farm/chunk_3.txt | base64 -d > farm/bpe_min.bin
           echo "3ff5ee1cc73b35385741c7f2383c96eb6bc1c78b56f73eb98fa2ef986db99584  farm/bpe_min.bin" | sha256sum --check -
-      - name: Fetch latest brain
-        run: python3 farm/fetch_brain.py || true
-      - name: Train slice
-        run: python3 farm/train_stream.py --steps 12000 --max_hours 4.3 --cap_tokens 150000000 --ckpt farm/brain.pt --log farm/training_log.jsonl
-      - name: Upload brain
+      - name: Fetch latest merged brain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ART=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=brain-merged&per_page=1" --jq '.artifacts[0].id' || true)
+          echo "artifact: $ART"
+          if [ -n "$ART" ] && [ "$ART" != "null" ]; then
+            gh api "repos/${{ github.repository }}/actions/artifacts/$ART/zip" > /tmp/brain.zip
+            unzip -o /tmp/brain.zip -d farm/ brain.pt || true
+          fi
+      - name: Train on own shard
+        run: |
+          IDX=$(( ${{ github.run_number }} * 8 + ${{ matrix.worker }} ))
+          echo "shard index: $IDX"
+          python3 farm/train_stream.py --shard-index $IDX --steps 12000 --max_hours 4.3 --cap_tokens 150000000 --ckpt farm/brain.pt --log farm/training_log_w${{ matrix.worker }}.jsonl
+      - name: Upload worker brain
         uses: actions/upload-artifact@v4
         with:
-          name: brain
-          overwrite: true
+          name: brain-w${{ matrix.worker }}
           path: farm/brain.pt
-      - name: Upload training log
+
+  merge:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download worker brains
+        uses: actions/download-artifact@v4
+        with:
+          pattern: brain-w*
+          path: parts/
+      - name: Merge worker brains
+        run: python3 farm/merge.py parts brain-merged.pt
+      - name: Upload merged brain
         uses: actions/upload-artifact@v4
         with:
-          name: training_log
+          name: brain-merged
           overwrite: true
-          path: farm/training_log.jsonl
+          path: brain-merged.pt
