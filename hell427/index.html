@@ -14,13 +14,13 @@
     patched = patched.split("'526', '528']").join("'526', '528', '529', '530']");
     patched = patched.split("'528']").join("'529', '530']");
     /* hell425's own guard expects the list to end at 528; retarget those literals to 530 so the deeper chain guards stay true */
-    patched = patched.split("indexOf(\"\\'528\\']\") > -1").join("indexOf(\"\\'529\\']\") > -1");
-    patched = patched.split("indexOf(\\\'528\\\']\") > -1").join("indexOf(\\\'529\\\']\") > -1");
+    patched = patched.split("indexOf(\"\\'528\\']\") > -1").join("indexOf(\"\\'530\\']\") > -1");
+    patched = patched.split("indexOf(\\\'528\\\']\") > -1").join("indexOf(\\\'530\\\']\") > -1");
     /* audit guard: every patch landed AND every old string is gone, else fall back to the known-good build */
     var ok = patched.indexOf("join('v19.227')") > -1 && patched.indexOf("join('v19.225')") < 0 &&
              patched.indexOf("'MIRROR hell427'") > -1 && patched.indexOf("'MIRROR hell425'") < 0 &&
              patched.indexOf("'528', '529', '530']") > -1 && patched.indexOf("'526', '528']") < 0 &&
-             (patched.indexOf("indexOf(\"\\'529\\']\") > -1") > -1 || patched.indexOf("indexOf(\\\'529\\\']\") > -1") > -1);
+             (patched.indexOf("indexOf(\"\\'530\\']\") > -1") > -1 || patched.indexOf("indexOf(\\\'530\\\']\") > -1") > -1);
     if (ok) {
       document.open(); document.write(patched); document.close();
     } else {
