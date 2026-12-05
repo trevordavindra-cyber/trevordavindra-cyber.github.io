@@ -1,1 +1,61 @@
-bmFtZTogZnJvbnRpZXItZmFybQpvbjoKICBzY2hlZHVsZToKICAgIC0gY3JvbjogJzAgKi82ICogKiAqJwogIHdvcmtmbG93X2Rpc3BhdGNoOiB7fQogIHB1c2g6CiAgICBwYXRoczoKICAgICAgLSAnZmFybS8qKicKICAgICAgLSAnLmdpdGh1Yi93b3JrZmxvd3MvdHJhaW4ueW1sJwpwZXJtaXNzaW9uczoKICBhY3Rpb25zOiB3cml0ZQogIGNvbnRlbnRzOiByZWFkCmNvbmN1cnJlbmN5OgogIGdyb3VwOiBmYXJtCiAgY2FuY2VsLWluLXByb2dyZXNzOiBmYWxzZQpqb2JzOgogIHRyYWluOgogICAgcnVucy1vbjogdWJ1bnR1LWxhdGVzdAogICAgdGltZW91dC1taW51dGVzOiAzNTAKICAgIHN0ZXBzOgogICAgICAtIHVzZXM6IGFjdGlvbnMvY2hlY2tvdXRAdjQKICAgICAgLSB1c2VzOiBhY3Rpb25zL3NldHVwLXB5dGhvbkB2NQogICAgICAgIHdpdGg6CiAgICAgICAgICBweXRob24tdmVyc2lvbjogJzMuMTEnCiAgICAgIC0gbmFtZTogaW5zdGFsbCBkZXBzCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBwaXAgaW5zdGFsbCAtLXF1aWV0IHRvcmNoIC0taW5kZXgtdXJsIGh0dHBzOi8vZG93bmxvYWQucHl0b3JjaC5vcmcvd2hsL2NwdQogICAgICAgICAgcGlwIGluc3RhbGwgLS1xdWlldCBudW1weSB0b2tlbml6ZXJzIHB5YXJyb3cKICAgICAgLSBuYW1lOiBmZXRjaCBsYXRlc3QgYnJhaW4KICAgICAgICBlbnY6CiAgICAgICAgICBHSF9UT0tFTjogJHt7IGdpdGh1Yi50b2tlbiB9fQogICAgICAgIHJ1bjogfAogICAgICAgICAgQVJUPSQoZ2ggYXBpICJyZXBvcy8ke3sgZ2l0aHViLnJlcG9zaXRvcnkgfX0vYWN0aW9ucy9hcnRpZmFjdHM/bmFtZT1icmFpbiZwZXJfcGFnZT0xIiAtLWpxICcuYXJ0aWZhY3RzWzBdLmlkJyB8fCB0cnVlKQogICAgICAgICAgZWNobyAiYXJ0aWZhY3Q6ICRBUlQiCiAgICAgICAgICBpZiBbIC1uICIkQVJUIiBdICYmIFsgIiRBUlQiICE9ICJudWxsIiBdOyB0aGVuCiAgICAgICAgICAgIGdoIGFwaSAicmVwb3MvJHt7IGdpdGh1Yi5yZXBvc2l0b3J5IH19L2FjdGlvbnMvYXJ0aWZhY3RzLyRBUlQvemlwIiA+IC90bXAvYnJhaW4uemlwCiAgICAgICAgICAgIHVuemlwIC1vIC90bXAvYnJhaW4uemlwIC1kIC4gYnJhaW4ucHQgdHJhaW5pbmdfbG9nLmpzb25sIHx8IHRydWUKICAgICAgICAgIGZpCiAgICAgIC0gbmFtZTogdHJhaW4gb24gYSBmcmVzaCBmaW5ld2ViLWVkdSBzaGFyZAogICAgICAgIHJ1bjogfAogICAgICAgICAgSURYPSR7eyBnaXRodWIucnVuX251bWJlciB9fQogICAgICAgICAgTElTVD0kKGN1cmwgLXNMICJodHRwczovL2h1Z2dpbmdmYWNlLmNvL2FwaS9kYXRhc2V0cy9IdWdnaW5nRmFjZUZXL2ZpbmV3ZWItZWR1L3RyZWUvbWFpbi9zYW1wbGUvMTAwQlQiKQogICAgICAgICAgU0hBUkRfUEFUSD0kKGVjaG8gIiRMSVNUIiB8IHB5dGhvbjMgLWMgImltcG9ydCBqc29uLHN5czsgZD1qc29uLmxvYWQoc3lzLnN0ZGluKTsgcHJpbnQoZFskSURYICUgbGVuKGQpXVsncGF0aCddKSIpCiAgICAgICAgICBlY2hvICJzaGFyZDogJFNIQVJEX1BBVEgiCiAgICAgICAgICBjdXJsIC1zTCAtLXJldHJ5IDMgLW8gc2hhcmQucGFycXVldCAiaHR0cHM6Ly9odWdnaW5nZmFjZS5jby9kYXRhc2V0cy9IdWdnaW5nRmFjZUZXL2ZpbmV3ZWItZWR1L3Jlc29sdmUvbWFpbi8kU0hBUkRfUEFUSCIKICAgICAgICAgIHB5dGhvbiBmYXJtL3RyYWluX3N0cmVhbS5weSAtLXBhcnF1ZXQgc2hhcmQucGFycXVldCAtLXN0ZXBzIDEyMDAwIC0tbWF4X2hvdXJzIDQuMyAtLWNrcHQgYnJhaW4ucHQgLS1sb2cgdHJhaW5pbmdfbG9nLmpzb25sCiAgICAgICAgICBlY2hvICItLS0tIGxhc3QgbG9nIGxpbmVzIC0tLS0iCiAgICAgICAgICB0YWlsIC0xNSB0cmFpbmluZ19sb2cuanNvbmwgfHwgdHJ1ZQogICAgICAtIG5hbWU6IHNhdmUgYnJhaW4KICAgICAgICB1c2VzOiBhY3Rpb25zL3VwbG9hZC1hcnRpZmFjdEB2NAogICAgICAgIHdpdGg6CiAgICAgICAgICBuYW1lOiBicmFpbgogICAgICAgICAgcGF0aDogfAogICAgICAgICAgICBicmFpbi5wdAogICAgICAgICAgICB0cmFpbmluZ19sb2cuanNvbmwKICAgICAgICAgIGlmLW5vLWZpbGVzLWZvdW5kOiBlcnJvcgogICAgICAgICAgb3ZlcndyaXRlOiB0cnVlCg==
+name: frontier-farm
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch: {}
+  push:
+    paths:
+      - 'farm/**'
+      - '.github/workflows/train.yml'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: farm
+  cancel-in-progress: false
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: install deps
+        run: |
+          pip install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet numpy tokenizers pyarrow
+      - name: rebuild tokenizer
+        run: |
+          cat farm/chunk_*.txt | base64 -d > farm/bpe_min.bin
+          echo "3ff5ee1cc73b35385741c7f2383c96eb6bc1c78b56f73eb98fa2ef986db99584  farm/bpe_min.bin" | sha256sum --check -
+      - name: fetch latest brain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ART=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=brain&per_page=1" --jq '.artifacts[0].id' || true)
+          echo "artifact: $ART"
+          if [ -n "$ART" ] && [ "$ART" != "null" ]; then
+            gh api "repos/${{ github.repository }}/actions/artifacts/$ART/zip" > /tmp/brain.zip
+            unzip -o /tmp/brain.zip -d . brain.pt training_log.jsonl || true
+          fi
+      - name: train on a fresh fineweb-edu shard
+        run: |
+          IDX=${{ github.run_number }}
+          LIST=$(curl -sL "https://huggingface.co/api/datasets/HuggingFaceFW/fineweb-edu/tree/main/sample/100BT")
+          SHARD_PATH=$(echo "$LIST" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[$IDX % len(d)]['path'])")
+          echo "shard: $SHARD_PATH"
+          curl -sL --retry 3 -o shard.parquet "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/$SHARD_PATH"
+          python farm/train_stream.py --parquet shard.parquet --steps 12000 --max_hours 4.3 --ckpt brain.pt --log training_log.jsonl
+          echo "---- last log lines ----"
+          tail -15 training_log.jsonl || true
+      - name: save brain
+        uses: actions/upload-artifact@v4
+        with:
+          name: brain
+          path: |
+            brain.pt
+            training_log.jsonl
+          if-no-files-found: error
+          overwrite: true
