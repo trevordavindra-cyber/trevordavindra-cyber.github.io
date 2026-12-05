@@ -26,7 +26,7 @@ jobs:
       - name: Install deps
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
-          pip install numpy tokenizers
+          pip install numpy tokenizers pyarrow
       - name: Rebuild tokenizer from stored pieces
         run: |
           cat farm/chunk_0a.txt farm/chunk_0b.txt farm/chunk_0c.txt farm/chunk_0d.txt farm/chunk_1.txt farm/chunk_2.txt farm/chunk_3.txt | base64 -d > farm/bpe_min.bin
