@@ -90,6 +90,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding:12px 14p
     <h2>Settings</h2>
     <label>Provider</label>
     <select id="s-provider" class="full" onchange="fillModels()">
+      <option value="free">Free (no key needed)</option>
       <option value="gemini">Google Gemini (free tier available)</option>
       <option value="openai">OpenAI</option>
     </select>
@@ -108,7 +109,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding:12px 14p
     <input id="s-key" class="full" type="password" autocomplete="off" placeholder="paste your key">
     <label>Personality / system prompt</label>
     <textarea id="s-sys" class="full" rows="3"></textarea>
-    <div class="note">Gemini free keys come from aistudio.google.com. Keys never leave your browser except to the provider you chose.</div>
+    <div class="note">Free mode needs no key. Gemini free keys come from aistudio.google.com. Keys never leave your browser except to the provider you chose.</div>
     <div class="err" id="s-err"></div>
     <div class="row"><button onclick="closeSettings()">Cancel</button><button class="primary" onclick="saveSettings()">Save</button></div>
   </div>
@@ -117,7 +118,8 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding:12px 14p
 <script>
 "use strict";
 var DEFAULT_SYS="You are MAX, a sharp, warm AI assistant with live web search, a code runner, and image understanding. Be direct and concise, use markdown sparingly, cite your sources when you search, and admit what you don't know.";
-var S=loadLS("max_settings",{provider:"gemini",model:"gemini-2.0-flash",key:"",sys:DEFAULT_SYS,web:true,code:false,speak:false});
+var S=loadLS("max_settings",{provider:"free",model:"openai",key:"",sys:DEFAULT_SYS,web:true,code:false,speak:false});
+if(!S.key&&(S.provider==="gemini"||S.provider==="openai")){S.provider="free";S.model="openai";saveLS("max_settings",S);}
 var CHATS=loadLS("max_chats",[]);
 var activeId=CHATS.length?CHATS[0].id:null;
 var busy=false,pendingImg=null;
@@ -220,6 +222,13 @@ function oaContent(m){
 /* providers */
 function apiCall(messages,onDelta){
   var sys=S.sys||DEFAULT_SYS;
+  if(S.provider==="free"){
+    var fmsgs=[{role:"system",content:sys}].concat(messages.map(function(m){return {role:m.role,content:oaContent(m)};}));
+    return streamPOST("https://text.pollinations.ai/openai",{model:S.model||"openai",messages:fmsgs,stream:true},function(j){
+      var d=j.choices&&j.choices[0]&&j.choices[0].delta;
+      if(d&&d.content)onDelta(d.content);
+    });
+  }
   if(S.provider==="gemini"){
     var contents=messages.map(function(m){return {role:m.role==="assistant"?"model":"user",parts:gemParts(m)};});
     var body={contents:contents,systemInstruction:{parts:[{text:sys}]},generationConfig:{temperature:0.8}};
@@ -233,12 +242,10 @@ function apiCall(messages,onDelta){
     });
   }
   var msgs=[{role:"system",content:sys}].concat(messages.map(function(m){return {role:m.role,content:oaContent(m)};}));
-  return streamPOST("https://api.openai.com/v1/chat/completions",{model:S.model,messages:msgs,stream:true},{
-    headers:{"Authorization":"Bearer "+S.key}
-  },function(j){
+  return streamPOST("https://api.openai.com/v1/chat/completions",{model:S.model,messages:msgs,stream:true},function(j){
     var d=j.choices&&j.choices[0]&&j.choices[0].delta;
     if(d&&d.content)onDelta(d.content);
-  });
+  },{headers:{"Authorization":"Bearer "+S.key}});
 }
 function streamPOST(url,body,onJson,opts){
   var headers={"Content-Type":"application/json"};
@@ -347,7 +354,7 @@ function send(){
 }
 
 /* settings */
-var MODELS={gemini:["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-pro","gemini-2.0-flash-lite"],openai:["gpt-4o-mini","gpt-4o","gpt-4.1-mini"]};
+var MODELS={free:["openai","openai-fast","openai-large","mistral"],gemini:["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-pro","gemini-2.0-flash-lite"],openai:["gpt-4o-mini","gpt-4o","gpt-4.1-mini"]};
 function fillModels(){el("s-model").value=MODELS[el("s-provider").value][0];}
 function openSettings(){
   el("s-provider").value=S.provider;el("s-model").value=S.model;el("s-key").value=S.key;el("s-sys").value=S.sys;
@@ -359,7 +366,7 @@ function saveSettings(){
   S.provider=el("s-provider").value;S.model=el("s-model").value.trim()||MODELS[S.provider][0];
   S.key=el("s-key").value.trim();S.sys=el("s-sys").value.trim()||DEFAULT_SYS;
   S.web=el("s-web").checked;S.code=el("s-code").checked;S.speak=el("s-speak").checked;
-  if(!S.key){el("s-err").textContent="A key is required.";return;}
+  if(S.provider!=="free"&&!S.key){el("s-err").textContent="A key is required for "+S.provider+".";return;}
   saveLS("max_settings",S);closeSettings();
   el("hint").textContent="Connected: "+S.provider+" · "+S.model+". Key stays in this browser.";
 }
