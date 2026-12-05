@@ -44,14 +44,17 @@ jobs:
       - name: Download own data shard
         run: |
           IDX=$(( ${{ github.run_number }} * 8 + ${{ matrix.worker }} ))
-          SH=$(( IDX % 143 ))
+          SH=$(( IDX % 14 ))
           FILE=$(printf '000_%05d.parquet' $SH)
-          echo "shard index: $IDX -> $FILE"
+          SH2=$(( (SH + 1) % 14 ))
+          [ "$SH2" -lt 10 ] && FILE2=$(printf '00%d_%05d.parquet' $SH2 0) || FILE2=$(printf '0%d_%05d.parquet' $SH2 0)
+          FILE2=$(printf '%03d_%05d.parquet' $SH2 0)
+          echo "shard index: $IDX -> $FILE (fallback $FILE2)"
           get() {
             curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "$1/$2" \
-              || curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "$3/$2"
+              || curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "$1/$3"
           }
-          get "https://hf-mirror.com/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT" "$FILE" "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT"
+          get "https://hf-mirror.com/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT" "$FILE" "$FILE2"
           MAGIC=$(head -c 4 /tmp/shard.parquet)
           echo "magic: $MAGIC size: $(stat -c%s /tmp/shard.parquet)"
           if [ "$MAGIC" != "PAR1" ]; then
