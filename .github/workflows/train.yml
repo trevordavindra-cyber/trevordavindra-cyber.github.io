@@ -47,8 +47,16 @@ jobs:
           SH=$(( IDX % 143 ))
           FILE=$(printf '000_%05d.parquet' $SH)
           echo "shard index: $IDX -> $FILE"
-          curl -sL -o /tmp/shard.parquet "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/$FILE"
-          ls -la /tmp/shard.parquet
+          for i in 1 2 3 4 5; do
+            curl -sfL --retry 5 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/$FILE" && break
+            echo "attempt $i failed"; sleep 10
+          done
+          MAGIC=$(head -c 4 /tmp/shard.parquet)
+          echo "magic: $MAGIC size: $(stat -c%s /tmp/shard.parquet)"
+          if [ "$MAGIC" != "PAR1" ]; then
+            head -c 300 /tmp/shard.parquet
+            echo "NOT PARQUET"; exit 1
+          fi
       - name: Train on own shard
         run: python3 farm/train_stream.py --parquet /tmp/shard.parquet --steps 12000 --max_hours 4.3 --cap_tokens 150000000 --ckpt farm/brain.pt --log farm/training_log_w${{ matrix.worker }}.jsonl
       - name: Upload worker brain
