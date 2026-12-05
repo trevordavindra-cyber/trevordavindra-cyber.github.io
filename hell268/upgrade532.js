@@ -49,6 +49,25 @@
     try { console.log('[HL532] gate v2 armed: code-shaped noise now caught, brain stays local'); } catch (e3) {}
     feed('gate v2 armed: code-shaped noise caught, the brain stays local');
   })();
+  function sweepOnce() {
+    if (!document.body) return false;
+    var hit = false;
+    try {
+      var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false), n, t;
+      while ((n = w.nextNode())) {
+        t = n.nodeValue || '';
+        if (t.indexOf('answers through open relays') > -1) { n.nodeValue = 'The terminal answers with its own trained brain. Nothing leaves this browser.'; hit = true; }
+        else if (t.indexOf('relay calls') > -1) { n.nodeValue = 'retired: the trained brain answers everything in this browser - no relays, no outside models'; hit = true; }
+        else if (t.indexOf('two tiers') > -1 || t.indexOf('free cloud tier') > -1) { n.nodeValue = 'one brain: the trained model answers everything in this browser, offline'; hit = true; }
+      }
+      var fs = document.querySelectorAll('textarea,input'), i, p;
+      for (i = 0; i < fs.length; i++) {
+        p = fs[i].placeholder || fs[i].getAttribute('placeholder') || '';
+        if (p.indexOf('Nothing asked here leaves this room') > -1) { fs[i].placeholder = 'Nothing asked here leaves this browser.'; fs[i].setAttribute('placeholder', 'Nothing asked here leaves this browser.'); hit = true; }
+      }
+    } catch (e) {}
+    return hit;
+  }
   function mountPanel() {
     if (!document.body) return setTimeout(mountPanel, 400);
     try {
@@ -58,9 +77,11 @@
         s = els[i].textContent || '';
         if (s.indexOf('relay calls') > -1) els[i].textContent = 'retired: the trained brain answers everything in this browser - no relays, no outside models';
         else if (s.indexOf('two tiers') > -1 || s.indexOf('free cloud tier') > -1) els[i].textContent = 'one brain: the trained model answers everything in this browser, offline';
-        else if (s.indexOf('answers through open relays') > -1) els[i].textContent = 'the terminal answers with its own trained brain. nothing leaves this browser';
       }
     } catch (e) {}
+    sweepOnce();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPanel); else mountPanel(); setTimeout(mountPanel, 2500);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPanel); else mountPanel();
+  setTimeout(mountPanel, 2500);
+  var svCount = 0, svTimer = setInterval(function () { sweepOnce(); if (++svCount >= 30) clearInterval(svTimer); }, 2000);
 })();
