@@ -320,7 +320,7 @@ function send(){
   if(busy)return;
   var text=el("box").value.trim();
   if(!text&&!pendingImg)return;
-  if(!S.key){openSettings();el("s-err").textContent="Add an API key first — the assistant has no brain without one.";return;}
+  if(S.provider!=="free"&&!S.key){openSettings();el("s-err").textContent="Add an API key first — the assistant has no brain without one.";return;}
   var c=cur()||null;
   if(!c){newChat();c=cur();}
   var m={role:"user",content:text};
