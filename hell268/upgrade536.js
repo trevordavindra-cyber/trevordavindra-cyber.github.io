@@ -2183,11 +2183,13 @@
   }
   function sweepRows() {
     try {
-      var rows = document.querySelectorAll('div.line.imp');
+      var rows = document.querySelectorAll('div.line');
       var now = Date.now();
       for (var j = 0; j < rows.length; j++) {
         var r = rows[j];
-        var t = norm(rowText(r));
+        if (isYou(r)) continue;
+        var lb = r.querySelector('.lbody');
+        var t = norm(lb ? lb.textContent : (r.textContent || ''));
         var a = rowAge.get(r);
         if (!a) { rowAge.set(r, { t0: now, txt: t }); continue; }
         if (a.txt === t && now - a.t0 > 20000 && rowJunk(t)) {
@@ -2455,6 +2457,19 @@
       if (fast.length < 8 && tries++ < 240) return setTimeout(grabFast, 250);
       if (fast.length < 8) { delete combineKeys[key]; W.q = null; log('fast answer never appeared'); return; }
       runFleetCombine(q, fast, key, function () { W.q = null; W.aRow = null; });
+      setTimeout(function () {
+        if (!combineKeys[key]) return;
+        delete combineKeys[key];
+        log('combine slow, rescue re-ask on the fast brain');
+        var origA = window.__HL536_ORIG_ASK;
+        if (typeof origA !== 'function' || origA.__combined) return;
+        try {
+          Promise.resolve(origA(q)).then(function (a0) {
+            var t = stripPref(a0);
+            if (t && t.length > 40) patchAnswer(t, key + ':rescue', function () {});
+          });
+        } catch (e) {}
+      }, 150000);
     })();
   }
 
@@ -2508,6 +2523,7 @@
   function arm() {
     var orig = window.ILLUMINATI_ONE_ASK;
     if (typeof orig !== 'function' || orig.__combined) return false;
+    try { window.__HL536_ORIG_ASK = orig; } catch (e) {}
     var wrapped = function (user) {
       var p = orig.apply(this, arguments);
       try {
