@@ -2053,7 +2053,7 @@
     if (i % 10 < 7) return CAT[i % 12][0];
     return CAT[i][0];
   }
-  var FLEET_HARD_CAP_MS = 290000;   /* never let a combine run past ~4.8 min */
+  var FLEET_HARD_CAP_MS = 240000;   /* never let a combine run past ~4 min */
   var POLL_TRIES = 22;
   var POLL_WAIT = 11000;
   var fleetBusy = false;
@@ -2257,9 +2257,11 @@
   function hordeFleet(q) {
     lastQ = q;
     return new Promise(function (res) {
-      var cfg = [[liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [catLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [null, 20]];
+      var cfg = [];
+      for (var li = 0; li < 13; li++) cfg.push([(li % 3 === 2) ? catLane() : liveLane(), POLL_TRIES]);
+      cfg.push([null, 20]);
       var lanes = cfg.map(function (c, i) {
-        return sleep(i * 3000).then(function () { return hordeOne(q, c[0], c[1]); });
+        return sleep(i * 1200).then(function () { return hordeOne(q, c[0], c[1]); });
       });
       var takes = [];
       var left = lanes.length;
@@ -2273,9 +2275,6 @@
         }).then(function () { left--; if (left === 0) finish(); });
       });
       setTimeout(finish, FLEET_HARD_CAP_MS);
-      setTimeout(function () {
-        if (!done && takes.length >= 2) { log('fleet early finish: ' + takes.length + ' takes at 120s'); finish(); }
-      }, 120000);
     });
   }
 
@@ -2408,23 +2407,36 @@
     } catch (e) {}
   }
 
+  function restoreFast(fast) {
+    try { var row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow(''); if (row && fast && fast.length > 8) setRow(row, fast); } catch (e) {}
+  }
+  function holdRowForCombine() {
+    var HOLD = 'the order thinks as one: every live brain is working the same question right now, and the single fused answer lands the moment they all report in';
+    var n = 0;
+    (function hold() {
+      if (!fleetBusy || n++ > 80) return;
+      try { var row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow(''); if (row && norm(rowText(row)) !== HOLD) setRow(row, HOLD); } catch (e) {}
+      setTimeout(hold, 3000);
+    })();
+  }
   function runFleetCombine(q, fast, key, cleanup) {
     if (fleetBusy) { log('fleet busy, fast answer stands'); delete combineKeys[key]; cleanup(); return; }
     fleetBusy = true;
+    holdRowForCombine();
     var localP = localTake(q);
     var fleetP = hordeFleet(q);
     Promise.all([localP, fleetP]).then(function (rs) {
       var local = rs[0] || '';
       var takes = rs[1] || [];
-      if (!takes.length) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('fleet empty, fast answer stands'); return; }
+      if (!takes.length) { fleetBusy = false; restoreFast(fast); delete combineKeys[key]; cleanup(); log('fleet empty, fast answer stands'); return; }
       log('fleet in (' + takes.map(function (t) { return t.model; }).join(', ') + '), combining');
       return openCombine(q, fast, local, takes).then(function (c) {
         fleetBusy = false;
-        if (!c || badCombine(c, q)) { delete combineKeys[key]; cleanup(); log('combine rejected'); scheduleFuseRetry(q, fast, key); return; }
+        if (!c || badCombine(c, q)) { restoreFast(fast); delete combineKeys[key]; cleanup(); log('combine rejected'); scheduleFuseRetry(q, fast, key); return; }
         patchAnswer(c, key, cleanup);
         polishLater(q, c, key);
-      }, function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine failed: ' + e.message); scheduleFuseRetry(q, fast, key); });
-    }).catch(function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine error: ' + e.message); scheduleFuseRetry(q, fast, key); });
+      }, function (e) { fleetBusy = false; restoreFast(fast); delete combineKeys[key]; cleanup(); log('combine failed: ' + e.message); scheduleFuseRetry(q, fast, key); });
+    }).catch(function (e) { fleetBusy = false; restoreFast(fast); delete combineKeys[key]; cleanup(); log('combine error: ' + e.message); scheduleFuseRetry(q, fast, key); });
   }
   var fuseRetries = {};
   function scheduleFuseRetry(q, fast, key) {
