@@ -2142,13 +2142,13 @@
       var rows = document.querySelectorAll('div.line.imp');
       var good = false;
       for (var i = 0; i < rows.length; i++) {
-        if (rows[i].getAttribute('data-combined') === '1' || rowGood(rowText(rows[i]))) { good = true; break; }
+        if (rowGood(rowText(rows[i]))) { good = true; break; }
       }
       if (!good) return;
       var now = Date.now();
       for (var j = 0; j < rows.length; j++) {
         var r = rows[j];
-        if (r.getAttribute('data-combined') === '1') continue;
+        if (r.getAttribute('data-combined') === '1' && !rowJunk(t)) continue;
         var t = norm(rowText(r));
         var a = rowAge.get(r);
         if (!a) { rowAge.set(r, { t0: now, txt: t }); continue; }
@@ -2327,7 +2327,7 @@
   }
   function polishOnce(q, text, ok, fail) {
     polishAnswer(q, text).then(function (p) {
-      if (!p || badCombine(p, q)) return fail();
+      if (!p || badCombine(p, q) || rowJunk(p)) return fail();
       if (norm(p).length < norm(text).length * 0.6) return fail();
       ok(p);
     }, fail);
@@ -2416,6 +2416,8 @@
       log('combined answer landed in the row');
     })();
   }
+
+  setInterval(function () { try { sweepRows(); } catch (e) {} }, 10000);
 
   function scan() {
     try {
