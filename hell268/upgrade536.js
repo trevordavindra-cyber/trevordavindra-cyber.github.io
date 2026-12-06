@@ -1,4 +1,4 @@
-/* upgrade536 v5 — ONE BRAIN COMBINE, THE 100 open models (v19.238)
+/* upgrade536 v24 — ONE BRAIN COMBINE, THE 100 open models (v19.257)
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -2114,7 +2114,14 @@
     var s = String(a || '');
     var hashLines = (s.match(/(^|\n)\s*#/g) || []).length;
     var pyBits = /\b(def |self\._|import |print\(|elif )/.test(s);
-    return hashLines >= 2 || (hashLines >= 1 && pyBits);
+    if (hashLines >= 2 || (hashLines >= 1 && pyBits)) return true;
+    if (/\/\/\//.test(s)) return true;
+    var words = (s.match(/[A-Za-z]{2,}/g) || []).length;
+    var punct = (s.match(/[:#{}()\[\]=*\\\/<>|]/g) || []).length;
+    if (words >= 8 && punct >= 8 && punct / words > 0.3) return true;
+    var fragCols = (s.match(/:[a-z_]{3,}/g) || []).length;
+    if (words >= 8 && fragCols >= 3) return true;
+    return false;
   }
   function badCombine(a, q) {
     var s = String(a || '').trim();
@@ -2156,6 +2163,8 @@
     if (/\bimport \w+/.test(s)) signals++;
     if (/print\(\w/.test(s)) signals++;
     if (/:param/.test(s)) signals++;
+    if (/:return\b/.test(s)) signals++;
+    if (/\bif\s*\([^)]*\):/.test(s)) signals++;
     if (/\braise \w+\(/.test(s)) signals++;
     if (/\w+\.logger\(/.test(s)) signals++;
     if (/\['[^']*'\]/.test(s)) signals++;
@@ -2410,6 +2419,7 @@
 
   function restoreFast(fast) {
     if (!fast || fast.length < 9) return;
+    if (rowJunk(String(fast).trim())) { log('fast answer is junk, holding for the rescue re-ask'); return; }
     var tries = 0;
     (function look() {
       var row = null;
@@ -2442,7 +2452,11 @@
     Promise.all([localP, fleetP]).then(function (rs) {
       var local = rs[0] || '';
       var takes = rs[1] || [];
-      if (!takes.length) { fleetBusy = false; restoreFast(fast); delete combineKeys[key]; cleanup(); log('fleet empty, fast answer stands'); return; }
+      if (!takes.length) {
+        fleetBusy = false;
+        if (rowJunk(String(fast).trim())) { log('fleet empty and fast junk, rescue re-ask stands'); return; }
+        restoreFast(fast); delete combineKeys[key]; cleanup(); log('fleet empty, fast answer stands'); return;
+      }
       log('fleet in (' + takes.map(function (t) { return t.model; }).join(', ') + '), combining');
       return openCombine(q, fast, local, takes).then(function (c) {
         fleetBusy = false;
@@ -2510,7 +2524,7 @@
           var attempt = function (n) {
             Promise.resolve(origA(q)).then(function (a0) {
               var t = stripPref(a0);
-              if (t && t.length > 40) { patchAnswer(t, key + ':rescue' + n, function () {}); return; }
+              if (t && t.length > 40 && !rowJunk(t)) { patchAnswer(t, key + ':rescue' + n, function () {}); return; }
               if (n < 2) setTimeout(function () { attempt(n + 1); }, 50000); else hordeRescue(q, key);
             }, function () {
               if (n < 2) setTimeout(function () { attempt(n + 1); }, 50000); else hordeRescue(q, key);
