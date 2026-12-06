@@ -2185,10 +2185,10 @@
 
   /* lane: one AI Horde model — free community GPU fleet, anonymous key */
   function hordeOne(q, model, tries) {
-    var prompt = 'You are a helpful AI assistant. Answer the user\'s question directly, briefly and correctly. Plain text only.\n\nUser: ' + q + '\n\nAssistant:';
+    var prompt = 'You are a helpful AI assistant. Answer the user\'s question directly, accurately and completely. Plain text only, no preamble, no commentary.\n\nUser: ' + q + '\n\nAssistant:';
     var body = {
       prompt: prompt,
-      params: { max_length: 220, max_context_length: 768, n: 1 },
+      params: { max_length: 240, max_context_length: 768, n: 1 },
       trusted_workers: false,
       models: model ? [model] : []
     };
@@ -2273,13 +2273,13 @@
 
   /* the LAST brain: reads every take and combines them into one */
   function openCombine(q, fast, local, takes) {
-    var sys = 'You are the final brain inside the ILLUMINATI terminal. Several AI models just answered the same question. Combine them into ONE best final answer: verify each claim, keep only what is correct and clearly stated, drop weak guesses and filler, and reason carefully before writing. Write one complete, precise, well-ordered answer in plain text with the most important fact first. Never mention the combining, never mention being a language model, never use markdown headings. Keep it under 250 words unless the question needs more.';
+    var sys = 'You are the final brain inside the ILLUMINATI terminal. Several AI models just answered the same question. Combine them into ONE best final answer: pick the most detailed correct take as your base, silently fix any errors found in the takes, merge in every correct extra detail the other takes contribute, drop weak guesses and filler, and reason carefully before writing. If the takes disagree, work out the truth yourself and state it plainly. Write one complete, precise, well-ordered answer in plain text with the most important fact first. Never mention the combining, never mention being a language model, never use markdown headings. Keep it under 250 words unless the question needs more.';
     var msg = 'Question: ' + q + '\n\n' +
       'Answer 1: ' + String(fast || '').slice(0, 900) + '\n\n' +
-      (local ? 'Answer 2 (trained local brain): ' + String(local).slice(0, 600) + '\n\n' : '');
+      (local ? 'Answer 2 (trained local brain): ' + String(local).slice(0, 900) + '\n\n' : '');
     var n = local ? 3 : 2;
     for (var i = 0; i < takes.length; i++) {
-      msg += 'Answer ' + n + ' (open model' + (takes[i].model ? ': ' + takes[i].model : '') + '): ' + String(takes[i].text || '').slice(0, 600) + '\n\n';
+      msg += 'Answer ' + n + ' (open model' + (takes[i].model ? ': ' + takes[i].model : '') + '): ' + String(takes[i].text || '').slice(0, 900) + '\n\n';
       n++;
     }
     msg += 'Write the single final combined answer:';
@@ -2292,7 +2292,7 @@
           { role: 'system', content: sys },
           { role: 'user', content: msg }
         ],
-        max_tokens: 900
+        max_tokens: 1100
       })
     }).then(function (r) { return r.json(); }).then(function (d) {
       var a = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
