@@ -2060,6 +2060,27 @@
   var combineKeys = {};
   function log(m) { try { console.log('[HL536] ' + m); } catch (e) {} }
   log('THE 2000: ' + CAT.length + ' open models wired, catalog rotating');
+
+  /* entire brains merge into one (Trevor): discover every brain the free fleet
+     can actually run this minute, straight from the fleet, and give each its own
+     lane in the combine. The 2000 catalog keeps rotating underneath. */
+  function refreshLiveModels() {
+    cleanFetch('https://aihorde.net/api/v2/status/models?type=text')
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!Array.isArray(d)) return;
+        var live = d.filter(function (m) { return m && m.type === 'text' && (m.count || 0) > 0; })
+          .sort(function (a, b) { return (b.count || 0) - (a.count || 0); })
+          .map(function (m) { return m.name; })
+          .slice(0, 24);
+        if (!live.length) return;
+        LIVE_MODELS.length = 0;
+        for (var i = 0; i < live.length; i++) LIVE_MODELS.push(live[i]);
+        log('one brain: ' + LIVE_MODELS.length + ' live brains discovered, all merge into one');
+      }).catch(function () { log('live brain discovery offline, running the wired fleet'); });
+  }
+  refreshLiveModels();
+  setInterval(refreshLiveModels, 600000);
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* clean fetch: native fetch inside a hidden same-origin iframe, so the old
@@ -2217,9 +2238,9 @@
   function hordeFleet(q) {
     lastQ = q;
     return new Promise(function (res) {
-      var cfg = [[liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [catLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [null, 20]];
+      var cfg = [[liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [catLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [null, 20]];
       var lanes = cfg.map(function (c, i) {
-        return sleep(i * 4000).then(function () { return hordeOne(q, c[0], c[1]); });
+        return sleep(i * 3000).then(function () { return hordeOne(q, c[0], c[1]); });
       });
       var takes = [];
       var left = lanes.length;
