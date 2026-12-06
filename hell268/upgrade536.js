@@ -36,17 +36,17 @@
      rotates so each model takes its turn the moment workers carry it. */
   var CAT = [
     ['koboldcpp/gemma-4-31B-it-heretic','Gemma 4 31B (Google)'],
-    ['koboldcpp/Cydonia-24B-v4zg-Q4_K_M','Cydonia 24B (Mistral)'],
-    ['koboldcpp/Llama-3.2-3B-Instruct-Q4_K_M','Llama 3.2 3B (Meta)'],
-    ['koboldcpp/Orion-26B-A4B-v1.1','Orion 26B MoE'],
     ['aphrodite/TheDrummer/Skyfall-31B-v4.2','Skyfall 31B'],
-    ['GLM-Steam-320B-A18B-v2-3.14bpw-h6-sc-exl3','GLM 320B (THUDM)'],
+    ['koboldcpp/Cydonia-24B-v4zg-Q4_K_M','Cydonia 24B (Mistral)'],
+    ['koboldcpp/Orion-26B-A4B-v1.1','Orion 26B MoE'],
     ['koboldcpp/Qwen3.5-35B-A3B-heretic-v2','Qwen3.5 35B (Alibaba)'],
     ['Qwen/Qwen4-35B-A3B','Qwen4 35B (Alibaba)'],
+    ['koboldcpp/Llama-3.2-3B-Instruct-Q4_K_M','Llama 3.2 3B (Meta)'],
     ['koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic','MeroMero 26B'],
     ['koboldcpp/L3-8B-Stheno-v3.2','Stheno 8B (Llama)'],
     ['koboldcpp/Apertus-v1.5-8B','Apertus 8B (Swiss)'],
     ['koboldcpp/Qwen3-0.6B','Qwen3 0.6B (Alibaba)'],
+    ['GLM-Steam-320B-A18B-v2-3.14bpw-h6-sc-exl3','GLM 320B (THUDM)'],
     ['meta-llama/Llama-3.3-70B-Instruct','Llama 3.3 70B (Meta)'],
     ['meta-llama/Llama-3.1-405B-Instruct','Llama 3.1 405B (Meta)'],
     ['meta-llama/Llama-3.1-70B-Instruct','Llama 3.1 70B (Meta)'],
@@ -144,7 +144,13 @@
     return i;
   }
   function liveLane() { return LIVE_MODELS[catNext('illu538_live', LIVE_MODELS.length)]; }
-  function catLane() { return CAT[catNext('illu538_cat', CAT.length)][0]; }
+  function catLane() {
+    /* go by the best (Trevor): 7 of 10 fleet picks come from the top-ranked
+       block, the rest still rotate the deep bench so all 100 stay live */
+    var i = catNext('illu538_cat', CAT.length);
+    if (i % 10 < 7) return CAT[i % 12][0];
+    return CAT[i][0];
+  }
   var FLEET_HARD_CAP_MS = 290000;   /* never let a combine run past ~4.8 min */
   var POLL_TRIES = 22;
   var POLL_WAIT = 11000;
