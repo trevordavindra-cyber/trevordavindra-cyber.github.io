@@ -2119,6 +2119,7 @@
   function badCombine(a, q) {
     var s = String(a || '').trim();
     if (!s || s.length < 12) return true;
+    if (!isCodeAsk(q) && s.length < 80) return true;
     if (!/[a-zA-Z]/.test(s)) return true;
     if (/^[\{\[<]/.test(s)) return true;
     if (/^(i (can'?t|cannot|will not|won'?t)|i'?m sorry|as an ai)/i.test(s)) return true;
@@ -2199,7 +2200,7 @@
     } catch (e) {}
   }
   function stripPref(s) {
-    return String(s || '').replace(/^illuminati ai:\s*/i, '').trim();
+    return String(s || '').replace(/^illuminati( ai)?:\s*/i, '').trim();
   }
 
   /* lane: one AI Horde model — free community GPU fleet, anonymous key */
