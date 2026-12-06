@@ -220,14 +220,26 @@
       trusted_workers: false,
       models: model ? [model] : []
     };
-    return cleanFetch(HORDE + 'async', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'apikey': HORDE_KEY, 'Client-Agent': AGENT },
-      body: JSON.stringify(body)
-    }).then(function (r) {
-      if (!r.ok) throw new Error('horde submit ' + r.status);
-      return r.json();
-    }).then(function (d) {
+    function submitOnce() {
+      return cleanFetch(HORDE + 'async', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'apikey': HORDE_KEY, 'Client-Agent': AGENT },
+        body: JSON.stringify(body)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('horde submit ' + r.status);
+        return r.json();
+      });
+    }
+    function submitBackoff(n) {
+      return submitOnce().catch(function (e) {
+        if (n < 2 && /429/.test(String(e && e.message))) {
+          log('horde busy (429), backing off ' + (n + 1) + '/2');
+          return sleep(20000 + n * 15000).then(function () { return submitBackoff(n + 1); });
+        }
+        throw e;
+      });
+    }
+    return submitBackoff(0).then(function (d) {
       if (!d || !d.id) throw new Error('no horde id');
       return d.id;
     }).then(function (id) {
@@ -254,9 +266,10 @@
   function hordeFleet(q) {
     lastQ = q;
     return new Promise(function (res) {
-      var lanes = [liveLane(), liveLane()].map(function (m) { return hordeOne(q, m, POLL_TRIES); });
-      lanes.push(hordeOne(q, catLane(), POLL_TRIES)); /* THE 100 rotation: next catalog model */
-      lanes.push(hordeOne(q, null, 20)); /* wildcard: whatever else the fleet holds */
+      var cfg = [[liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [null, 20]];
+      var lanes = cfg.map(function (c, i) {
+        return sleep(i * 6000).then(function () { return hordeOne(q, c[0], c[1]); });
+      });
       var takes = [];
       var left = lanes.length;
       var done = false;
