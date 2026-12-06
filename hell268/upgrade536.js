@@ -2207,7 +2207,7 @@
     var prompt = 'You are a helpful AI assistant. Answer the user\'s question directly, accurately and completely. Plain text only, no preamble, no commentary.\n\nUser: ' + q + '\n\nAssistant:';
     var body = {
       prompt: prompt,
-      params: { max_length: 240, max_context_length: 768, n: 1 },
+      params: { max_length: 600, max_context_length: 1024, n: 1 },
       trusted_workers: false,
       models: model ? [model] : []
     };
@@ -2273,6 +2273,9 @@
         }).then(function () { left--; if (left === 0) finish(); });
       });
       setTimeout(finish, FLEET_HARD_CAP_MS);
+      setTimeout(function () {
+        if (!done && takes.length >= 2) { log('fleet early finish: ' + takes.length + ' takes at 120s'); finish(); }
+      }, 120000);
     });
   }
 
