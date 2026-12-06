@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TREVOR EXECUTOR v2.0 - Copy Paste</title>
+<title>TREVOR EXECUTOR v2.1 - Copy Paste</title>
 <style>
 body{margin:0;background:#0c081a;color:#e6e0ff;font-family:monospace;display:flex;flex-direction:column;align-items:center;padding:24px 14px;min-height:100vh;box-sizing:border-box}
 h1{font-size:20px;color:#a855f7;text-shadow:0 0 18px #a855f7;margin:6px 0 4px}
@@ -15,14 +15,14 @@ pre{margin-top:18px;width:100%;max-width:900px;max-height:45vh;overflow:auto;bac
 </style>
 </head>
 <body>
-<h1>TREVOR EXECUTOR v2.0</h1>
+<h1>TREVOR EXECUTOR v2.1</h1>
 <p class="sub">one tap copies the whole script to your clipboard, then paste it into delta and run</p>
 <button id="copy">COPY SCRIPT</button>
 <div id="status">loading script...</div>
 <pre id="code">loading...</pre>
 <script>
 var lua = "";
-fetch('./executor.lua').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
+fetch('./executor.lua?v=21').then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
   lua = t;
   document.getElementById('code').textContent = t;
   document.getElementById('status').textContent = 'script loaded, ' + t.length + ' characters';

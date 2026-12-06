@@ -1,5 +1,5 @@
 --[==[
-    TREVOR EXECUTOR v2.0
+    TREVOR EXECUTOR v2.1
     paste this whole thing into delta (or any executor) and hit run
     full executor window: script editor, run, saved scripts, themes, log
     every button works, nothing here is a placeholder
@@ -270,6 +270,48 @@ if hasRead and hasIsFile then
     end)
 end
 
+-- // autoexec (v2.1): saved scripts marked AUTO run every join/respawn --------
+local AUTO_LIST_PATH = SAVE_DIR .. "/auto.list"
+local autoNames = {}
+if hasRead and hasIsFile then
+    pcall(function()
+        if isfile(AUTO_LIST_PATH) then
+            for name in string.gmatch(tostring(readfile(AUTO_LIST_PATH)), "[^\n]+") do
+                autoNames[name] = true
+            end
+        end
+    end)
+end
+
+local function saveAutoList()
+    if not hasWrite then return end
+    pcall(function()
+        local lines = {}
+        for name in pairs(autoNames) do table.insert(lines, name) end
+        writefile(AUTO_LIST_PATH, table.concat(lines, "\n"))
+    end)
+end
+
+local function runAutoScripts()
+    if not hasLoadstring then return end
+    for _, s in ipairs(scripts) do
+        if autoNames[s.name] then
+            local fn = loadstring(s.code)
+            if fn then
+                local ok, err = pcall(fn)
+                log(ok and ("autoexec: ran " .. s.name) or ("autoexec error in " .. s.name .. ": " .. tostring(err)), ok and "ok" or "bad")
+            end
+        end
+    end
+end
+
+player.CharacterAdded:Connect(function()
+    tspawn(function()
+        twait(2)
+        runAutoScripts()
+    end)
+end)
+
 -- // build the gui -----------------------------------------------------------
 guiRoot = mk("ScreenGui", {
     Name = "TREVOR_EXECUTOR_GUI",
@@ -312,7 +354,7 @@ local title = mk("TextLabel", {
     Font = Enum.Font.Code,
     TextSize = 16,
     TextXAlignment = Enum.TextXAlignment.Left,
-    Text = "TREVOR EXECUTOR v2.0",
+    Text = "TREVOR EXECUTOR v2.1",
 }, topbar)
 reg(title, "accent")
 
@@ -750,7 +792,7 @@ refreshScripts = function()
         reg(row, "panel")
 
         local nm = mk("TextLabel", {
-            Size = UDim2.new(1, -104, 1, 0),
+            Size = UDim2.new(1, -148, 1, 0),
             Position = UDim2.new(0, 8, 0, 0),
             BackgroundTransparency = 1,
             TextColor3 = T.text,
@@ -763,8 +805,8 @@ refreshScripts = function()
         reg(nm, "text")
 
         local loadB = mk("TextButton", {
-            Size = UDim2.new(0, 46, 0, 28),
-            Position = UDim2.new(1, -98, 0.5, -14),
+            Size = UDim2.new(0, 44, 0, 28),
+            Position = UDim2.new(1, -140, 0.5, -14),
             BackgroundColor3 = T.accent,
             TextColor3 = Color3.new(1, 1, 1),
             Font = Enum.Font.Code,
@@ -796,6 +838,32 @@ refreshScripts = function()
             log("loaded script: " .. s.name, "ok")
         end)
 
+        local autoB = mk("TextButton", {
+            Size = UDim2.new(0, 42, 0, 28),
+            Position = UDim2.new(1, -92, 0.5, -14),
+            BackgroundColor3 = autoNames[s.name] and T.ok or T.dim,
+            TextColor3 = Color3.new(1, 1, 1),
+            Font = Enum.Font.Code,
+            TextSize = 10,
+            Text = "AUTO",
+        }, row)
+        corner(autoB, 6)
+
+        autoB.MouseButton1Click:Connect(function()
+            playClick()
+            if autoNames[s.name] then
+                autoNames[s.name] = nil
+                toast("autoexec OFF for " .. s.name, "warn")
+                log("autoexec OFF: " .. s.name, "warn")
+            else
+                autoNames[s.name] = true
+                toast("autoexec ON, " .. s.name .. " runs every game", "ok")
+                log("autoexec ON: " .. s.name, "ok")
+            end
+            saveAutoList()
+            refreshScripts()
+        end)
+
         delB.MouseButton1Click:Connect(function()
             playClick()
             for idx, other in ipairs(scripts) do
@@ -804,6 +872,8 @@ refreshScripts = function()
                     break
                 end
             end
+            autoNames[s.name] = nil
+            saveAutoList()
             if hasWrite then
                 pcall(function()
                     local path = SAVE_DIR .. "/" .. s.name .. ".lua"
@@ -1359,9 +1429,14 @@ end
 selectTab("editor")
 refreshScripts()
 refreshLog()
-log("trevor executor v2.0 up", "ok")
+tspawn(function()
+    twait(1)
+    runAutoScripts()
+end)
+log("trevor executor v2.1 up", "ok")
 log(hostText(), "dim")
 log("hub tab: 5 one-tap tools live (zen, fullbright, stats, rejoin, job id)", "ok")
+log("autoexec: tap AUTO on a saved script, it runs every game you join", "dim")
 if hasLoadstring then
     log("paste a script and hit execute", "ok")
 else
