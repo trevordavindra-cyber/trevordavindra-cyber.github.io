@@ -2162,6 +2162,12 @@
     if (/\w+_dict\b/.test(s)) signals++;
     if (/\w+_json\b/.test(s)) signals++;
     if (/\bVal\('/.test(s)) signals++;
+    if (/\belif\b/.test(s)) signals++;
+    if (/\bdict\b/.test(s)) signals++;
+    if (/\w+_\w+_\w+/.test(s)) signals++;
+    if (/\"\"\"/.test(s)) signals += 2;
+    if (/ = '/.test(s)) signals++;
+
 
     if (signals >= 2) return true;
     var selfs = (s.match(/\bself\.\w/g) || []).length;
