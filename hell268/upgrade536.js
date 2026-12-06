@@ -216,6 +216,84 @@
     }).catch(function () {});
   }
 
+  /* ---- row watcher: primary combine path (immune to property overwrites) ---- */
+  var seenRows = new WeakSet();
+  var W = { q: null, qRow: null, aRow: null, pending: null };
+
+  function rowText(row) {
+    try { var b = row.querySelector('.lbody'); return b ? String(b.textContent) : ''; } catch (e) { return ''; }
+  }
+  function isYou(row) { return /\byou\b/.test(String(row.className || '')); }
+  function isImp(row) { return /\bimp\b/.test(String(row.className || '')); }
+
+  function startCombine(q) {
+    var key = String(q || '').trim().toLowerCase().slice(0, 120);
+    if (!key || key.length < 4 || key.charAt(0) === '/') return;
+    if (combineKeys[key]) return;
+    combineKeys[key] = 1;
+    W.q = q;
+    log('watcher: ask detected, combine started');
+    var localP = localTake(q);
+    var hordeP = hordeBusy ? Promise.resolve(null) : (function () {
+      hordeBusy = true;
+      return hordeAsk(q).then(function (h) { hordeBusy = false; return h; }, function (e) { hordeBusy = false; log('horde failed: ' + e.message); return null; });
+    })();
+    Promise.all([localP, hordeP]).then(function (rs) {
+      var local = rs[0] || '';
+      var h = rs[1];
+      if (!h || !h.text || h.text.length < 8) { delete combineKeys[key]; W.q = null; log('horde lane empty, fast answer stands'); return; }
+      var fast = rowText(W.aRow || findRow('')).trim() || '';
+      log('horde answered (' + h.model + '), combining');
+      return openCombine(q, fast, local, h.text, h.model).then(function (c) {
+        if (!c || badCombine(c, q)) { delete combineKeys[key]; W.q = null; log('combine rejected'); return; }
+        patchAnswer(c, key);
+      }, function (e) { delete combineKeys[key]; W.q = null; log('combine failed: ' + e.message); });
+    }).catch(function (e) { hordeBusy = false; delete combineKeys[key]; W.q = null; log('combine error: ' + e.message); });
+  }
+
+  function patchAnswer(text, key) {
+    var tries = 0;
+    (function look() {
+      var row = (W.aRow && rowText(W.aRow).length > 15) ? W.aRow : findRow('');
+      if (!row && tries++ < 360) return setTimeout(look, 250);
+      if (!row) { delete combineKeys[key]; W.q = null; W.aRow = null; log('answer row never appeared'); return; }
+      var cur = norm(rowText(row));
+      if (cur.indexOf(norm(text).slice(0, 30)) > -1) { W.q = null; W.aRow = null; return; }
+      setRow(row, text);
+      delete combineKeys[key];
+      W.q = null; W.aRow = null;
+      chip('ONE BRAIN LIVE');
+      log('combined answer landed in the row');
+    })();
+  }
+
+  function scan() {
+    try {
+      var rows = document.querySelectorAll('div.line');
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (seenRows.has(row)) continue;
+        seenRows.add(row);
+        if (isYou(row)) {
+          var t = norm(rowText(row)).trim();
+          if (t.length >= 4 && t.charAt(0) !== '/') startCombine(t);
+        } else if (isImp(row) && W.q && !W.aRow) {
+          W.aRow = row;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function armWatcher() {
+    if (window.__HL536_WATCH__) return;
+    window.__HL536_WATCH__ = 1;
+    try {
+      scan();
+      new MutationObserver(function () { setTimeout(scan, 60); }).observe(document.body, { childList: true, subtree: true });
+      log('watcher armed');
+    } catch (e) { log('watcher failed: ' + e.message); }
+  }
+
   /* wrap the one-brain lane once upgrade535 installs it */
   function arm() {
     var orig = window.ILLUMINATI_ONE_ASK;
@@ -243,5 +321,6 @@
     if (arm() || tries > 1200) clearInterval(iv);
   }, 500);
   setInterval(function () { arm(); }, 60000);
+  armWatcher();
   log('loaded, waiting for the one brain');
 })();
