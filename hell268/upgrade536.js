@@ -2155,6 +2155,14 @@
     if (/\bimport \w+/.test(s)) signals++;
     if (/print\(\w/.test(s)) signals++;
     if (/:param/.test(s)) signals++;
+    if (/\braise \w+\(/.test(s)) signals++;
+    if (/\w+\.logger\(/.test(s)) signals++;
+    if (/\['[^']*'\]/.test(s)) signals++;
+    if (/ == '/.test(s)) signals++;
+    if (/\w+_dict\b/.test(s)) signals++;
+    if (/\w+_json\b/.test(s)) signals++;
+    if (/\bVal\('/.test(s)) signals++;
+
     if (signals >= 2) return true;
     var selfs = (s.match(/\bself\.\w/g) || []).length;
     if (selfs >= 2) return true;
