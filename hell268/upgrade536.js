@@ -2148,6 +2148,14 @@
     if (s.length < 8) return false;
     if (codeAsk) return false;
     if (saladLike(s)) return true;
+    var signals = 0;
+    if (/```/.test(s)) signals += 2;
+    if (/\bself\.\w/.test(s)) signals++;
+    if (/\bdef \w+\(/.test(s)) signals++;
+    if (/\bimport \w+/.test(s)) signals++;
+    if (/print\(\w/.test(s)) signals++;
+    if (/:param/.test(s)) signals++;
+    if (signals >= 2) return true;
     var selfs = (s.match(/\bself\.\w/g) || []).length;
     if (selfs >= 2) return true;
     var frags = (s.match(/'[^']{2,30}'/g) || []).length;
@@ -2289,10 +2297,20 @@
         ],
         max_tokens: 1100
       })
-    }).then(function (r) { return r.json(); }).then(function (d) {
-      var a = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
-      return stripPref(a);
     });
+    function fuseRetry(n) {
+      return fuseCall().then(function (r) {
+        if (r.status === 402 || r.status === 429) { var e = new Error('fuse ' + r.status); e.fuseThrottle = true; throw e; }
+        return r.json();
+      }).then(function (d) {
+        var a = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+        return stripPref(a);
+      }).catch(function (e) {
+        if (n < 2 && e.fuseThrottle) { log('fuse cooling (' + (n + 1) + '/2), waiting 45s'); return sleep(45000).then(function () { return fuseRetry(n + 1); }); }
+        throw e;
+      });
+    }
+    return fuseRetry(0);
   }
 
   /* find the chat row that holds the first answer */
