@@ -315,9 +315,9 @@
   function hordeFleet(q) {
     lastQ = q;
     return new Promise(function (res) {
-      var cfg = [[liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [null, 20]];
+      var cfg = [[liveLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [catLane(), POLL_TRIES], [catLane(), POLL_TRIES], [liveLane(), POLL_TRIES], [null, 20]];
       var lanes = cfg.map(function (c, i) {
-        return sleep(i * 6000).then(function () { return hordeOne(q, c[0], c[1]); });
+        return sleep(i * 4000).then(function () { return hordeOne(q, c[0], c[1]); });
       });
       var takes = [];
       var left = lanes.length;
@@ -350,7 +350,7 @@
 
   /* the LAST brain: reads every take and combines them into one */
   function openCombine(q, fast, local, takes) {
-    var sys = 'You are the final brain inside the ILLUMINATI terminal. Several AI models just answered the same question. Combine them into ONE best final answer: keep what is correct and clear from each, drop any mistakes or filler, and write one complete answer in plain text. Never mention the combining, never mention being a language model, never use markdown headings. Keep it under 200 words unless the question needs code.';
+    var sys = 'You are the final brain inside the ILLUMINATI terminal. Several AI models just answered the same question. Combine them into ONE best final answer: verify each claim, keep only what is correct and clearly stated, drop weak guesses and filler, and reason carefully before writing. Write one complete, precise, well-ordered answer in plain text with the most important fact first. Never mention the combining, never mention being a language model, never use markdown headings. Keep it under 250 words unless the question needs more.';
     var msg = 'Question: ' + q + '\n\n' +
       'Answer 1: ' + String(fast || '').slice(0, 900) + '\n\n' +
       (local ? 'Answer 2 (trained local brain): ' + String(local).slice(0, 600) + '\n\n' : '');
@@ -369,7 +369,7 @@
           { role: 'system', content: sys },
           { role: 'user', content: msg }
         ],
-        max_tokens: 700
+        max_tokens: 900
       })
     }).then(function (r) { return r.json(); }).then(function (d) {
       var a = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
@@ -404,6 +404,48 @@
       row.setAttribute('data-combined', '1');
     } catch (e) {}
   }
+  /* quality pass: a second brain re-checks the fused answer and tightens it */
+  function polishAnswer(q, text) {
+    var sys = 'You are the quality pass inside the ILLUMINATI terminal. An earlier answer to the question is given below. Verify it: fix any factual mistakes, fill obvious gaps, tighten the wording, and return the improved answer as plain text. Keep it complete, accurate, and no longer than the original. Never mention revising or being an AI.';
+    return cleanFetch('https://text.pollinations.ai/openai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'openai-fast',
+        messages: [
+          { role: 'system', content: sys },
+          { role: 'user', content: 'Question: ' + q + '\n\nAnswer: ' + String(text).slice(0, 2000) + '\n\nImproved answer:' }
+        ],
+        max_tokens: 900
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      var a = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      return stripPref(a);
+    });
+  }
+  function polishOnce(q, text, ok, fail) {
+    polishAnswer(q, text).then(function (p) {
+      if (!p || badCombine(p, q)) return fail();
+      if (norm(p).length < norm(text).length * 0.6) return fail();
+      ok(p);
+    }, fail);
+  }
+  function polishLater(q, text, key) {
+    setTimeout(function () {
+      polishOnce(q, text, function (p) {
+        patchAnswer(p, 'polish:' + key, function () {});
+        log('quality pass improved the answer');
+      }, function () {
+        setTimeout(function () {
+          polishOnce(q, text, function (p2) {
+            patchAnswer(p2, 'polish:' + key, function () {});
+            log('quality pass improved on retry');
+          }, function () { log('quality pass skipped, answer stands'); });
+        }, 70000);
+      });
+    }, 65000);
+  }
+
   function chip(text) {
     try {
       var c = document.getElementById('illu-fr-chip');
@@ -425,6 +467,7 @@
         fleetBusy = false;
         if (!c || badCombine(c, q)) { delete combineKeys[key]; cleanup(); log('combine rejected'); return; }
         patchAnswer(c, key, cleanup);
+        polishLater(q, c, key);
       }, function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine failed: ' + e.message); });
     }).catch(function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine error: ' + e.message); });
   }
