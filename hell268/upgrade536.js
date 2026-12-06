@@ -2192,7 +2192,7 @@
         var t = norm(lb ? lb.textContent : (r.textContent || ''));
         var a = rowAge.get(r);
         if (!a) { rowAge.set(r, { t0: now, txt: t }); continue; }
-        if (a.txt === t && now - a.t0 > 20000 && rowJunk(t)) {
+        if (now - a.t0 > 30000 && rowJunk(t)) {
           r.remove(); log('raw take row swept');
         } else if (a.txt !== t) { a.txt = t; }
       }
@@ -2433,6 +2433,20 @@
     }, 35000);
   }
 
+  function hordeRescue(q, key) {
+    try {
+      log('rescue falling back to the horde fleet');
+      Promise.resolve(hordeFleet(q)).then(function (takes) {
+        var best = '';
+        var ts = takes || [];
+        for (var i = 0; i < ts.length; i++) {
+          if (ts[i] && ts[i].text && ts[i].text.length > best.length && !takeJunk(ts[i].text)) best = ts[i].text;
+        }
+        if (best && best.length > 40) patchAnswer(best, key + ':rescueH', function () {});
+      });
+    } catch (e) {}
+  }
+
   /* ---- row watcher: primary combine path (immune to property overwrites) ---- */
   var seenRows = new WeakSet();
   var W = { q: null, qRow: null, aRow: null };
@@ -2464,11 +2478,17 @@
         var origA = window.__HL536_ORIG_ASK;
         if (typeof origA !== 'function' || origA.__combined) return;
         try {
-          Promise.resolve(origA(q)).then(function (a0) {
-            var t = stripPref(a0);
-            if (t && t.length > 40) patchAnswer(t, key + ':rescue', function () {});
-          });
-        } catch (e) {}
+          var attempt = function (n) {
+            Promise.resolve(origA(q)).then(function (a0) {
+              var t = stripPref(a0);
+              if (t && t.length > 40) { patchAnswer(t, key + ':rescue' + n, function () {}); return; }
+              if (n < 2) setTimeout(function () { attempt(n + 1); }, 50000); else hordeRescue(q, key);
+            }, function () {
+              if (n < 2) setTimeout(function () { attempt(n + 1); }, 50000); else hordeRescue(q, key);
+            });
+          };
+          attempt(1);
+        } catch (e) { hordeRescue(q, key); }
       }, 150000);
     })();
   }
