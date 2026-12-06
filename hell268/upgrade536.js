@@ -2223,9 +2223,9 @@
     }
     function submitBackoff(n) {
       return submitOnce().catch(function (e) {
-        if (n < 2 && /429/.test(String(e && e.message))) {
-          log('horde busy (429), backing off ' + (n + 1) + '/2');
-          return sleep(20000 + n * 15000).then(function () { return submitBackoff(n + 1); });
+        if (n < 3 && /(429|403)/.test(String(e && e.message))) {
+          log('horde busy or blocked (' + String(e && e.message) + '), backing off ' + (n + 1) + '/3');
+          return sleep(25000 + n * 20000).then(function () { return submitBackoff(n + 1); });
         }
         throw e;
       });
@@ -2261,7 +2261,7 @@
       for (var li = 0; li < 13; li++) cfg.push([(li % 3 === 2) ? catLane() : liveLane(), POLL_TRIES]);
       cfg.push([null, 20]);
       var lanes = cfg.map(function (c, i) {
-        return sleep(i * 1200).then(function () { return hordeOne(q, c[0], c[1]); });
+        return sleep(i * 5000).then(function () { return hordeOne(q, c[0], c[1]); });
       });
       var takes = [];
       var left = lanes.length;
@@ -2408,10 +2408,23 @@
   }
 
   function restoreFast(fast) {
-    try { var row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow(''); if (row && fast && fast.length > 8) setRow(row, fast); } catch (e) {}
+    if (!fast || fast.length < 9) return;
+    var tries = 0;
+    (function look() {
+      var row = null;
+      try { row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow(''); } catch (e) {}
+      if (!row && tries++ < 24) return setTimeout(look, 500);
+      if (!row) return;
+      try {
+        var cur = norm(rowText(row));
+        if (cur && cur !== HOLD_TEXT() && cur !== norm(fast).slice(0, cur.length)) { if (tries++ < 24) return setTimeout(look, 500); }
+      } catch (e) {}
+      try { setRow(row, fast); } catch (e) {}
+    })();
   }
+  function HOLD_TEXT() { return 'the order thinks as one: every live brain is working the same question right now, and the single fused answer lands the moment they all report in'; }
   function holdRowForCombine() {
-    var HOLD = 'the order thinks as one: every live brain is working the same question right now, and the single fused answer lands the moment they all report in';
+    var HOLD = HOLD_TEXT();
     var n = 0;
     (function hold() {
       if (!fleetBusy || n++ > 80) return;
