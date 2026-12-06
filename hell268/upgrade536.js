@@ -207,6 +207,49 @@
     return false;
   }
   var lastQ = '';
+  var codeAsk = false;
+
+  /* raw-take sweep: a late lane (trained-brain fallback after a 402) must
+     never render as its own chat row. rows that look like raw salad are
+     removed once a good answer row is on screen (code asks are exempt). */
+  var rowAge = new WeakMap();
+  function rowJunk(t) {
+    var s = String(t || '').trim();
+    if (s.length < 8) return false;
+    if (codeAsk) return false;
+    if (saladLike(s)) return true;
+    var selfs = (s.match(/\bself\.\w/g) || []).length;
+    if (selfs >= 2) return true;
+    var frags = (s.match(/'[^']{2,30}'/g) || []).length;
+    if (frags >= 4) return true;
+    if (/\b(def|elif|outit|witory)\b/.test(s) && frags >= 2) return true;
+    return false;
+  }
+  function rowGood(t) {
+    var s = norm(t);
+    return s.length > 60 && !rowJunk(s);
+  }
+  function sweepRows() {
+    try {
+      var rows = document.querySelectorAll('div.line.imp');
+      var good = false;
+      for (var i = 0; i < rows.length; i++) {
+        if (rows[i].getAttribute('data-combined') === '1' || rowGood(rowText(rows[i]))) { good = true; break; }
+      }
+      if (!good) return;
+      var now = Date.now();
+      for (var j = 0; j < rows.length; j++) {
+        var r = rows[j];
+        if (r.getAttribute('data-combined') === '1') continue;
+        var t = norm(rowText(r));
+        var a = rowAge.get(r);
+        if (!a) { rowAge.set(r, { t0: now, txt: t }); continue; }
+        if (a.txt === t && now - a.t0 > 20000 && rowJunk(t)) {
+          r.remove(); log('raw take row swept');
+        } else if (a.txt !== t) { a.txt = t; }
+      }
+    } catch (e) {}
+  }
   function stripPref(s) {
     return String(s || '').replace(/^illuminati ai:\s*/i, '').trim();
   }
@@ -395,6 +438,7 @@
     if (!key || key.length < 4 || key.charAt(0) === '/') return;
     if (combineKeys[key]) return;
     combineKeys[key] = 1;
+    codeAsk = isCodeAsk(q);
     W.q = q;
     log('watcher: ask detected, combine started');
     var tries = 0;
@@ -424,6 +468,7 @@
 
   function scan() {
     try {
+      sweepRows();
       var rows = document.querySelectorAll('div.line');
       for (var i = 0; i < rows.length; i++) {
         var row = rows[i];
@@ -459,6 +504,7 @@
         var key = String(user || '').trim().toLowerCase().slice(0, 120);
         if (key && key.length >= 4 && key.charAt(0) !== '/' && !combineKeys[key]) {
           combineKeys[key] = 1;
+          codeAsk = isCodeAsk(user);
           log('wrap: ask detected, combine started');
           Promise.resolve(p).then(function (a0) {
             var fast = stripPref(a0);
