@@ -1,10 +1,10 @@
-/* upgrade536 — ONE BRAIN COMBINE (v19.235)
+/* upgrade536 v2 — ONE BRAIN COMBINE (v19.235)
    Trevor: no model picker on the site. ONE brain. Every open model feeds it:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
-   - the AI Horde community fleet (free, anonymous key, rotating open models: qwen3, llama, orion and more) adds its take,
+   - the AI Horde community fleet (free, anonymous key, rotating open models) adds its take,
    - the trained Frontier brain in this browser adds its take,
-   - then the LAST brain reads all of them and combines them into one final answer,
-   which silently replaces the first answer in the same chat row. Chip flips to ONE BRAIN LIVE. */
+   - the LAST brain combines them all into one final answer and silently
+     replaces the first answer in the same chat row. Chip: ONE BRAIN LIVE. */
 (function () {
   'use strict';
   if (window.__HL536__) return;
@@ -15,8 +15,7 @@
   var AGENT = 'illuminati:1:trevor';
   var hordeBusy = false;
   var combineKeys = {};
-  var rowPending = null;
-
+  function log(m) { try { console.log('[HL536] ' + m); } catch (e) {} }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* clean fetch: native fetch inside a hidden same-origin iframe, so the old
@@ -35,11 +34,9 @@
           var f = w.fetch;
           if (!f) { rej(new Error('no native fetch')); return; }
           var t = setTimeout(function () { rej(new Error('timeout')); }, 35000);
-          f.call(w, url, opts || {}).then(function (r) {
-            clearTimeout(t); res(r);
-          }, function (e) { clearTimeout(t); rej(e); });
+          f.call(w, url, opts || {}).then(function (r) { clearTimeout(t); res(r); }, function (e) { clearTimeout(t); rej(e); });
         };
-        if (_frame.contentWindow.document.readyState === 'complete') go();
+        if (w.document.readyState === 'complete') go();
         else { _frame.onload = go; setTimeout(function () { try { go(); } catch (e) {} }, 1200); }
       } catch (e) { rej(e); }
     });
@@ -65,7 +62,6 @@
     if (!isCodeAsk(q) && saladLike(s)) return true;
     return false;
   }
-
   function stripPref(s) {
     return String(s || '').replace(/^illuminati ai:\s*/i, '').trim();
   }
@@ -92,7 +88,7 @@
     }).then(function (id) {
       var tries = 0;
       function poll() {
-        if (tries++ > 24) return Promise.reject(new Error('horde timeout'));
+        if (tries++ > 26) return Promise.reject(new Error('horde timeout'));
         return cleanFetch(HORDE + 'status/' + id, { method: 'GET' }).then(function (r) { return r.json(); }).then(function (s) {
           if (s && s.done) {
             var g = (s.generations || [])[0];
@@ -102,7 +98,7 @@
             throw new Error('horde done, no text');
           }
           if (s && (s.faulted || s.is_possible === false)) throw new Error('horde faulted');
-          return sleep(12000).then(poll);
+          return sleep(11000).then(poll);
         });
       }
       return poll();
@@ -149,16 +145,19 @@
   }
 
   /* find the chat row that holds the first answer */
+  function norm(s) { return String(s || '').replace(/\s+/g, ' '); }
   function findRow(fast) {
     try {
-      var key = fast.slice(0, 42).replace(/\s+/g, ' ');
+      var key = norm(fast).slice(0, 20);
       var rows = document.querySelectorAll('div.line.imp');
       for (var i = rows.length - 1; i >= 0; i--) {
         var b = rows[i].querySelector('.lbody');
-        if (b) {
-          var t = (b.textContent || '').replace(/\s+/g, ' ');
-          if (t.indexOf(key) > -1) return rows[i];
-        }
+        if (b && norm(b.textContent).indexOf(key) > -1) return rows[i];
+      }
+      /* fallback: the newest answer row with any real text */
+      for (var j = rows.length - 1; j >= 0; j--) {
+        var b2 = rows[j].querySelector('.lbody');
+        if (b2 && norm(b2.textContent).length > 20) return rows[j];
       }
     } catch (e) {}
     return null;
@@ -184,75 +183,65 @@
       if (!fast || fast.length < 8) return;
       if (combineKeys[key]) return;
       combineKeys[key] = 1;
-      var t0 = Date.now();
-      /* wait for the engine to print the row */
-      var row = null, wt = 0;
-      var wv = setInterval(function () {
-        wt += 250;
-        row = findRow(fast);
-        if (row || wt > 6000) {
-          clearInterval(wv);
-          if (!row) { delete combineKeys[key]; return; }
-          rowPending = row;
-          Promise.all([localTake(q), (function () {
-            if (hordeBusy) return Promise.resolve(null);
-            hordeBusy = true;
-            return hordeAsk(q).then(function (h) { hordeBusy = false; return h; }, function (e) { hordeBusy = false; return null; });
-          })()]).then(function (rs) {
-            var local = rs[0] || '';
-            var h = rs[1];
-            if (!h || !h.text || h.text.length < 8) { delete combineKeys[key]; rowPending = null; return; }
-            return openCombine(q, fast, local, h.text, h.model).then(function (c) {
-              delete combineKeys[key]; rowPending = null;
-              if (!c || badCombine(c, q)) return;
-              var row2 = findRow(fast) || rowPending || row;
-              if (!row2) return;
-              var cur = (row2.querySelector('.lbody') || {}).textContent || '';
-              if (cur.replace(/\s+/g, ' ').indexOf(c.replace(/\s+/g, ' ').slice(0, 40)) > -1) return;
-              setRow(row2, c);
-              chip('ONE BRAIN LIVE');
-            });
-          }).catch(function () { hordeBusy = false; delete combineKeys[key]; rowPending = null; });
-        }
-      }, 250);
+      log('combine started');
+      /* fire both helper lanes immediately, in parallel */
+      var localP = localTake(q);
+      var hordeP = (function () {
+        if (hordeBusy) { log('horde busy, skip'); return Promise.resolve(null); }
+        hordeBusy = true;
+        return hordeAsk(q).then(function (h) { hordeBusy = false; return h; }, function (e) { hordeBusy = false; log('horde failed: ' + e.message); return null; });
+      })();
+      Promise.all([localP, hordeP]).then(function (rs) {
+        var local = rs[0] || '';
+        var h = rs[1];
+        if (!h || !h.text || h.text.length < 8) { delete combineKeys[key]; return; }
+        log('horde answered (' + h.model + '), combining');
+        return openCombine(q, fast, local, h.text, h.model).then(function (c) {
+          if (!c || badCombine(c, q)) { delete combineKeys[key]; log('combine rejected'); return; }
+          /* find the row: the engine types the answer out, so keep looking up to 60s */
+          var tries = 0, row = null;
+          (function look() {
+            row = findRow(fast);
+            if (!row && tries++ < 240) return setTimeout(look, 250);
+            if (!row) { delete combineKeys[key]; log('row not found'); return; }
+            var cur = norm((row.querySelector('.lbody') || {}).textContent);
+            if (cur.indexOf(norm(c).slice(0, 30)) > -1) { delete combineKeys[key]; return; }
+            setRow(row, c);
+            delete combineKeys[key];
+            chip('ONE BRAIN LIVE');
+            log('combined answer landed in the row');
+          })();
+        }, function (e) { delete combineKeys[key]; log('combine failed: ' + e.message); });
+      }).catch(function (e) { hordeBusy = false; delete combineKeys[key]; log('combine error: ' + e.message); });
     }).catch(function () {});
   }
 
   /* wrap the one-brain lane once upgrade535 installs it */
+  function arm() {
+    var orig = window.ILLUMINATI_ONE_ASK;
+    if (typeof orig !== 'function' || orig.__combined) return false;
+    var wrapped = function (user) {
+      var p = orig.apply(this, arguments);
+      try { combineAfter(user, p); } catch (e) {}
+      return p;
+    };
+    wrapped.__combined = 1;
+    var ok = false;
+    try {
+      Object.defineProperty(window, 'ILLUMINATI_ONE_ASK', { value: wrapped, configurable: true, writable: true });
+      ok = true;
+    } catch (e) {}
+    if (!ok) {
+      try { window.ILLUMINATI_ONE_ASK = wrapped; ok = (window.ILLUMINATI_ONE_ASK === wrapped); } catch (e2) {}
+    }
+    if (ok) { log('wrap armed on the one brain'); chip('ONE BRAIN LIVE'); return true; }
+    return false;
+  }
   var tries = 0;
   var iv = setInterval(function () {
     tries++;
-    var orig = window.ILLUMINATI_ONE_ASK;
-    if (typeof orig === 'function' && !orig.__combined) {
-      clearInterval(iv);
-      var wrapped = function (user) {
-        var p = orig.apply(this, arguments);
-        try { combineAfter(user, p); } catch (e) {}
-        return p;
-      };
-      wrapped.__combined = 1;
-      try {
-        Object.defineProperty(window, 'ILLUMINATI_ONE_ASK', { value: wrapped, configurable: true, writable: true });
-      } catch (e) { window.ILLUMINATI_ONE_ASK = wrapped; }
-      chip('ONE BRAIN LIVE');
-    }
-    if (tries > 1200) clearInterval(iv);
+    if (arm() || tries > 1200) clearInterval(iv);
   }, 500);
-
-  /* heal: keep the wrap alive if something redefines the lane */
-  setInterval(function () {
-    var cur = window.ILLUMINATI_ONE_ASK;
-    if (cur && typeof cur === 'function' && !cur.__combined) {
-      var orig = cur;
-      var wrapped = function (user) {
-        var p = orig.apply(this, arguments);
-        try { combineAfter(user, p); } catch (e) {}
-        return p;
-      };
-      wrapped.__combined = 1;
-      try {
-        Object.defineProperty(window, 'ILLUMINATI_ONE_ASK', { value: wrapped, configurable: true, writable: true });
-      } catch (e) { window.ILLUMINATI_ONE_ASK = wrapped; }
-    }
-  }, 60000);
+  setInterval(function () { arm(); }, 60000);
+  log('loaded, waiting for the one brain');
 })();
