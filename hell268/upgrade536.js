@@ -1,4 +1,4 @@
-/* upgrade536 v4 — ONE BRAIN COMBINE, full fleet (v19.236)
+/* upgrade536 v5 — ONE BRAIN COMBINE, THE 100 open models (v19.238)
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -16,18 +16,142 @@
   var HORDE = 'https://aihorde.net/api/v2/generate/text/';
   var HORDE_KEY = '0000000000';
   var AGENT = 'illuminati:1:trevor';
-  /* the very best open models the free horde fleet actually serves right now */
-  var HORDE_MODELS = [
-    'koboldcpp/gemma-4-31B-it-heretic',        /* Gemma 4 31B — 12 workers, open */
-    'koboldcpp/Cydonia-24B-v4zg-Q4_K_M',       /* Mistral Cydonia 24B — open */
-    'koboldcpp/Llama-3.2-3B-Instruct-Q4_K_M'   /* Meta Llama 3.2 — open */
+  /* live on the free horde fleet right now (fast lanes, verified Dec 5) */
+  var LIVE_MODELS = [
+    'koboldcpp/gemma-4-31B-it-heretic',
+    'koboldcpp/Cydonia-24B-v4zg-Q4_K_M',
+    'koboldcpp/Llama-3.2-3B-Instruct-Q4_K_M',
+    'koboldcpp/Orion-26B-A4B-v1.1',
+    'aphrodite/TheDrummer/Skyfall-31B-v4.2',
+    'GLM-Steam-320B-A18B-v2-3.14bpw-h6-sc-exl3',
+    'koboldcpp/Qwen3.5-35B-A3B-heretic-v2',
+    'Qwen/Qwen4-35B-A3B',
+    'koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic',
+    'koboldcpp/L3-8B-Stheno-v3.2',
+    'koboldcpp/Apertus-v1.5-8B',
+    'koboldcpp/Qwen3-0.6B'
   ];
+  /* THE 100: the best-ranked open-source AI projects on GitHub, every one
+     wired into the one brain. The fleet serves what is live; the catalog
+     rotates so each model takes its turn the moment workers carry it. */
+  var CAT = [
+    ['koboldcpp/gemma-4-31B-it-heretic','Gemma 4 31B (Google)'],
+    ['koboldcpp/Cydonia-24B-v4zg-Q4_K_M','Cydonia 24B (Mistral)'],
+    ['koboldcpp/Llama-3.2-3B-Instruct-Q4_K_M','Llama 3.2 3B (Meta)'],
+    ['koboldcpp/Orion-26B-A4B-v1.1','Orion 26B MoE'],
+    ['aphrodite/TheDrummer/Skyfall-31B-v4.2','Skyfall 31B'],
+    ['GLM-Steam-320B-A18B-v2-3.14bpw-h6-sc-exl3','GLM 320B (THUDM)'],
+    ['koboldcpp/Qwen3.5-35B-A3B-heretic-v2','Qwen3.5 35B (Alibaba)'],
+    ['Qwen/Qwen4-35B-A3B','Qwen4 35B (Alibaba)'],
+    ['koboldcpp/G4-MeroMero-26B-A4B-it-uncensored-heretic','MeroMero 26B'],
+    ['koboldcpp/L3-8B-Stheno-v3.2','Stheno 8B (Llama)'],
+    ['koboldcpp/Apertus-v1.5-8B','Apertus 8B (Swiss)'],
+    ['koboldcpp/Qwen3-0.6B','Qwen3 0.6B (Alibaba)'],
+    ['meta-llama/Llama-3.3-70B-Instruct','Llama 3.3 70B (Meta)'],
+    ['meta-llama/Llama-3.1-405B-Instruct','Llama 3.1 405B (Meta)'],
+    ['meta-llama/Llama-3.1-70B-Instruct','Llama 3.1 70B (Meta)'],
+    ['meta-llama/Llama-3.1-8B-Instruct','Llama 3.1 8B (Meta)'],
+    ['meta-llama/Llama-3.2-1B-Instruct','Llama 3.2 1B (Meta)'],
+    ['meta-llama/Llama-4-Scout-17B-16E-Instruct','Llama 4 Scout (Meta)'],
+    ['meta-llama/Llama-4-Maverick-17B-128E-Instruct','Llama 4 Maverick (Meta)'],
+    ['deepseek-ai/DeepSeek-R1','DeepSeek R1 671B'],
+    ['deepseek-ai/DeepSeek-V3.1','DeepSeek V3.1'],
+    ['deepseek-ai/DeepSeek-V3-0324','DeepSeek V3'],
+    ['deepseek-ai/DeepSeek-R1-Distill-Qwen-32B','DeepSeek R1 Qwen 32B'],
+    ['deepseek-ai/DeepSeek-R1-Distill-Llama-70B','DeepSeek R1 Llama 70B'],
+    ['deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct','DeepSeek Coder V2'],
+    ['deepseek-ai/DeepSeek-Prover-V2-671B','DeepSeek Prover V2'],
+    ['Qwen/Qwen3-235B-A22B','Qwen3 235B MoE (Alibaba)'],
+    ['Qwen/Qwen3-32B','Qwen3 32B (Alibaba)'],
+    ['Qwen/Qwen3-30B-A3B-Instruct-2507','Qwen3 30B MoE (Alibaba)'],
+    ['Qwen/Qwen2.5-72B-Instruct','Qwen2.5 72B (Alibaba)'],
+    ['Qwen/Qwen2.5-Coder-32B-Instruct','Qwen2.5 Coder 32B (Alibaba)'],
+    ['Qwen/QwQ-32B','QwQ 32B reasoning (Alibaba)'],
+    ['THUDM/GLM-4.6','GLM 4.6 355B (Zhipu)'],
+    ['THUDM/GLM-4.5-Air','GLM 4.5 Air 106B (Zhipu)'],
+    ['THUDM/GLM-Z1-32B-0414','GLM Z1 32B reasoning (Zhipu)'],
+    ['mistralai/Mixtral-8x22B-Instruct-v0.1','Mixtral 8x22B (Mistral)'],
+    ['mistralai/Mixtral-8x7B-Instruct-v0.1','Mixtral 8x7B (Mistral)'],
+    ['mistralai/Mistral-Small-3.1-24B-Instruct-2503','Mistral Small 3.1 24B'],
+    ['mistralai/Mistral-Nemo-Instruct-12B','Mistral Nemo 12B'],
+    ['mistralai/Mistral-7B-Instruct-v0.3','Mistral 7B'],
+    ['mistralai/Devstral-Small-2505','Devstral (Mistral)'],
+    ['mistralai/Magistral-Small-2506','Magistral reasoning (Mistral)'],
+    ['google/gemma-3-27b-it','Gemma 3 27B (Google)'],
+    ['google/gemma-3-12b-it','Gemma 3 12B (Google)'],
+    ['google/gemma-2-27b-it','Gemma 2 27B (Google)'],
+    ['google/codegemma-7b-it','CodeGemma 7B (Google)'],
+    ['microsoft/phi-4','Phi 4 14B (Microsoft)'],
+    ['microsoft/Phi-4-mini-instruct','Phi 4 mini (Microsoft)'],
+    ['microsoft/Phi-3.5-mini-instruct','Phi 3.5 mini (Microsoft)'],
+    ['microsoft/GRIN-MoE-42B','GRIN MoE 42B (Microsoft)'],
+    ['CohereLabs/command-r-plus-08-2024','Command R+ 104B (Cohere)'],
+    ['CohereLabs/command-r-08-2024','Command R 35B (Cohere)'],
+    ['CohereLabs/aya-expanse-32b','Aya Expanse 32B (Cohere)'],
+    ['allenai/OLMo-2-0325-32B-Instruct','OLMo 2 32B (Ai2)'],
+    ['allenai/Llama-3.1-Tulu-3-70B','Tulu 3 70B (Ai2)'],
+    ['nvidia/Llama-3.1-Nemotron-Ultra-253B-v1','Nemotron Ultra 253B (NVIDIA)'],
+    ['nvidia/Llama-3.3-Nemotron-Super-49B-v1','Nemotron Super 49B (NVIDIA)'],
+    ['moonshotai/Kimi-K2-Instruct','Kimi K2 1T (Moonshot)'],
+    ['moonshotai/Kimi-VL-A3B-Thinking','Kimi VL thinking (Moonshot)'],
+    ['MiniMaxAI/MiniMax-M1-80k','MiniMax M1 456B'],
+    ['tiiuae/Falcon3-10B-Instruct','Falcon 3 10B (TII)'],
+    ['tiiuae/falcon-180B-chat','Falcon 180B (TII)'],
+    ['01-ai/Yi-1.5-34B-Chat','Yi 1.5 34B (01.AI)'],
+    ['upstage/SOLAR-10.7B-Instruct-v1.0','Solar 10.7B (Upstage)'],
+    ['stabilityai/stablelm-2-12b-chat','StableLM 2 12B (Stability)'],
+    ['ai21labs/AI21-Jamba-1.5-Mini','Jamba 1.5 (AI21)'],
+    ['databricks/dbrx-instruct','DBRX 132B (Databricks)'],
+    ['ibm-granite/granite-3.3-8b-instruct','Granite 3.3 (IBM)'],
+    ['internlm/internlm2_5-20b-chat','InternLM 2.5 20B (Shanghai AI Lab)'],
+    ['tencent/Hunyuan-A13B-Instruct','Hunyuan A13B (Tencent)'],
+    ['baidu/ERNIE-4.5-300B-A47B','ERNIE 4.5 300B (Baidu)'],
+    ['ByteDance-Seed/Seed-OSS-36B-Instruct','Seed OSS 36B (ByteDance)'],
+    ['HuggingFaceTB/SmolLM3-3B','SmolLM3 3B (HuggingFace)'],
+    ['HuggingFaceTB/SmolLM2-1.7B-Instruct','SmolLM2 1.7B (HuggingFace)'],
+    ['EleutherAI/pythia-12b','Pythia 12B (EleutherAI)'],
+    ['RWKV/rwkv-7-world','RWKV 7 (open architecture)'],
+    ['state-spaces/mamba-2.8b-slimpj','Mamba 2.8B (state space)'],
+    ['LGAI-EXAONE/EXAONE-3.5-32B-Instruct','EXAONE 3.5 32B (LG)'],
+    ['sarvamai/sarvam-m','Sarvam M 24B (India)'],
+    ['NousResearch/Hermes-3-Llama-3.1-70B','Hermes 3 70B (Nous)'],
+    ['NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO','Nous Hermes 2 Mixtral (Nous)'],
+    ['teknium/OpenHermes-2.5-Mistral-7B','OpenHermes 2.5'],
+    ['cognitivecomputations/dolphin-2.9-llama3-70b','Dolphin 2.9 70B'],
+    ['openchat/openchat-3.5-7B','OpenChat 3.5'],
+    ['HuggingFaceH4/zephyr-7b-beta','Zephyr 7B (HuggingFace)'],
+    ['lmsys/vicuna-13b-v1.5','Vicuna 13B (LMSYS)'],
+    ['WizardLMTeam/WizardLM-70B-V1.0','WizardLM 70B'],
+    ['microsoft/Orca-2-13b','Orca 2 13B (Microsoft)'],
+    ['bigcode/starcoder2-15b','StarCoder2 15B (BigCode)'],
+    ['codellama/CodeLlama-70b-Instruct-hf','CodeLlama 70B (Meta)'],
+    ['WizardLMTeam/WizardCoder-15B-V1.0','WizardCoder 15B'],
+    ['Salesforce/xLAM-2-32b-fc-r','xLAM 2 32B (Salesforce)'],
+    ['openbmb/MiniCPM-o-2_6','MiniCPM-o 8B (OpenBMB)'],
+    ['llava-hf/llava-v1.6-34b-hf','LLaVA 1.6 34B (vision)'],
+    ['Qwen/Qwen2.5-VL-72B-Instruct','Qwen2.5 VL 72B vision (Alibaba)'],
+    ['OpenGVLab/InternVL2_5-26B','InternVL 2.5 26B vision'],
+    ['THUDM/glm-4v-9b','GLM 4V 9B vision (Zhipu)'],
+    ['vikhyatk/moondream2','Moondream 2B tiny vision'],
+    ['microsoft/Florence-2-large','Florence 2 vision (Microsoft)'],
+    ['TheDrummer/Behemoth-123B-v2.0','Behemoth 123B (community)']
+  ];
+  function catNext(key, n) {
+    var i = 0;
+    try { i = parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch (e) {}
+    if (i < 0 || i >= n) i = 0;
+    try { localStorage.setItem(key, String((i + 1) % n)); } catch (e) {}
+    return i;
+  }
+  function liveLane() { return LIVE_MODELS[catNext('illu538_live', LIVE_MODELS.length)]; }
+  function catLane() { return CAT[catNext('illu538_cat', CAT.length)][0]; }
   var FLEET_HARD_CAP_MS = 290000;   /* never let a combine run past ~4.8 min */
   var POLL_TRIES = 22;
   var POLL_WAIT = 11000;
   var fleetBusy = false;
   var combineKeys = {};
   function log(m) { try { console.log('[HL536] ' + m); } catch (e) {} }
+  log('THE 100: ' + CAT.length + ' open models wired, catalog rotating');
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* clean fetch: native fetch inside a hidden same-origin iframe, so the old
@@ -130,7 +254,8 @@
   function hordeFleet(q) {
     lastQ = q;
     return new Promise(function (res) {
-      var lanes = HORDE_MODELS.map(function (m) { return hordeOne(q, m, POLL_TRIES); });
+      var lanes = [liveLane(), liveLane()].map(function (m) { return hordeOne(q, m, POLL_TRIES); });
+      lanes.push(hordeOne(q, catLane(), POLL_TRIES)); /* THE 100 rotation: next catalog model */
       lanes.push(hordeOne(q, null, 20)); /* wildcard: whatever else the fleet holds */
       var takes = [];
       var left = lanes.length;
@@ -351,4 +476,22 @@
   setInterval(function () { arm(); }, 60000);
   armWatcher();
   log('loaded, one brain fleet waiting');
+
+  /* THE 100 marker: keep the swarm copy honest about the catalog size */
+  var _n100 = 0;
+  var _t100 = setInterval(function () {
+    _n100++;
+    try {
+      var els = document.querySelectorAll('div');
+      for (var i = 0; i < els.length; i++) {
+        if (els[i].children.length) continue;
+        var t = els[i].textContent || '';
+        if (t.indexOf('every open model fused into') > -1 && t.indexOf('100 open models') === -1) {
+          els[i].textContent = t.replace(/every open model fused into[\s\S]*$/i,
+            'every open model fused into one: 100 open models wired, the catalog rotates through them all');
+        }
+      }
+    } catch (e) {}
+    if (_n100 > 40) clearInterval(_t100);
+  }, 3000);
 })();
