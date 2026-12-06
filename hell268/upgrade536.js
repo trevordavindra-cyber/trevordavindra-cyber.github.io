@@ -2125,6 +2125,7 @@
     if (/language model|as an ai\b/i.test(s)) return true;
     if (/combine|merging the answers/i.test(s.slice(0, 60)) && s.length < 60) return true;
     if (!isCodeAsk(q) && saladLike(s)) return true;
+    if (!isCodeAsk(q) && /```|\bself\.\w/.test(s)) return true;
     return false;
   }
   function takeJunk(a) {
@@ -2161,15 +2162,9 @@
   function sweepRows() {
     try {
       var rows = document.querySelectorAll('div.line.imp');
-      var good = false;
-      for (var i = 0; i < rows.length; i++) {
-        if (rowGood(rowText(rows[i]))) { good = true; break; }
-      }
-      if (!good) return;
       var now = Date.now();
       for (var j = 0; j < rows.length; j++) {
         var r = rows[j];
-        if (r.getAttribute('data-combined') === '1' && !rowJunk(t)) continue;
         var t = norm(rowText(r));
         var a = rowAge.get(r);
         if (!a) { rowAge.set(r, { t0: now, txt: t }); continue; }
@@ -2388,11 +2383,20 @@
       log('fleet in (' + takes.map(function (t) { return t.model; }).join(', ') + '), combining');
       return openCombine(q, fast, local, takes).then(function (c) {
         fleetBusy = false;
-        if (!c || badCombine(c, q)) { delete combineKeys[key]; cleanup(); log('combine rejected'); return; }
+        if (!c || badCombine(c, q)) { delete combineKeys[key]; cleanup(); log('combine rejected'); scheduleFuseRetry(q, fast, key); return; }
         patchAnswer(c, key, cleanup);
         polishLater(q, c, key);
-      }, function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine failed: ' + e.message); });
-    }).catch(function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine error: ' + e.message); });
+      }, function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine failed: ' + e.message); scheduleFuseRetry(q, fast, key); });
+    }).catch(function (e) { fleetBusy = false; delete combineKeys[key]; cleanup(); log('combine error: ' + e.message); scheduleFuseRetry(q, fast, key); });
+  }
+  var fuseRetries = {};
+  function scheduleFuseRetry(q, fast, key) {
+    if (fuseRetries[key]) return;
+    fuseRetries[key] = 1;
+    setTimeout(function () {
+      delete fuseRetries[key];
+      runFleetCombine(q, fast, 'retry:' + key, function () {});
+    }, 35000);
   }
 
   /* ---- row watcher: primary combine path (immune to property overwrites) ---- */
