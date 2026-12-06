@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 77,
+  "cycle": 78,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1796518183067,
+      "type": "act",
+      "src": "server",
+      "text": "STRATEGIST → server proposal #13 queued"
+    },
+    {
+      "t": 1796518183067,
+      "type": "think",
+      "src": "server",
+      "text": "STRATEGIST (server) — file a mission report"
+    },
     {
       "t": 1796496077568,
       "type": "act",
@@ -1080,7 +1092,7 @@
       "arg": {}
     }
   ],
-  "nextDecisionId": 13,
+  "nextDecisionId": 14,
   "cards": [],
   "theme": "synapse",
   "researched": [
@@ -1096,7 +1108,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 70,
+    "done": 71,
     "failed": 7,
     "toolStats": {}
   },
