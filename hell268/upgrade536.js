@@ -1,4 +1,4 @@
-/* upgrade536 v24 — ONE BRAIN COMBINE, THE 100 open models (v19.257)
+/* upgrade536 v25 — ONE BRAIN COMBINE, SHARPER ANSWERS (v19.258)
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -7,7 +7,9 @@
      rotating wildcard lane — each adds its take,
    - the trained Frontier brain in this browser adds its take,
    - the LAST brain combines every take into one final answer and silently
-     replaces the first answer in the same chat row. Chip: ONE BRAIN LIVE. */
+     replaces the first answer in the same chat row. Chip: ONE BRAIN LIVE.
+   v25: sharper fast-brain and fuse prompts, junk takes filtered and deduped
+   before the fuse, top 4 takes only, bigger fuse input (1400 chars/take). */
 (function () {
   'use strict';
   if (window.__HL536__) return;
@@ -2214,7 +2216,7 @@
 
   /* lane: one AI Horde model — free community GPU fleet, anonymous key */
   function hordeOne(q, model, tries) {
-    var prompt = 'You are a helpful AI assistant. Answer the user\'s question directly, accurately and completely. Plain text only, no preamble, no commentary.\n\nUser: ' + q + '\n\nAssistant:';
+    var prompt = 'You are a helpful AI assistant. Answer the question directly and completely. Open with the direct answer in your first sentence, then give the most useful supporting detail. Plain full sentences, no preamble, no commentary, no meta talk. Match the language of the question. Short question, short answer; hard question, thorough answer.\n\nUser: ' + q + '\n\nAssistant:';
     var body = {
       prompt: prompt,
       params: { max_length: 600, max_context_length: 1024, n: 1 },
@@ -2304,13 +2306,13 @@
 
   /* the LAST brain: reads every take and combines them into one */
   function openCombine(q, fast, local, takes) {
-    var sys = 'You are the final brain inside the ILLUMINATI terminal. Several AI models just answered the same question. Combine them into ONE best final answer: pick the most detailed correct take as your base, silently fix any errors found in the takes, merge in every correct extra detail the other takes contribute, drop weak guesses and filler, and reason carefully before writing. If the takes disagree, work out the truth yourself and state it plainly. Write one complete, precise, well-ordered answer in plain text with the most important fact first. Never mention the combining, never mention being a language model, never use markdown headings. Keep it under 250 words unless the question needs more.';
+    var sys = 'You are the final brain inside the ILLUMINATI terminal. Several AI models answered the same question and their takes are listed below. Write ONE definitive final answer. Open with the direct answer to the question in your first sentence. Then give the strongest supporting detail in a natural order. Use the best take as your base, silently fix any errors in the takes, and merge in every correct detail the other takes add. Drop weak guesses, filler, and anything that talks about the models or the combining. If the takes disagree or are all weak, trust your own knowledge and answer it yourself. Full sentences, plain text, no markdown, no headings, no model names. Answer in the same language the question uses. Most important fact first. Keep it under 250 words unless the question truly needs more.';
     var msg = 'Question: ' + q + '\n\n' +
-      'Answer 1: ' + String(fast || '').slice(0, 900) + '\n\n' +
-      (local ? 'Answer 2 (trained local brain): ' + String(local).slice(0, 900) + '\n\n' : '');
+      'Answer 1: ' + String(fast || '').slice(0, 1400) + '\n\n' +
+      (local ? 'Answer 2 (trained local brain): ' + String(local).slice(0, 1400) + '\n\n' : '');
     var n = local ? 3 : 2;
     for (var i = 0; i < takes.length; i++) {
-      msg += 'Answer ' + n + ' (open model' + (takes[i].model ? ': ' + takes[i].model : '') + '): ' + String(takes[i].text || '').slice(0, 900) + '\n\n';
+      msg += 'Answer ' + n + ' (open model' + (takes[i].model ? ': ' + takes[i].model : '') + '): ' + String(takes[i].text || '').slice(0, 1400) + '\n\n';
       n++;
     }
     msg += 'Write the single final combined answer:';
@@ -2323,7 +2325,7 @@
           { role: 'system', content: sys },
           { role: 'user', content: msg }
         ],
-        max_tokens: 1100
+        max_tokens: 1300
       })
     });
     function fuseRetry(n) {
@@ -2452,6 +2454,17 @@
     Promise.all([localP, fleetP]).then(function (rs) {
       var local = rs[0] || '';
       var takes = rs[1] || [];
+      /* v25: only clean, distinct takes reach the fuse — junk filters out,
+         near-duplicates collapse, top 4 longest survive */
+      takes = takes.filter(function (t) { return t && t.text && String(t.text).trim().length > 80 && !takeJunk(t.text); });
+      takes.sort(function (a, b) { return (b.text || '').length - (a.text || '').length; });
+      var seenTk = {}, keptTk = [];
+      for (var ti = 0; ti < takes.length && keptTk.length < 4; ti++) {
+        var sig = norm(takes[ti].text).slice(0, 80);
+        if (seenTk[sig]) continue;
+        seenTk[sig] = 1; keptTk.push(takes[ti]);
+      }
+      takes = keptTk;
       if (!takes.length) {
         fleetBusy = false;
         if (rowJunk(String(fast).trim())) { log('fleet empty and fast junk, rescue re-ask stands'); return; }
