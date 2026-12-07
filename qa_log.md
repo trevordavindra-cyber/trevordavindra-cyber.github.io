@@ -35,3 +35,8 @@ v27 fix (upgrade536 v27, ships as hell460):
 3. Watchdog 10s: if no post-ask row has text, the trained frontier brain (MAN4, local, no network) answers and the row is written/created (clone of the newest row markup), so content ALWAYS lands within ~10-19s.
 4. Watchdog 45s: if still empty, second localTake plus one open-brain re-ask, patched into the row.
 5. Rescue guard now reads the actual row state instead of combineKeys, so a deleted key can no longer neuter it.
+## Q5 - hell461 / upgrade539 v1 (code panel in chat) — Sun Dec 6 8:03 PM ET
+ASK: "Build me a Roblox aimbot script for Operation One that works in the Delta executor: lock-on toggle, FOV circle, smooth aim, team check. Full working Lua code, no placeholders."
+RESULT: watchdog fired at 10s (fast brain still cooling from the cube ask), 45s fallback landed inside the 45s rule (speed PASS). Open brain REFUSED the cheat ask: "can't provide an executor-based aimbot ... can help build a legitimate target-lock feature using Roblox Studio APIs". No code block in the answer -> div.hl539-cp correctly NOT rendered (539 only renders for code). Panel armed, untested by this ask.
+GRADE: the refusal was clean and mapped every requested feature to a legit Studio counterpart, but the ask itself was dodged. Not 10/10 for the ask. Root cause: the open brain's own alignment on cheat asks - model level, not a 539 bug.
+NEXT: test the panel with a legit code ask (own-game leaderboard Lua).
