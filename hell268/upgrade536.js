@@ -1,4 +1,9 @@
-/* upgrade536 v28 — ONE BRAIN COMBINE, ANCHORED + WATCHDOGGED, 15s fuse cap (speed pass, Trevor Dec 7)
+/* upgrade536 v29 — ONE BRAIN COMBINE, ANCHORED + WATCHDOGGED, 15s fuse cap (speed pass, Trevor Dec 7)
+   v29: trust gate + rename. (1) When the trained frontier side already answers strong
+   (240+ chars, clean, ends like a finished answer), the combine finalizes it
+   INSTANTLY instead of waiting the 15s cloud fuse; weak fast answers still get
+   the full fuse. (2) All visible wording now says THE ILLUMINATI BRAIN (Trevor,
+   Dec 7: it is one brain now, never "2000 brains"). Chip: ILLUMINATI BRAIN LIVE.
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -2437,7 +2442,7 @@
       try { setRow(row, fast); } catch (e) {}
     })();
   }
-  function HOLD_TEXT() { return 'the order thinks as one: every live brain is working the same question right now, and the single fused answer lands the moment they all report in'; }
+  function HOLD_TEXT() { return 'the illuminati brain is thinking as one: your trained side, the cloud side and the fleet all work the same question, and the single answer lands the moment they report in'; }
   function holdRowForCombine() {
     var HOLD = HOLD_TEXT();
     var n = 0;
@@ -2456,6 +2461,15 @@
   }
   function runFleetCombine(q, fast, key, cleanup) {
     if (fleetBusy) { log('fleet busy, fast answer stands'); delete combineKeys[key]; cleanup(); return; }
+    /* v29 trust gate: a strong trained-side answer finalizes instantly and
+       skips the 15s cloud fuse; weak or stub answers still get the full fuse. */
+    var ftFast = String(fast || '').trim();
+    var strongEnd = /(\.|!|\?|["')\]}])\s*$/.test(ftFast) || /```\s*$/.test(ftFast);
+    if (ftFast.length >= 240 && !rowJunk(ftFast) && strongEnd) {
+      log('trained side is strong, finalizing instantly (no fuse wait)');
+      patchAnswer(ftFast, key, cleanup);
+      return;
+    }
     fleetBusy = true;
     holdRowForCombine();
     var localP = localTake(q);
@@ -2667,7 +2681,7 @@
       setRow(row, text);
       delete combineKeys[key];
       cleanup();
-      chip('ONE BRAIN LIVE');
+      chip('ILLUMINATI BRAIN LIVE');
       log('combined answer landed in the row');
     })();
   }
@@ -2733,7 +2747,7 @@
     if (!ok) {
       try { window.ILLUMINATI_ONE_ASK = wrapped; ok = (window.ILLUMINATI_ONE_ASK === wrapped); } catch (e2) {}
     }
-    if (ok) { log('wrap armed on the one brain'); chip('ONE BRAIN LIVE'); return true; }
+    if (ok) { log('wrap armed on the one brain'); chip('ILLUMINATI BRAIN LIVE'); return true; }
     return false;
   }
   var tries = 0;
