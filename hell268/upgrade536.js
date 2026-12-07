@@ -1,4 +1,4 @@
-/* upgrade536 v25 — ONE BRAIN COMBINE, SHARPER ANSWERS (v19.258)
+/* upgrade536 v26 — ONE BRAIN COMBINE, SHARPER + FASTER ANSWERS (v19.259)
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -2336,7 +2336,7 @@
         var a = d && d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
         return stripPref(a);
       }).catch(function (e) {
-        if (n < 2 && e.fuseThrottle) { log('fuse cooling (' + (n + 1) + '/2), waiting 45s'); return sleep(45000).then(function () { return fuseRetry(n + 1); }); }
+        if (n < 1 && e.fuseThrottle) { log('fuse cooling (' + (n + 1) + '/1), waiting 30s'); return sleep(30000).then(function () { return fuseRetry(n + 1); }); }
         throw e;
       });
     }
@@ -2440,8 +2440,15 @@
     var HOLD = HOLD_TEXT();
     var n = 0;
     (function hold() {
-      if (!fleetBusy || n++ > 80) return;
-      try { var row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow(''); if (row && norm(rowText(row)) !== HOLD) setRow(row, HOLD); } catch (e) {}
+      if (!fleetBusy || n++ > 40) return;
+      try {
+        var row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow('');
+        if (!row) return;
+        var cur = norm(rowText(row));
+        /* v26: the fast answer stays visible — the fused one silently patches it */
+        if (cur.length >= 60 && cur !== HOLD) return;
+        if (cur !== HOLD) setRow(row, HOLD);
+      } catch (e) {}
       setTimeout(hold, 3000);
     })();
   }
@@ -2451,7 +2458,10 @@
     holdRowForCombine();
     var localP = localTake(q);
     var fleetP = hordeFleet(q);
-    Promise.all([localP, fleetP]).then(function (rs) {
+    /* v26: the 45-second rule — the fleet never holds the fuse hostage;
+       whatever takes landed by 45s feed the fuse, the fast answer already shows */
+    var fleetCapped = Promise.race([fleetP, sleep(45000).then(function () { return []; })]);
+    Promise.all([localP, fleetCapped]).then(function (rs) {
       var local = rs[0] || '';
       var takes = rs[1] || [];
       /* v25: only clean, distinct takes reach the fuse — junk filters out,
@@ -2481,6 +2491,9 @@
   }
   var fuseRetries = {};
   function scheduleFuseRetry(q, fast, key) {
+    /* v26: a good fast answer stands — no fuse retry on top of it */
+    var ft = String(fast || '').trim();
+    if (ft.length > 120 && !rowJunk(ft)) { log('fast answer is solid, fuse retry skipped'); return; }
     if (fuseRetries[key]) return;
     fuseRetries[key] = 1;
     setTimeout(function () {
@@ -2527,6 +2540,19 @@
       if (fast.length < 8 && tries++ < 240) return setTimeout(grabFast, 250);
       if (fast.length < 8) { delete combineKeys[key]; W.q = null; log('fast answer never appeared'); return; }
       runFleetCombine(q, fast, key, function () { W.q = null; W.aRow = null; });
+      /* v26: stub guard — a stalled stream never leaves a stub in the row */
+      var sgT = '', sgN = 0, sgAlive = 1;
+      (function sg() {
+        if (!sgAlive) return;
+        try {
+          var t = norm(rowText(W.aRow || findRow(''))).trim();
+          if (t.length && t.length < 40 && t !== HOLD_TEXT() && t === sgT) {
+            if (++sgN > 6) { sgAlive = 0; log('stub stream stalled, fast answer restored'); restoreFast(fast); return; }
+          } else { sgN = 0; }
+          sgT = t;
+        } catch (e) {}
+        setTimeout(sg, 3500);
+      })();
       setTimeout(function () {
         if (!combineKeys[key]) return;
         delete combineKeys[key];
@@ -2535,12 +2561,16 @@
         if (typeof origA !== 'function' || origA.__combined) return;
         try {
           var attempt = function (n) {
-            Promise.resolve(origA(q)).then(function (a0) {
-              var t = stripPref(a0);
-              if (t && t.length > 40 && !rowJunk(t)) { patchAnswer(t, key + ':rescue' + n, function () {}); return; }
-              if (n < 2) setTimeout(function () { attempt(n + 1); }, 50000); else hordeRescue(q, key);
-            }, function () {
-              if (n < 2) setTimeout(function () { attempt(n + 1); }, 50000); else hordeRescue(q, key);
+            /* v26: the trained brain first (no network, no cooling), then the fast brain */
+            Promise.resolve(localTake(q)).then(function (lt) {
+              if (lt && lt.length > 60 && !rowJunk(lt)) { patchAnswer(lt, key + ':rescueLocal' + n, function () {}); return; }
+              Promise.resolve(origA(q)).then(function (a0) {
+                var t = stripPref(a0);
+                if (t && t.length > 40 && !rowJunk(t)) { patchAnswer(t, key + ':rescue' + n, function () {}); return; }
+                if (n < 2) setTimeout(function () { attempt(n + 1); }, 30000); else hordeRescue(q, key);
+              }, function () {
+                if (n < 2) setTimeout(function () { attempt(n + 1); }, 30000); else hordeRescue(q, key);
+              });
             });
           };
           attempt(1);
@@ -2557,6 +2587,8 @@
       if (!row) { delete combineKeys[key]; cleanup(); log('answer row never appeared'); return; }
       var cur = norm(rowText(row));
       if (cur.indexOf(norm(text).slice(0, 30)) > -1) { cleanup(); return; }
+      /* v26: never let a short stub stomp a real answer */
+      if (norm(text).length < 80 && cur.length > 120 && !rowJunk(cur)) { cleanup(); log('kept the longer answer on the row'); return; }
       setRow(row, text);
       delete combineKeys[key];
       cleanup();
