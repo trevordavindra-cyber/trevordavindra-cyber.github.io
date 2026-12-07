@@ -16,3 +16,10 @@ Grade: 1/10 (speed fail: 15 min vs the 45-second rule).
 - Rescue: trained in-browser brain first (no network), then the fast brain.
 - Stub guard: a stalled stream can never leave a stub like "Ice" in the row; the fast answer comes back.
 - Short answers can no longer overwrite long real answers.
+
+## Q3 - hell459 / upgrade536 v26 (Dec 6 2026, ~7:37 PM ET)
+Q: "You have two ropes that each burn for exactly 60 minutes, but they burn unevenly so cutting or timing sections is useless. How do you measure exactly 45 minutes using only the ropes and a lighter?"
+A (row as read 4.5 min after send): "Light the first rope at both ends and the second rope at one end at the same time. The first rope burns out in 30 minutes. Then light the other end of the second rope; its remaining length will burn in 15 minutes. Total: 45 minutes."
+Verdict: CORRECT and complete, the canonical solution with exact timing logic. Grade 10/10 content.
+Speed: console log shows the fast brain answered 4 seconds after send ([HL535] open brain answered at 19:37:46, sent 19:37:42), so the 45-second rule holds. Screen reads of the row were blocked ~19:39-19:41 by heavy page scripts (telemetry kept updating, FPS 38-52, so the page itself was alive, the automation read budget starved). Final row state clean: full answer, no stub, no hold text.
+v26 status: HOLDS on Q3. No new defect logged from this question.
