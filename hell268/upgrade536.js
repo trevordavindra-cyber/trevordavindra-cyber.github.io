@@ -1,4 +1,4 @@
-/* upgrade536 v27 — ONE BRAIN COMBINE, ANCHORED + WATCHDOGGED (v19.260)
+/* upgrade536 v28 — ONE BRAIN COMBINE, ANCHORED + WATCHDOGGED, 15s fuse cap (speed pass, Trevor Dec 7)
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -2462,7 +2462,7 @@
     var fleetP = hordeFleet(q);
     /* v26: the 45-second rule — the fleet never holds the fuse hostage;
        whatever takes landed by 45s feed the fuse, the fast answer already shows */
-    var fleetCapped = Promise.race([fleetP, sleep(45000).then(function () { return []; })]);
+    var fleetCapped = Promise.race([fleetP, sleep(15000).then(function () { return []; })]);
     Promise.all([localP, fleetCapped]).then(function (rs) {
       var local = rs[0] || '';
       var takes = rs[1] || [];
