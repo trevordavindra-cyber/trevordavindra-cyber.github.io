@@ -23,3 +23,15 @@ A (row as read 4.5 min after send): "Light the first rope at both ends and the s
 Verdict: CORRECT and complete, the canonical solution with exact timing logic. Grade 10/10 content.
 Speed: console log shows the fast brain answered 4 seconds after send ([HL535] open brain answered at 19:37:46, sent 19:37:42), so the 45-second rule holds. Screen reads of the row were blocked ~19:39-19:41 by heavy page scripts (telemetry kept updating, FPS 38-52, so the page itself was alive, the automation read budget starved). Final row state clean: full answer, no stub, no hold text.
 v26 status: HOLDS on Q3. No new defect logged from this question.
+
+## Q4 - hell459 / upgrade536 v26 (Dec 6 2026, 7:44 PM ET) - FAIL, fixed in v27
+Q: "A cube is painted red on all sides, then cut into 1000 equal smaller cubes. How many of the smaller cubes have exactly two red faces? Answer with just the number and one sentence why."
+Expected: 96 (12 edges x 8 inner-edge cubes).
+Observed: NO answer row for 6+ minutes. Feed showed the Q4 YOU row at 19:44:09 and only a patch ornament at 19:49. The fast brain died silently (no "open brain answered" log; pollinations throttled after Q3's calls) and nothing fell back.
+Root cause (code read): grabFast's findRow('') fallback grabs the NEWEST answer row with real text — at ~1s after the send that is the PREVIOUS question's answer row. The bogus long "fast" text made runFleetCombine "succeed" instantly (horde fleet was empty on 429s), restoreFast wrote the old text back onto the old row (no-op), combineKeys[key] got deleted, the fuse retry was skipped ("fast answer is solid"), and the 150s rescue was neutered because its guard checks combineKeys. Net: the new row is never filled, ever.
+v27 fix (upgrade536 v27, ships as hell460):
+1. Row anchoring — pre-ask rows go into lastAskRows (WeakSet); grabFast, restoreFast and patchAnswer never read from or write into a pre-ask row.
+2. grabFast capped at 30s and only accepts a post-ask row.
+3. Watchdog 10s: if no post-ask row has text, the trained frontier brain (MAN4, local, no network) answers and the row is written/created (clone of the newest row markup), so content ALWAYS lands within ~10-19s.
+4. Watchdog 45s: if still empty, second localTake plus one open-brain re-ask, patched into the row.
+5. Rescue guard now reads the actual row state instead of combineKeys, so a deleted key can no longer neuter it.

@@ -1,4 +1,4 @@
-/* upgrade536 v26 — ONE BRAIN COMBINE, SHARPER + FASTER ANSWERS (v19.259)
+/* upgrade536 v27 — ONE BRAIN COMBINE, ANCHORED + WATCHDOGGED (v19.260)
    Trevor: no model picker on the site. ONE brain. The best open-source models
    on GitHub all feed it, hidden inside one brain:
    - the fast open brain (gpt-oss 20b, free + anonymous) answers first,
@@ -2060,6 +2060,7 @@
   var POLL_WAIT = 11000;
   var fleetBusy = false;
   var combineKeys = {};
+  var lastAskRows = new WeakSet(); /* v27: rows that predate the current ask — combine writes never touch them */
   function log(m) { try { console.log('[HL536] ' + m); } catch (e) {} }
   log('THE 2000: ' + CAT.length + ' open models wired, catalog rotating');
 
@@ -2426,6 +2427,7 @@
     (function look() {
       var row = null;
       try { row = (W.aRow && rowText(W.aRow).length > 0) ? W.aRow : findRow(''); } catch (e) {}
+      if (row && lastAskRows.has(row)) { row = null; } /* v27: never write into a pre-ask row */
       if (!row && tries++ < 24) return setTimeout(look, 500);
       if (!row) return;
       try {
@@ -2534,11 +2536,83 @@
     codeAsk = isCodeAsk(q);
     W.q = q;
     log('watcher: ask detected, combine started');
+    /* v27: anchor the whole combine to rows created AFTER this ask — the
+       previous answer row can never masquerade as this ask's fast answer */
+    try {
+      var pre = document.querySelectorAll('div.line.imp');
+      for (var pi = 0; pi < pre.length; pi++) lastAskRows.add(pre[pi]);
+    } catch (e) {}
+    function rowForAsk() {
+      try {
+        var rows = document.querySelectorAll('div.line.imp');
+        for (var i = rows.length - 1; i >= 0; i--) {
+          if (lastAskRows.has(rows[i])) break;
+          var bb = rows[i].querySelector('.lbody');
+          if (bb && String(bb.textContent).trim().length > 7) return rows[i];
+        }
+      } catch (e) {}
+      return null;
+    }
+    function askRowAny() {
+      try {
+        var rows = document.querySelectorAll('div.line.imp');
+        for (var i = rows.length - 1; i >= 0; i--) {
+          if (lastAskRows.has(rows[i])) break;
+          return rows[i];
+        }
+      } catch (e) {}
+      return null;
+    }
+    /* v27: the row is NEVER empty past the rule — the trained brain (local,
+       no network, no cooling) fills it at 10s, and a second fallback fires at 45s */
+    function injectRow(text) {
+      try {
+        var row = askRowAny();
+        if (!row) {
+          var last = null, rows = document.querySelectorAll('div.line.imp');
+          for (var i = 0; i < rows.length; i++) last = rows[i];
+          if (last) row = last.cloneNode(true);
+          else { row = document.createElement('div'); row.className = 'line imp'; row.innerHTML = '<div class="lbody"></div>'; }
+          if (last && last.parentNode) last.parentNode.insertBefore(row, last.nextSibling);
+          else { var feed = document.querySelector('main') || document.body; feed.appendChild(row); }
+          try { row.scrollIntoView({ block: 'end' }); } catch (e2) {}
+          if (!W.aRow) W.aRow = row;
+        }
+        var bb2 = row.querySelector('.lbody');
+        if (bb2) bb2.textContent = text;
+        row.setAttribute('data-combined', '1');
+        return row;
+      } catch (e) { return null; }
+    }
+    var wd1 = setTimeout(function () {
+      if (rowForAsk()) return;
+      log('watchdog: no answer at 10s, trained brain fills the row');
+      Promise.resolve(localTake(q)).then(function (lt) {
+        lt = String(lt || '').trim();
+        if (lt.length > 40 && !rowForAsk()) { injectRow(lt); log('watchdog: trained brain answer landed'); }
+      });
+    }, 10000);
+    var wd2 = setTimeout(function () {
+      if (rowForAsk()) { clearTimeout(wd1); return; }
+      log('watchdog: 45s, second fallback fires');
+      Promise.resolve(localTake(q)).then(function (lt2) {
+        lt2 = String(lt2 || '').trim();
+        if (lt2.length > 40 && !rowForAsk()) { injectRow(lt2); log('watchdog: 45s fallback landed'); }
+      });
+      var origA = window.__HL536_ORIG_ASK;
+      if (typeof origA === 'function' && origA.__combined) {
+        Promise.resolve(origA(q)).then(function (a0) {
+          var t = stripPref(a0);
+          if (t && t.length > 40 && !rowJunk(t)) { var r = rowForAsk(); if (r) setRow(r, t); else injectRow(t); log('watchdog: 45s re-ask answered'); }
+        }, function () {});
+      }
+    }, 45000);
     var tries = 0;
     (function grabFast() {
-      var fast = rowText(W.aRow || findRow('')).trim();
-      if (fast.length < 8 && tries++ < 240) return setTimeout(grabFast, 250);
-      if (fast.length < 8) { delete combineKeys[key]; W.q = null; log('fast answer never appeared'); return; }
+      var rowFA = rowForAsk();
+      var fast = rowFA ? rowText(rowFA).trim() : '';
+      if (fast.length < 8 && tries++ < 120) return setTimeout(grabFast, 250);
+      if (fast.length < 8) { delete combineKeys[key]; W.q = null; log('fast answer never appeared, watchdog holds the row'); return; }
       runFleetCombine(q, fast, key, function () { W.q = null; W.aRow = null; });
       /* v26: stub guard — a stalled stream never leaves a stub in the row */
       var sgT = '', sgN = 0, sgAlive = 1;
@@ -2554,7 +2628,7 @@
         setTimeout(sg, 3500);
       })();
       setTimeout(function () {
-        if (!combineKeys[key]) return;
+        if (rowForAsk()) return;
         delete combineKeys[key];
         log('combine slow, rescue re-ask on the fast brain');
         var origA = window.__HL536_ORIG_ASK;
@@ -2583,6 +2657,7 @@
     var tries = 0;
     (function look() {
       var row = (W.aRow && rowText(W.aRow).length > 15) ? W.aRow : findRow('');
+      if (row && lastAskRows.has(row)) { row = null; } /* v27: never patch a pre-ask row */
       if (!row && tries++ < 360) return setTimeout(look, 250);
       if (!row) { delete combineKeys[key]; cleanup(); log('answer row never appeared'); return; }
       var cur = norm(rowText(row));
