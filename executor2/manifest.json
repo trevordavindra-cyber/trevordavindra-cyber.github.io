@@ -1,0 +1,11 @@
+{
+  "name": "TREVOR EXECUTOR",
+  "short_name": "T EXEC",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#0c081a",
+  "theme_color": "#a855f7",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
