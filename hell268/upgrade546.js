@@ -1,8 +1,8 @@
-/* upgrade546 v1 — the trained brain moves to a background thread: 545's whole inference stack (weights, tokenizer, forward pass, sampling) runs inside a Web Worker, so the page's main thread stays free while the brain thinks: scroll, typing and rendering never freeze mid-answer. Routes FRONTIER_ASK / FRONTIER_TEST / askOmni through the worker once it is ready; if the worker cannot boot, 545's main-thread brain keeps running untouched. Nothing removed. */
+/* upgrade546 v2 — the trained brain moves to a background thread. v2: this file now loads BEFORE upgrade545 (tag order swapped) and sets window.__HL546_AHEAD__, so 545 skips its eager main-thread brain load (18MB chunks + dequantize) and this worker owns it; this script waits for 545 to appear, then wraps. Old: 545's whole inference stack (weights, tokenizer, forward pass, sampling) runs inside a Web Worker, so the page's main thread stays free while the brain thinks: scroll, typing and rendering never freeze mid-answer. Routes FRONTIER_ASK / FRONTIER_TEST / askOmni through the worker once it is ready; if the worker cannot boot, 545's main-thread brain keeps running untouched. Nothing removed. */
 (function () {
   if (window.__HL546__) return; window.__HL546__ = true;
-  if (!window.__HL545__ || typeof window.FRONTIER_TEST !== 'function') return;
-  var SAVED_TEST = window.FRONTIER_TEST;
+  window.__HL546_AHEAD__ = true; /* 545 (loading right after this tag) skips its eager main-thread brain load; the worker below owns it */
+  var SAVED_TEST = null;
   var SRC_URL = '../hell268/upgrade545.js';
   var PREFIX = 'ILLUMINATI BRAIN (v5 farm, our model, live in your browser): ';
   var W = null, WREADY = false, SEQ = 0, PEND = {}, BOOTED = false;
@@ -93,5 +93,14 @@
     }).catch(function () { /* no worker source: 545 keeps the brain on the main thread */ });
   }
 
-  bootWrap();
+  /* v2: 545 now loads AFTER this tag, so wait for its FRONTIER_TEST to exist, then wrap */
+  var WT = 0;
+  (function wait545() {
+    if (window.__HL545__ && typeof window.FRONTIER_TEST === 'function') {
+      SAVED_TEST = window.FRONTIER_TEST;
+      bootWrap();
+      return;
+    }
+    if (WT++ < 160) setTimeout(wait545, 125);
+  })();
 })();
