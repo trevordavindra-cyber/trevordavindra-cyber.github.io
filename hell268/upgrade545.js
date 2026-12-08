@@ -195,7 +195,8 @@
     for (i = 0; i < k; i++) { c2 += acc[i]; if (r <= c2) return idx[i]; }
     return idx[k - 1];
   }
-  function genIds(prompt, maxNew, temperature, top_k, greedy) {
+  function yieldTick() { return new Promise(function (r) { setTimeout(r, 0); }); }
+  async function genIds(prompt, maxNew, temperature, top_k, greedy) {
     var ids = encode(prompt);
     if (!ids.length) ids = [2];
     var out = [];
@@ -209,6 +210,7 @@
       else nid = sampleFrom(logits, temperature, top_k);
       if (nid === 3) break;
       out.push(nid);
+      await yieldTick();
     }
     var dt = (Date.now() - t0) / 1000;
     if (dt > 0 && out.length) { window.ILLU_FRONTIER.tps = Math.round(out.length / dt * 10) / 10; window.ILLU_FRONTIER.tokens += out.length; }
@@ -217,17 +219,16 @@
   window.FRONTIER_TEST = function (prompt, n, greedy, cb) {
     load().then(function () {
       if (!READY) { cb({ error: (window.ILLU_FRONTIER.error || 'not ready') }); return; }
-      var r = genIds(String(prompt), n || 16, 0.9, 50, greedy !== false);
-      cb({ out: r.ids, text: r.text, tps: window.ILLU_FRONTIER.tps });
+      genIds(String(prompt), n || 16, 0.9, 50, greedy !== false).then(function (r) { cb({ out: r.ids, text: r.text, tps: window.ILLU_FRONTIER.tps }); });
     }).catch(function (e) { cb({ error: String((e && e.message) || e) }); });
   };
-  function askText(q, opts) {
-    var r = askRaw(String(q == null ? '' : q), opts);
+  async function askText(q, opts) {
+    var r = await askRaw(String(q == null ? '' : q), opts);
     return 'ILLUMINATI BRAIN (' + VER + ' farm, our model, live in your browser): ' + r.text;
   }
-  function askRaw(q, opts) {
+  async function askRaw(q, opts) {
     opts = opts || {};
-    return genIds(q, opts.maxNew || 48, (opts.temperature === 0 ? 0 : (opts.temperature || 0.9)), opts.top_k || 50, !!opts.greedy);
+    return await genIds(q, opts.maxNew || 48, (opts.temperature === 0 ? 0 : (opts.temperature || 0.9)), opts.top_k || 50, !!opts.greedy);
   }
   function arm() {
     window.FRONTIER_ASK = function (q, opts) {
