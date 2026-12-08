@@ -360,6 +360,28 @@ the AI CORE visual reads the real session state: idle, working, forging, and lin
   </div>
 </div>
 <div id="notice"></div>
+<script>/* BOOTSTRAP: installs the smart-scroll + fast-typewriter patches BEFORE hell85/app.js fetches the core (the defer-tagged 542/543 run too late, so the patches never applied) */
+(function(){try{
+if(window.fetch&&!window.__HL542_FETCH_WRAPPED){
+window.__HL542_FETCH_WRAPPED=1;window.__HL543_FETCH_WRAPPED=1;
+var _fetch=window.fetch.bind(window);
+window.fetch=function(u,o){
+try{
+if(typeof u==='string'&&u.indexOf('hell24/app.js')>-1){
+return _fetch(u,o).then(function(r){return r.text().then(function(t){
+t=t.replace(/if\(S\.ascroll\)\s*chat\.scrollTop=chat\.scrollHeight;/g,function(){return 'if(S.ascroll&&window.__HL542_PIN&&window.__HL542_PIN())chat.scrollTop=chat.scrollHeight;';});
+t=t.replace(/text\.slice\(0,\+\+i\)/g,function(){return 'text.slice(0,i+=window.__HL543_CHUNK||3)';});
+console.log('[HLBOOT] core patched: scroll pin + fast typewriter live');
+var hd=new Headers();r.headers.forEach(function(v,k){if(k!=='content-length'&&k!=='content-encoding')hd.set(k,v);});
+return new Response(t,{status:r.status,statusText:r.statusText,headers:hd});
+});});
+}
+}catch(e){}
+return _fetch(u,o);
+};
+}
+}catch(e){}})();
+</script>
 <script type="module" src="../hell85/app.js?v=3"></script>
 <script type="module" src="../hell30/mods2.js"></script>
 <script type="module" src="../hell83/mods3.js"></script>
