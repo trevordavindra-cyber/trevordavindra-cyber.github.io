@@ -30,7 +30,7 @@
                   n++; return 'if(S.ascroll&&window.__HL542_PIN&&window.__HL542_PIN())chat.scrollTop=chat.scrollHeight;';
                 });
                 console.log(TAG+' pin patches: '+n);
-                return new Response(t,{status:r.status,statusText:r.statusText,headers:r.headers});
+                var hd=new Headers();r.headers.forEach(function(v,k){if(k!=='content-length'&&k!=='content-encoding')hd.set(k,v);});return new Response(t,{status:r.status,statusText:r.statusText,headers:hd});
               });
             });
           }

@@ -24,7 +24,7 @@
                   n++; return 'text.slice(0,i+=window.__HL543_CHUNK||3)';
                 });
                 console.log(TAG+' speed patches: '+n);
-                return new Response(t,{status:r.status,statusText:r.statusText,headers:r.headers});
+                var hd=new Headers();r.headers.forEach(function(v,k){if(k!=='content-length'&&k!=='content-encoding')hd.set(k,v);});return new Response(t,{status:r.status,statusText:r.statusText,headers:hd});
               });
             });
           }

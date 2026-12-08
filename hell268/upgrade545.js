@@ -85,7 +85,7 @@
   var LOADP = null;
   function load() {
     if (LOADP) return LOADP;
-    LOADP = Promise.all(MAN.chunks.map(function (u) { return fetch(u, { cache: 'force-cache' }).then(function (r) { return r.text(); }); }))
+    LOADP = Promise.all(MAN.chunks.map(function (u) { return fetch(u, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('chunk HTTP ' + r.status); return r.text(); }); }))
       .then(function (parts) {
         var bufs = parts.map(function (p) { return b64ToBytes(p); }), total = 0, bi; for (bi = 0; bi < bufs.length; bi++) total += bufs[bi].length; var u8 = new Uint8Array(total), uo = 0; for (bi = 0; bi < bufs.length; bi++) { u8.set(bufs[bi], uo); uo += bufs[bi].length; } var k, i, n, d, f, t;
         for (k = 0; k < MAN.t.length; k++) {
@@ -105,7 +105,7 @@
         arm(); install();
         setChip('ILLUMINATI BRAIN LIVE');
       })
-      .catch(function (e) { window.ILLU_FRONTIER.error = String(e); });
+      .catch(function (e) { window.ILLU_FRONTIER.error = String(e); LOADP = null; });
     return LOADP;
   }
 
@@ -188,7 +188,7 @@
     var idx = [];
     for (i = 0; i < n; i++) idx.push(i);
     idx.sort(function (a, b) { return logits[b] - logits[a]; });
-    var k = Math.min(top_k || 50, n), cut = logits[idx[k - 1]];
+    var k = Math.max(1, Math.min(top_k || 50, n)), cut = logits[idx[k - 1]];
     var acc = [], sm = 0;
     for (i = 0; i < k; i++) { var e = Math.exp((logits[idx[i]] - cut) / temperature); acc.push(e); sm += e; }
     var r = Math.random() * sm, c2 = 0;

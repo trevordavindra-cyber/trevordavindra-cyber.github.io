@@ -23,7 +23,13 @@
   }
   try{
     sweep();
-    new MutationObserver(function(){ setTimeout(sweep, 80); }).observe(document.body,{childList:true,subtree:true});
+    var lastSweep=0, pend=false;
+    function maybeSweep(){
+      if(pend) return;
+      pend=true;
+      setTimeout(function(){ pend=false; var now=Date.now(); if(now-lastSweep>=500){ lastSweep=now; sweep(); } }, Math.max(0,500-(Date.now()-lastSweep)));
+    }
+    new MutationObserver(maybeSweep).observe(document.body,{childList:true,subtree:true});
     console.log(TAG+' ready: the illuminati brain wording live');
   }catch(e){ console.log(TAG+' err '+e); }
 })();
