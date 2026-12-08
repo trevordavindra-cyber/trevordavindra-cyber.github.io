@@ -2711,7 +2711,16 @@
     window.__HL536_WATCH__ = 1;
     try {
       scan();
-      new MutationObserver(function () { setTimeout(scan, 60); }).observe(document.body, { childList: true, subtree: true });
+      /* v28: the old per-mutation scan storm pegged the main thread during and
+         after every answer (page reads timed out, phone scrolling janked).
+         Debounce: one scan in flight, at most every 400ms. */
+      var scanTmr = null, scanLast = Date.now();
+      var scheduleScan = function () {
+        if (scanTmr) return;
+        var w = Math.max(0, 400 - (Date.now() - scanLast));
+        scanTmr = setTimeout(function () { scanTmr = null; scanLast = Date.now(); scan(); }, w);
+      };
+      new MutationObserver(scheduleScan).observe(document.body, { childList: true, subtree: true });
       log('watcher armed');
     } catch (e) { log('watcher failed: ' + e.message); }
   }
