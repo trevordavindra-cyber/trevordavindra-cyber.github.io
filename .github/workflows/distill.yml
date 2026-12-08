@@ -1,0 +1,89 @@
+name: frontier-distill
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * *'
+  push:
+    paths:
+      - 'farm/distill_gen.py'
+      - 'farm/distill_train.py'
+      - '.github/workflows/distill.yml'
+permissions:
+  actions: write
+  contents: read
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy tokenizers pyarrow
+      - name: Download teacher brain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ART=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=brain-w${{ matrix.worker }}&per_page=1" --jq '.artifacts[0].id')
+          echo "artifact: $ART"
+          gh api "repos/${{ github.repository }}/actions/artifacts/$ART/zip" > /tmp/brain.zip
+          unzip -o /tmp/brain.zip -d farm/ brain.pt
+      - name: Download prompt shard
+        run: |
+          IDX=$(( ${{ github.run_number }} * 100 + ${{ matrix.worker }} + 7 ))
+          SH=$(( IDX % 14 ))
+          FILE=$(printf '000_%05d.parquet' $SH)
+          FILE2=$(printf '%03d_%05d.parquet' $(( (SH + 1) % 14 )) 0)
+          curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "https://hf-mirror.com/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/$FILE" || curl -sfL --retry 3 --retry-all-errors -H "User-Agent: frontier-farm/1.0" -o /tmp/shard.parquet "https://hf-mirror.com/datasets/HuggingFaceFW/fineweb-edu/resolve/main/sample/10BT/$FILE2"
+          MAGIC=$(head -c 4 /tmp/shard.parquet)
+          echo "magic: $MAGIC"
+          [ "$MAGIC" = "PAR1" ] || exit 1
+      - name: Generate teacher data
+        run: python3 farm/distill_gen.py --ckpt farm/brain.pt --teacher ${{ matrix.worker }} --minutes 45
+      - name: Upload teacher data
+        uses: actions/upload-artifact@v4
+        with:
+          name: distill-w${{ matrix.worker }}
+          path: farm/distill.jsonl
+  teach:
+    needs: gen
+    runs-on: ubuntu-latest
+    timeout-minutes: 260
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install deps
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy tokenizers pyarrow
+      - name: Collect teacher data
+        uses: actions/download-artifact@v4
+        with:
+          pattern: distill-w*
+          path: parts/
+      - name: Concatenate
+        run: cat parts/distill-w*/distill.jsonl > /tmp/distill.jsonl && wc -l /tmp/distill.jsonl
+      - name: Download best teacher w43 as student init
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ART=$(gh api "repos/${{ github.repository }}/actions/artifacts?name=brain-w43&per_page=1" --jq '.artifacts[0].id')
+          gh api "repos/${{ github.repository }}/actions/artifacts/$ART/zip" > /tmp/brain43.zip
+          unzip -o /tmp/brain43.zip -d farm/ brain.pt && mv farm/brain.pt farm/teacher43.pt
+      - name: Train student on all teacher data
+        run: python3 farm/distill_train.py --corpus /tmp/distill.jsonl --init farm/teacher43.pt --max_hours 3.4 --ckpt farm/brain.pt
+      - name: Upload student brain
+        uses: actions/upload-artifact@v4
+        with:
+          name: brain-distilled
+          path: farm/brain.pt
