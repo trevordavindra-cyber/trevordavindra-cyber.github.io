@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 90,
+  "cycle": 91,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797250276817,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
+    },
+    {
+      "t": 1797250276608,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797162950134,
       "type": "act",
@@ -1087,6 +1099,11 @@
   "memory": {
     "long": [
       {
+        "t": 1797250276817,
+        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
+        "kind": "fact"
+      },
+      {
         "t": 1797072201619,
         "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
         "kind": "fact"
@@ -1104,11 +1121,6 @@
       {
         "t": 1796825716545,
         "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
-        "kind": "fact"
-      },
-      {
-        "t": 1796618320865,
-        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
         "kind": "fact"
       },
       {
@@ -1257,7 +1269,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 81,
+    "done": 82,
     "failed": 9,
     "toolStats": {}
   },
