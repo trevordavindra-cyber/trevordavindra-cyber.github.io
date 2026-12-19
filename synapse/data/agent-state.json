@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 110,
+  "cycle": 111,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797723014231,
+      "type": "error",
+      "src": "server",
+      "text": "SCOUT failed: HTTP 429"
+    },
+    {
+      "t": 1797723014125,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797712258647,
       "type": "act",
@@ -1190,18 +1202,6 @@
       "type": "think",
       "src": "server",
       "text": "STRATEGIST (server) — file a mission report"
-    },
-    {
-      "t": 1794482975926,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Mixture of experts: Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE repres"
-    },
-    {
-      "t": 1794482975829,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
@@ -1378,7 +1378,7 @@
   ],
   "metrics": {
     "done": 101,
-    "failed": 9,
+    "failed": 10,
     "toolStats": {}
   },
   "roles": {
