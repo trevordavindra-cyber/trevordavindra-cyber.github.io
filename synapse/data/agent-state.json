@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 113,
+  "cycle": 114,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797779284151,
+      "type": "act",
+      "src": "server",
+      "text": "STRATEGIST → server proposal #19 queued"
+    },
+    {
+      "t": 1797779284151,
+      "type": "think",
+      "src": "server",
+      "text": "STRATEGIST (server) — file a mission report"
+    },
     {
       "t": 1797756245873,
       "type": "act",
@@ -1190,18 +1202,6 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1794554209996,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Retrieval-augmented generation: Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With"
-    },
-    {
-      "t": 1794554209861,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
@@ -1361,7 +1361,7 @@
       "arg": {}
     }
   ],
-  "nextDecisionId": 19,
+  "nextDecisionId": 20,
   "cards": [],
   "theme": "synapse",
   "researched": [
@@ -1377,7 +1377,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 103,
+    "done": 104,
     "failed": 10,
     "toolStats": {}
   },
