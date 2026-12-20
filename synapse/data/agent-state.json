@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 112,
+  "cycle": 113,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797756245873,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Reinforcement learning: In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to m"
+    },
+    {
+      "t": 1797756245625,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797733299413,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1794530052935,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Artificial general intelligence: Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that matches or surpasses human capabilities across most or all cognitive tasks. U"
-    },
-    {
-      "t": 1794530052592,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1797756245873,
+        "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
+        "kind": "fact"
+      },
       {
         "t": 1797733299413,
         "text": "research: Model distillation — In machine learning, knowledge distillation or model distillation is the process of transferring knowledge from a large model to a smaller one. While large models have more knowledge capacity than small models, this capacity might not be fully utilized",
@@ -1219,11 +1224,6 @@
       {
         "t": 1797630171332,
         "text": "research: Retrieval-augmented generation — Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries",
-        "kind": "fact"
-      },
-      {
-        "t": 1797615953987,
-        "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
         "kind": "fact"
       },
       {
@@ -1377,7 +1377,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 102,
+    "done": 103,
     "failed": 10,
     "toolStats": {}
   },
