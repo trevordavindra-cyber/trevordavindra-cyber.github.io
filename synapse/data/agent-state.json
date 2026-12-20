@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 115,
+  "cycle": 116,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797806913993,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Mixture of experts: Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE repres"
+    },
+    {
+      "t": 1797806913881,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797794685554,
       "type": "error",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1794605839428,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
-    },
-    {
-      "t": 1794605838750,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1797806913993,
+        "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
+        "kind": "fact"
+      },
       {
         "t": 1797756245873,
         "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
@@ -1244,11 +1249,6 @@
       {
         "t": 1796600295602,
         "text": "research: AI agent — An AI agent is an artificial intelligence system that can autonomously pursue goals, make decisions and take actions. Agentic AI contrasts with tool-like AI, which performs narrow, specific tasks",
-        "kind": "fact"
-      },
-      {
-        "t": 1796228833595,
-        "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
         "kind": "fact"
       },
       {
@@ -1377,7 +1377,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 104,
+    "done": 105,
     "failed": 11,
     "toolStats": {}
   },
