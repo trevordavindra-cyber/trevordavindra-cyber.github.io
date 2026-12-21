@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 117,
+  "cycle": 118,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797842091589,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Retrieval-augmented generation: Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With"
+    },
+    {
+      "t": 1797842091450,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797818050776,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1794645922671,
-      "type": "act",
-      "src": "server",
-      "text": "STRATEGIST → server proposal #3 queued"
-    },
-    {
-      "t": 1794645922671,
-      "type": "think",
-      "src": "server",
-      "text": "STRATEGIST (server) — file a mission report"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1797842091589,
+        "text": "research: Retrieval-augmented generation — Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries",
+        "kind": "fact"
+      },
       {
         "t": 1797818050776,
         "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
@@ -1229,11 +1234,6 @@
       {
         "t": 1797701355185,
         "text": "research: Vector database — A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement approximate nearest neighbor algorithms so users can search for records semantically similar to a given",
-        "kind": "fact"
-      },
-      {
-        "t": 1797630171332,
-        "text": "research: Retrieval-augmented generation — Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries",
         "kind": "fact"
       },
       {
@@ -1377,7 +1377,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 106,
+    "done": 107,
     "failed": 11,
     "toolStats": {}
   },
