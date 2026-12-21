@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 116,
+  "cycle": 117,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797818050776,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Transformer (machine learning model): In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, im"
+    },
+    {
+      "t": 1797818050628,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797806913993,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "STRATEGIST (server) — file a mission report"
-    },
-    {
-      "t": 1794620875960,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Artificial general intelligence: Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that matches or surpasses human capabilities across most or all cognitive tasks. U"
-    },
-    {
-      "t": 1794620875792,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1797818050776,
+        "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
+        "kind": "fact"
+      },
       {
         "t": 1797806913993,
         "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
@@ -1229,11 +1234,6 @@
       {
         "t": 1797630171332,
         "text": "research: Retrieval-augmented generation — Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries",
-        "kind": "fact"
-      },
-      {
-        "t": 1797553485792,
-        "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
         "kind": "fact"
       },
       {
@@ -1377,7 +1377,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 105,
+    "done": 106,
     "failed": 11,
     "toolStats": {}
   },
