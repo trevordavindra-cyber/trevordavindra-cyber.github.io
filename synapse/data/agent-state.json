@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 122,
+  "cycle": 123,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1797972849053,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Vector database: A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement a"
+    },
+    {
+      "t": 1797972848830,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1797952653359,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "STRATEGIST (server) — file a mission report"
-    },
-    {
-      "t": 1794751589728,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → AI agent: An AI agent is an artificial intelligence program that can make decisions, pursue goals, and take actions independent of humans. Agentic AI contrasts with tool-like AI us"
-    },
-    {
-      "t": 1794751589520,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1797972849053,
+        "text": "research: Vector database — A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement approximate nearest neighbor algorithms so users can search for records semantically similar to a given",
+        "kind": "fact"
+      },
       {
         "t": 1797952653359,
         "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of a well-educated adult human. Unlike artificial narrow intelligence (ANI), whose ability is confine",
@@ -1234,11 +1239,6 @@
       {
         "t": 1797756245873,
         "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
-        "kind": "fact"
-      },
-      {
-        "t": 1797701355185,
-        "text": "research: Vector database — A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement approximate nearest neighbor algorithms so users can search for records semantically similar to a given",
         "kind": "fact"
       },
       {
@@ -1382,7 +1382,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 111,
+    "done": 112,
     "failed": 11,
     "toolStats": {}
   },
