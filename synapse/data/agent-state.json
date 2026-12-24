@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 130,
+  "cycle": 131,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798145005503,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
+    },
+    {
+      "t": 1798145005346,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798124792999,
       "type": "act",
@@ -1190,30 +1202,18 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1794974656113,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Vector database: A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement a"
-    },
-    {
-      "t": 1794974655978,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
       {
-        "t": 1798124792999,
-        "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
+        "t": 1798145005503,
+        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
         "kind": "fact"
       },
       {
-        "t": 1798097424145,
-        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
+        "t": 1798124792999,
+        "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
         "kind": "fact"
       },
       {
@@ -1382,7 +1382,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 118,
+    "done": 119,
     "failed": 12,
     "toolStats": {}
   },
