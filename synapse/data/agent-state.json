@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 127,
+  "cycle": 128,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798074890827,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Vector database: A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement a"
+    },
+    {
+      "t": 1798074890616,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798058785137,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1794892152161,
-      "type": "error",
-      "src": "server",
-      "text": "SCOUT failed: HTTP 429"
-    },
-    {
-      "t": 1794892152080,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798074890827,
+        "text": "research: Vector database — A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement approximate nearest neighbor algorithms so users can search for records semantically similar to a given",
+        "kind": "fact"
+      },
       {
         "t": 1798058785137,
         "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
@@ -1214,11 +1219,6 @@
       {
         "t": 1797988150838,
         "text": "research: Retrieval-augmented generation — Retrieval-augmented generation (RAG) is a technique that enables large language models (LLMs) to retrieve and incorporate new information from external data sources. With RAG, LLMs first refer to a specified set of documents, then respond to user queries",
-        "kind": "fact"
-      },
-      {
-        "t": 1797972849053,
-        "text": "research: Vector database — A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement approximate nearest neighbor algorithms so users can search for records semantically similar to a given",
         "kind": "fact"
       },
       {
@@ -1382,7 +1382,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 115,
+    "done": 116,
     "failed": 12,
     "toolStats": {}
   },
