@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 128,
+  "cycle": 129,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798097424145,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
+    },
+    {
+      "t": 1798097423932,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798074890827,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "STRATEGIST (server) — file a mission report"
-    },
-    {
-      "t": 1794926425032,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Vector database: A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement a"
-    },
-    {
-      "t": 1794926424661,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798097424145,
+        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
+        "kind": "fact"
+      },
       {
         "t": 1798074890827,
         "text": "research: Vector database — A vector database, vector store or vector search engine is a database that stores and retrieves embeddings of data in vector space. Vector databases typically implement approximate nearest neighbor algorithms so users can search for records semantically similar to a given",
@@ -1244,11 +1249,6 @@
       {
         "t": 1797402465991,
         "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that matches or surpasses human capabilities across most or all cognitive tasks. Unlike artificial narrow intelligence (ANI), whose ability is confined to well‑defined ",
-        "kind": "fact"
-      },
-      {
-        "t": 1797250276817,
-        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
         "kind": "fact"
       },
       {
@@ -1382,7 +1382,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 116,
+    "done": 117,
     "failed": 12,
     "toolStats": {}
   },
