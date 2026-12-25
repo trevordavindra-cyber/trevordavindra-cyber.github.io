@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 131,
+  "cycle": 132,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798160944802,
+      "type": "act",
+      "src": "server",
+      "text": "STRATEGIST → server proposal #22 queued"
+    },
+    {
+      "t": 1798160944802,
+      "type": "think",
+      "src": "server",
+      "text": "STRATEGIST (server) — file a mission report"
+    },
     {
       "t": 1798145005503,
       "type": "act",
@@ -1190,18 +1202,6 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795007557623,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Artificial general intelligence: Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that matches or surpasses human capabilities across most or all cognitive tasks. U"
-    },
-    {
-      "t": 1795007557485,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
@@ -1366,7 +1366,7 @@
       "arg": {}
     }
   ],
-  "nextDecisionId": 22,
+  "nextDecisionId": 23,
   "cards": [],
   "theme": "synapse",
   "researched": [
@@ -1382,7 +1382,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 119,
+    "done": 120,
     "failed": 12,
     "toolStats": {}
   },
