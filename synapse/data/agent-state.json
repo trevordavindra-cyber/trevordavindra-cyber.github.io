@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 139,
+  "cycle": 140,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798324936986,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Mixture of experts: Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE repres"
+    },
+    {
+      "t": 1798324936771,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798311496288,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795218496915,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
-    },
-    {
-      "t": 1795218496760,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798324936986,
+        "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
+        "kind": "fact"
+      },
       {
         "t": 1798311496288,
         "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unlike artificial narrow intelligence (ANI), whose ability is confined to well‑defined tas",
@@ -1249,11 +1254,6 @@
       {
         "t": 1797952653359,
         "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of a well-educated adult human. Unlike artificial narrow intelligence (ANI), whose ability is confine",
-        "kind": "fact"
-      },
-      {
-        "t": 1797924220812,
-        "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
         "kind": "fact"
       },
       {
@@ -1387,7 +1387,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 127,
+    "done": 128,
     "failed": 12,
     "toolStats": {}
   },
