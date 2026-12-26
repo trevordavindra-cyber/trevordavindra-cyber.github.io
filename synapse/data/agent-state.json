@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 135,
+  "cycle": 136,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798246763589,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Transformer (machine learning model): In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, im"
+    },
+    {
+      "t": 1798246763408,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798231898678,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795116729222,
-      "type": "act",
-      "src": "server",
-      "text": "STRATEGIST → server proposal #6 queued"
-    },
-    {
-      "t": 1795116729222,
-      "type": "think",
-      "src": "server",
-      "text": "STRATEGIST (server) — file a mission report"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798246763589,
+        "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
+        "kind": "fact"
+      },
       {
         "t": 1798231898678,
         "text": "research: Model distillation — In machine learning, knowledge distillation or model distillation is the process of transferring knowledge from a large model to a smaller one. While large models have more knowledge capacity than small models, this capacity might not be fully utilized",
@@ -1224,11 +1229,6 @@
       {
         "t": 1798145005503,
         "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
-        "kind": "fact"
-      },
-      {
-        "t": 1798124792999,
-        "text": "research: Transformer (machine learning model) — In deep learning, the transformer is a family of artificial neural network architectures based on the multi-head attention mechanism, in which input data such as text, images, or audio is converted to a sequence of numerical representations called tok",
         "kind": "fact"
       },
       {
@@ -1382,7 +1382,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 123,
+    "done": 124,
     "failed": 12,
     "toolStats": {}
   },
