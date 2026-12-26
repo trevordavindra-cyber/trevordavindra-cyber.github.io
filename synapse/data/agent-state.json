@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 138,
+  "cycle": 139,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798311496288,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Artificial general intelligence: Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unli"
+    },
+    {
+      "t": 1798311496166,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798294634944,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795197215276,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Mixture of experts: Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE repres"
-    },
-    {
-      "t": 1795197215174,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798311496288,
+        "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unlike artificial narrow intelligence (ANI), whose ability is confined to well‑defined tas",
+        "kind": "fact"
+      },
       {
         "t": 1798268962504,
         "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
@@ -1382,7 +1387,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 126,
+    "done": 127,
     "failed": 12,
     "toolStats": {}
   },
