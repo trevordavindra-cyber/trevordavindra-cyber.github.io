@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 141,
+  "cycle": 142,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798363544097,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
+    },
+    {
+      "t": 1798363543992,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798338048319,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795272469127,
-      "type": "act",
-      "src": "server",
-      "text": "STRATEGIST → server proposal #7 queued"
-    },
-    {
-      "t": 1795272469127,
-      "type": "think",
-      "src": "server",
-      "text": "STRATEGIST (server) — file a mission report"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798363544097,
+        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
+        "kind": "fact"
+      },
       {
         "t": 1798338048319,
         "text": "research: Neural architecture search — Neural architecture search (NAS) is a technique for automating the design of artificial neural networks (ANN), a widely used model in the field of machine learning. NAS has been used to design networks that are on par with or outperform hand-designed architectu",
@@ -1219,11 +1224,6 @@
       {
         "t": 1798311496288,
         "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unlike artificial narrow intelligence (ANI), whose ability is confined to well‑defined tas",
-        "kind": "fact"
-      },
-      {
-        "t": 1798268962504,
-        "text": "research: Knowledge graph — In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Knowledge graphs are often used to store interlinked descriptions of entities – objects, events, situatio",
         "kind": "fact"
       },
       {
@@ -1387,7 +1387,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 129,
+    "done": 130,
     "failed": 12,
     "toolStats": {}
   },
