@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>EYE AI — look, I say it</title>
+<meta name="theme-color" content="#07070b">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#07070b;color:#e8e8f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;overflow:hidden;overscroll-behavior:none}
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center}
+.screen.on{display:flex}
+h1{font-size:34px;font-weight:800;letter-spacing:2px;background:linear-gradient(90deg,#7c5cff,#00e5ff);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:10px}
+.sub{color:#9a9ab0;font-size:15px;line-height:1.5;max-width:340px;margin-bottom:26px}
+.btn{background:linear-gradient(90deg,#7c5cff,#00e5ff);color:#07070b;border:0;border-radius:14px;padding:16px 34px;font-size:18px;font-weight:800;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 30px rgba(124,92,255,.35)}
+.btn:active{transform:scale(.97)}
+.note{color:#6f6f86;font-size:12px;margin-top:18px;line-height:1.5}
+#calDots{position:fixed;inset:0;display:none}
+#calDots.on{display:block}
+.calDot{position:fixed;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:rgba(124,92,255,.18);border:3px solid #7c5cff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#cfc6ff;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.calMsg{position:fixed;top:12px;left:0;right:0;text-align:center;color:#cfc6ff;font-size:16px;font-weight:700;z-index:5}
+#play{padding:0}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;width:100%;max-width:520px}
+.card{position:relative;background:#111120;border:1px solid #23233a;border-radius:16px;aspect-ratio:1/.8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .15s, border-color .2s}
+.card .em{font-size:38px}
+.card .nm{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#9a9ab0;text-transform:uppercase}
+.card.lock{border-color:#7c5cff;transform:scale(1.05)}
+.card.lock::after{content:'';position:absolute;inset:-4px;border-radius:19px;border:3px solid transparent;border-top-color:#00e5ff;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card.hit{background:#1b1435;border-color:#00e5ff}
+#hud{display:flex;gap:10px;align-items:center;padding:10px 14px 6px;width:100%;max-width:520px;flex-wrap:wrap;justify-content:center}
+.chip{font-size:11px;font-weight:800;letter-spacing:1.5px;padding:6px 12px;border-radius:20px;border:1px solid #23233a;color:#00e5ff}
+.chip.off{color:#6f6f86}
+.mini{background:#16162a;border:1px solid #23233a;color:#cfc6ff;border-radius:12px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer}
+.mini:active{transform:scale(.96)}
+#dot{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #00e5ff;background:rgba(0,229,255,.25);pointer-events:none;z-index:50;opacity:0;transition:opacity .3s;box-shadow:0 0 18px rgba(0,229,255,.5)}
+#dot.on{opacity:1}
+#cam{position:fixed;left:10px;top:10px;width:104px;height:78px;border-radius:12px;border:1px solid #23233a;object-fit:cover;z-index:60;background:#000}
+</style>
+</head>
+<body>
+<div id="gate" class="screen on">
+  <h1>EYE AI</h1>
+  <div class="sub">it watches your eyes through the camera, shows exactly where you're looking, and says it out loud.</div>
+  <button class="btn" id="startBtn">START</button>
+  <div class="note">works on phone or laptop camera.<br>you'll calibrate first: look at a dot and tap it, 9 times.<br>everything runs in your browser, nothing is uploaded.</div>
+</div>
+<div id="cal" class="screen">
+  <div class="calMsg" id="calMsg"></div>
+  <div id="calDots"></div>
+</div>
+<div id="play" class="screen">
+  <div id="hud">
+    <span class="chip" id="chip">EYE LIVE</span>
+    <button class="mini" id="muteBtn">SOUND ON</button>
+    <button class="mini" id="recalBtn">RE-CALIBRATE</button>
+  </div>
+  <div id="grid"></div>
+</div>
+<div id="dot"></div>
+<video id="cam" autoplay muted playsinline></video>
+<script>
+var ITEMS=[["🍎","APPLE"],["🐶","DOG"],["🚗","CAR"],["⚽","BALL"],["🍕","PIZZA"],["🚀","ROCKET"],["🧠","BRAIN"],["🦷","TOOTH"],["🤖","ROBOT"],["⚡","LIGHTNING"],["🎧","HEADPHONES"],["🏀","BASKETBALL"]];
+var state="gate",muted=false,lastGaze=null,gazeTime=0,lockEl=null,lockStart=0,lastSaid=0,calIdx=0,DWELL=650,COOL=1600;
+var $=function(id){return document.getElementById(id)};
+function show(id){["gate","cal","play"].forEach(function(s){$(s).classList.toggle("on",s===id)});}
+function speak(t){if(muted||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=1.05;var vs=speechSynthesis.getVoices().filter(function(v){return/vi|en/.test(v.lang)});if(vs[0])u.voice=vs[0];speechSynthesis.speak(u);}catch(e){}}
+function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});}
+async function loadWG(){
+  var urls=["https://cdn.jsdelivr.net/npm/webgazer@3.1.2/src/webgazer.js","https://webgazer.cs.boston.edu/webgazer.js","https://unpkg.com/webgazer@3.1.2/src/webgazer.js"];
+  for(var i=0;i<urls.length;i++){try{await loadScript(urls[i]);if(window.webgazer)return true;}catch(e){}}
+  return false;
+}
+function buildGrid(){
+  var g=$("grid");g.innerHTML="";
+  ITEMS.forEach(function(it){
+    var c=document.createElement("div");c.className="card";
+    c.innerHTML='<div class="em">'+it[0]+'</div><div class="nm">'+it[1]+'</div>';
+    c.dataset.name=it[1];g.appendChild(c);
+  });
+}
+function onGaze(data){
+  if(data&&typeof data.x==="number"&&typeof data.y==="number"){lastGaze=data;gazeTime=Date.now();}else{lastGaze=null;}
+}
+function loop(){
+  requestAnimationFrame(loop);
+  if(state!=="play")return;
+  var now=Date.now(),dot=$("dot");
+  var fresh=lastGaze&&(now-gazeTime)<400;
+  dot.classList.toggle("on",!!fresh);
+  if(!fresh){if(lockEl){lockEl.classList.remove("lock","hit");lockEl=null;}return;}
+  var x=Math.max(0,Math.min(window.innerWidth,lastGaze.x)),y=Math.max(0,Math.min(window.innerHeight,lastGaze.y));
+  dot.style.left=x+"px";dot.style.top=y+"px";
+  var el=document.elementFromPoint(x,y);
+  var card=el&&el.closest?el.closest(".card"):null;
+  if(card!==lockEl){
+    if(lockEl)lockEl.classList.remove("lock","hit");
+    lockEl=card;lockStart=now;
+    if(card)card.classList.add("lock");
+  }
+  if(lockEl){
+    var p=now-lockStart;
+    if(p>=DWELL&&now-lastSaid>COOL){
+      lastSaid=now;lockEl.classList.add("hit");lockEl.classList.remove("lock");
+      speak("you are looking at the "+lockEl.dataset.name);
+      setTimeout(function(){if(lockEl)lockEl.classList.remove("hit")},700);
+      lockEl=null;
+    }
+  }
+}
+function startCal(){
+  show("cal");state="cal";calIdx=0;runCalStep();
+}
+function runCalStep(){
+  var wrap=$("calDots");wrap.innerHTML="";
+  if(calIdx>=9){calDone();return;}
+  var fx=[.15,.5,.85][calIdx%3],fy=[.15,.5,.85][Math.floor(calIdx/3)];
+  var x=Math.round(fx*window.innerWidth),y=Math.round(fy*window.innerHeight);
+  $("calMsg").textContent="step "+(calIdx+1)+" of 9: look at the dot, then tap it";
+  var d=document.createElement("div");d.className="calDot";d.textContent=String(calIdx+1);
+  d.style.left=x+"px";d.style.top=y+"px";
+  d.addEventListener("click",function(ev){
+    ev.stopPropagation();
+    try{webgazer.recordScreenPosition(x,y,"click");}catch(e){}
+    calIdx++;setTimeout(runCalStep,120);
+  });
+  wrap.appendChild(d);
+}
+function calDone(){
+  $("calDots").innerHTML="";show("play");state="play";
+  $("chip").textContent="EYE LIVE";$("chip").classList.remove("off");
+  speak("calibration done. look at something and i will say it");
+}
+$("startBtn").addEventListener("click",async function(){
+  var b=$("startBtn");b.textContent="LOADING CAMERA...";b.disabled=true;
+  var ok=await loadWG();
+  if(!ok){b.textContent="TRACKER FAILED - RELOAD";return;}
+  try{
+    webgazer.setGazeListener(onGaze).setRegression("ridge").setTracker("TFFacemesh");
+    webgazer.showVideoPreview(false).showPredictionPoints(false).showFaceOverlay(false);
+    webgazer.saveDataAcrossSessions(true);
+    await webgazer.begin();
+    var v=document.querySelector("video");if(v){v.id="cam";}
+  }catch(e){b.textContent="CAMERA BLOCKED - ALLOW CAMERA";return;}
+  buildGrid();startCal();
+});
+$("muteBtn").addEventListener("click",function(){muted=!muted;this.textContent=muted?"SOUND OFF":"SOUND ON";if(muted){try{speechSynthesis.cancel()}catch(e){}}});
+$("recalBtn").addEventListener("click",startCal);
+if("speechSynthesis"in window){speechSynthesis.onvoiceschanged=function(){};}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
