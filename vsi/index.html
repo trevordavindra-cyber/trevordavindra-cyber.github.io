@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VISUAL INTELLIGENCE AI — SPEECH + GAZE</title>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort.min.js"></script>
+<style>
+:root{
+  --bg:#07090f; --panel:#0d1220; --panel2:#111832; --line:#1c2542;
+  --txt:#dfe6ff; --dim:#8b97c4; --acc:#38e0ff; --acc2:#7c5cff;
+  --good:#41e58b; --warn:#ffb648; --bad:#ff5d73;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--txt); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; min-height:100vh;}
+header{display:flex; align-items:center; justify-content:space-between; padding:14px 18px; border-bottom:1px solid var(--line); position:sticky; top:0; background:rgba(7,9,15,.92); z-index:5;}
+h1{font-size:17px; letter-spacing:2px; font-weight:700;}
+h1 span{color:var(--acc);}
+.chips{display:flex; gap:8px; align-items:center;}
+.chip{font-size:11px; padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--dim); letter-spacing:1px;}
+.chip.live{color:var(--bad); border-color:#5a2030; font-weight:700;}
+.dot{display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--bad); margin-right:6px; animation:pulse 1.2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+main{display:grid; grid-template-columns:1fr; gap:14px; padding:14px 18px 40px; max-width:1080px; margin:0 auto;}
+@media(min-width:860px){main{grid-template-columns:1fr 1fr;}}
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+.panel h2{font-size:12px; letter-spacing:2px; color:var(--dim); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;}
+.state{font-size:10px; padding:3px 8px; border-radius:6px; background:var(--panel2); color:var(--dim);}
+.state.on{color:var(--good);}
+.state.warn{color:var(--warn);}
+.videoWrap{position:relative; border-radius:10px; overflow:hidden; background:#000; aspect-ratio:4/3;}
+video, #overlay{position:absolute; inset:0; width:100%; height:100%; object-fit:cover;}
+video{transform:scaleX(-1);}
+#overlay{transform:scaleX(-1); pointer-events:none;}
+.speechText{min-height:64px; font-size:17px; line-height:1.5; padding:10px; background:var(--panel2); border-radius:8px; margin:10px 0;}
+.speechText .u{color:var(--warn);}
+.speechText .c{color:var(--good);}
+.bar{height:7px; background:var(--panel2); border-radius:99px; overflow:hidden; margin:5px 0 2px;}
+.bar i{display:block; height:100%; background:linear-gradient(90deg,var(--acc2),var(--acc)); width:0%;}
+.muted{font-size:11px; color:var(--dim);}
+.gazeBox{display:flex; align-items:center; gap:16px; margin:8px 0;}
+.glyph{font-size:52px; width:84px; height:84px; border-radius:50%; background:var(--panel2); display:flex; align-items:center; justify-content:center; color:var(--acc); border:2px solid var(--line);}
+.glyph.live{border-color:var(--acc);}
+.gazeInfo{flex:1;}
+.dirWord{font-size:22px; font-weight:700; letter-spacing:1px;}
+.kv{display:flex; justify-content:space-between; font-size:12px; color:var(--dim); padding:2px 0;}
+.kv b{color:var(--txt); font-weight:600;}
+#timeline{max-height:180px; overflow-y:auto; font-size:12px;}
+.tl{display:flex; gap:10px; padding:4px 0; border-bottom:1px dashed var(--line);}
+.tl .t{color:var(--dim); min-width:64px;}
+.tl.speech b{color:var(--good);}
+.tl.gaze{color:var(--acc);}
+.tl.sys{color:var(--dim);}
+.btns{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;}
+button{background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:9px; padding:10px 16px; font-size:13px; letter-spacing:1px; cursor:pointer;}
+button:disabled{opacity:.4; cursor:default;}
+button.go{background:linear-gradient(90deg,var(--acc2),var(--acc)); color:#04101a; font-weight:800; border:none;}
+button.danger{border-color:#5a2030; color:var(--bad);}
+.foot{font-size:10.5px; color:var(--dim); line-height:1.6; margin-top:10px;}
+#consent{position:fixed; inset:0; background:rgba(3,5,10,.88); display:flex; align-items:center; justify-content:center; z-index:50; padding:20px;}
+#consent .card{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; max-width:430px;}
+#consent h3{margin-bottom:10px; letter-spacing:1px;}
+#consent p{font-size:13px; color:var(--dim); line-height:1.7; margin-bottom:16px;}
+#calib{position:fixed; inset:0; background:rgba(3,5,10,.9); z-index:40; display:none; align-items:center; justify-content:center; flex-direction:column; gap:18px;}
+#calDot{width:46px; height:46px; border-radius:50%; background:radial-gradient(circle,#7ef3ff,#38e0ff 60%,rgba(56,224,255,.15)); box-shadow:0 0 40px #38e0ff; position:relative; left:0; top:0;}
+#calMsg{font-size:14px; color:var(--txt); letter-spacing:1px;}
+.loadbar{height:10px; background:var(--panel2); border-radius:99px; overflow:hidden; margin:8px 0;}
+.loadbar i{display:block; height:100%; background:linear-gradient(90deg,var(--acc2),var(--acc)); width:0%; transition:width .3s;}
+pre#log{font-size:11px; color:var(--good); white-space:pre-wrap; max-height:60vh; overflow:auto;}
+</style>
+</head>
+<body>
+<header>
+  <h1>VISUAL <span>INTELLIGENCE</span> AI</h1>
+  <div class="chips">
+    <div class="chip" id="chipCam">CAMERA OFF</div>
+    <div class="chip" id="chipFps">0 FPS</div>
+  </div>
+</header>
+<main>
+  <section class="panel">
+    <h2>CAMERA INPUT <span class="state" id="stCam">OFFLINE</span></h2>
+    <div class="videoWrap">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+    </div>
+    <div class="btns">
+      <button class="go" id="bStart">START</button>
+      <button id="bPause" disabled>PAUSE</button>
+      <button id="bCal" disabled>CALIBRATE GAZE</button>
+      <button class="danger" id="bStop" disabled>STOP</button>
+    </div>
+    <div class="foot">Everything runs in your browser. Video never leaves your device. Nothing is uploaded.</div>
+  </section>
+  <section style="display:flex; flex-direction:column; gap:14px;">
+    <div class="panel">
+      <h2>VISUAL SPEECH (LIP READING) <span class="state" id="stSpeech">OFFLINE</span></h2>
+      <div class="speechText" id="speechText">transcription appears here</div>
+      <div class="kv"><span>CONFIDENCE</span><b id="speechConf">—</b></div>
+      <div class="bar"><i id="speechBar"></i></div>
+      <div class="kv"><span>MODEL</span><b id="speechModel">not loaded</b></div>
+      <div class="loadbar" id="loadWrap" style="display:none"><i id="loadBar"></i></div>
+      <div class="muted" id="loadMsg"></div>
+    </div>
+    <div class="panel">
+      <h2>EYE GAZE <span class="state" id="stGaze">OFFLINE</span></h2>
+      <div class="gazeBox">
+        <div class="glyph" id="gGlyph">·</div>
+        <div class="gazeInfo">
+          <div class="dirWord" id="gDir">—</div>
+          <div class="kv"><span>CONFIDENCE</span><b id="gConf">—</b></div>
+          <div class="bar"><i id="gBar"></i></div>
+          <div class="kv"><span>HEAD TURN</span><b id="gHead">—</b></div>
+        </div>
+      </div>
+      <div class="muted">Estimates eye direction only (left, right, up, down, center). It cannot read thoughts, intentions or emotions.</div>
+    </div>
+    <div class="panel">
+      <h2>TIMELINE <span class="state" id="stSess">NO SESSION</span></h2>
+      <div id="timeline"></div>
+      <div class="btns"><button id="bExport" disabled>EXPORT SESSION SUMMARY</button></div>
+    </div>
+  </section>
+</main>
+<div id="consent">
+  <div class="card">
+    <h3>CAMERA CONSENT</h3>
+    <p>This app uses your camera to read lip movements and eye direction. All processing happens on your device: no video, frames or landmarks are ever uploaded or stored. You can pause or stop at any time, and the session summary contains no video.</p>
+    <div class="btns">
+      <button class="go" id="bAgree">I AGREE — ENABLE CAMERA</button>
+      <button id="bDecline">NOT NOW</button>
+    </div>
+  </div>
+</div>
+<div id="calib"><div id="calMsg"></div><div id="calDot"></div></div>
+<script src="app.js" defer></script>
+</body>
+</html>
