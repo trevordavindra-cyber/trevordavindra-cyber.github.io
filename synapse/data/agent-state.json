@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 148,
+  "cycle": 149,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798540595212,
+      "type": "act",
+      "src": "server",
+      "text": "SCOUT → Artificial general intelligence: Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unli"
+    },
+    {
+      "t": 1798540595059,
+      "type": "think",
+      "src": "server",
+      "text": "SCOUT (server) — verify one new research topic and file it"
+    },
     {
       "t": 1798512652602,
       "type": "act",
@@ -1190,22 +1202,15 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795435150812,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Knowledge graph: In knowledge representation and reasoning, a knowledge graph is a knowledge base that uses a graph-structured data model or topology to represent and operate on data. Kno"
-    },
-    {
-      "t": 1795435150423,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
     "long": [
+      {
+        "t": 1798540595211,
+        "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unlike artificial narrow intelligence (ANI), whose ability is confined to well‑defined tas",
+        "kind": "fact"
+      },
       {
         "t": 1798512652602,
         "text": "research: Reinforcement learning — In machine learning and optimal control, reinforcement learning (RL) is concerned with how an intelligent agent should take actions in a dynamic environment in order to maximize a reward signal. Reinforcement learning is one of the three basic machine learning para",
@@ -1234,11 +1239,6 @@
       {
         "t": 1798324936986,
         "text": "research: Mixture of experts — Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE represents a form of ensemble learning",
-        "kind": "fact"
-      },
-      {
-        "t": 1798311496288,
-        "text": "research: Artificial general intelligence — Artificial general intelligence (AGI) is a hypothetical type of artificial intelligence that can match or exceed the cognitive versatility and proficiency of humans. Unlike artificial narrow intelligence (ANI), whose ability is confined to well‑defined tas",
         "kind": "fact"
       },
       {
@@ -1387,7 +1387,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 136,
+    "done": 137,
     "failed": 12,
     "toolStats": {}
   },
