@@ -15,7 +15,7 @@ const HF='https://huggingface.co/eschmechel/auto-avsr-lrs3-vsr-int8-onnx/resolve
 const MODEL_URL=HF+'lipread_ctc.int8.onnx';
 const TOKENS_URL=HF+'tokens.json';
 const MODEL_BYTES=203357712;
-const FD_VER='0.4.1633559619', FM_VER='0.4.1633559619';
+const FD_VER='0.4.1646425229', FM_VER='0.4.1633559619';
 const FD_JS='https://cdn.jsdelivr.net/npm/@mediapipe/face_detection@'+FD_VER+'/face_detection.js';
 const FM_JS='https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh@'+FM_VER+'/face_mesh.js';
 const REF=[[102.0739,94.2723],[156.3613,93.5782],[129.0037,135.9034],[129.3134,157.8230]];
