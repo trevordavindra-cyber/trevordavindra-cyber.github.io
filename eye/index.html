@@ -36,7 +36,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:2px;background:linear-gradient(
 .mini:active{transform:scale(.96)}
 #dot{position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #00e5ff;background:rgba(0,229,255,.25);pointer-events:none;z-index:50;opacity:0;transition:opacity .3s;box-shadow:0 0 18px rgba(0,229,255,.5)}
 #dot.on{opacity:1}
-#cam{position:fixed;left:10px;top:10px;width:104px;height:78px;border-radius:12px;border:1px solid #23233a;object-fit:cover;z-index:60;background:#000}
+video#webgazerVideoFeed{position:fixed;left:10px;top:10px;width:104px;height:78px;border-radius:12px;border:1px solid #23233a;object-fit:cover;z-index:60;background:#000}
 </style>
 </head>
 <body>
@@ -59,7 +59,6 @@ h1{font-size:34px;font-weight:800;letter-spacing:2px;background:linear-gradient(
   <div id="grid"></div>
 </div>
 <div id="dot"></div>
-<video id="cam" autoplay muted playsinline></video>
 <script>
 var ITEMS=[["🍎","APPLE"],["🐶","DOG"],["🚗","CAR"],["⚽","BALL"],["🍕","PIZZA"],["🚀","ROCKET"],["🧠","BRAIN"],["🦷","TOOTH"],["🤖","ROBOT"],["⚡","LIGHTNING"],["🎧","HEADPHONES"],["🏀","BASKETBALL"]];
 var state="gate",muted=false,lastGaze=null,gazeTime=0,lockEl=null,lockStart=0,lastSaid=0,calIdx=0,DWELL=650,COOL=1600;
@@ -68,7 +67,7 @@ function show(id){["gate","cal","play"].forEach(function(s){$(s).classList.toggl
 function speak(t){if(muted||!("speechSynthesis"in window))return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.rate=1.05;var vs=speechSynthesis.getVoices().filter(function(v){return/vi|en/.test(v.lang)});if(vs[0])u.voice=vs[0];speechSynthesis.speak(u);}catch(e){}}
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});}
 async function loadWG(){
-  var urls=["https://cdn.jsdelivr.net/npm/webgazer@3.1.2/src/webgazer.js","https://webgazer.cs.boston.edu/webgazer.js","https://unpkg.com/webgazer@3.1.2/src/webgazer.js"];
+  var urls=["https://cdn.jsdelivr.net/npm/webgazer@3.5.3/dist/webgazer.js","https://webgazer.cs.brown.edu/webgazer.js"];
   for(var i=0;i<urls.length;i++){try{await loadScript(urls[i]);if(window.webgazer)return true;}catch(e){}}
   return false;
 }
@@ -141,7 +140,7 @@ $("startBtn").addEventListener("click",async function(){
     webgazer.showVideoPreview(false).showPredictionPoints(false).showFaceOverlay(false);
     webgazer.saveDataAcrossSessions(true);
     await webgazer.begin();
-    var v=document.querySelector("video");if(v){v.id="cam";}
+    var v=document.getElementById("webgazerVideoFeed");if(v){v.style.display="block";v.muted=true;}
   }catch(e){b.textContent="CAMERA BLOCKED - ALLOW CAMERA";return;}
   buildGrid();startCal();
 });
