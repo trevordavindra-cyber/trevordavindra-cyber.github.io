@@ -74,7 +74,8 @@ function add(cls,tag,text){welcome.style.display='none';trash.classList.add('on'
 function save(){try{localStorage.setItem('truth-hist',JSON.stringify(history.slice(-40)))}catch(e){}}
 function load(){try{const h=JSON.parse(localStorage.getItem('truth-hist')||'[]');if(Array.isArray(h)){history=h;h.forEach(m=>add(m.role==='user'?'u':'a',m.role==='user'?'you':'truth',m.content))}}catch(e){}}
 async function callBase(base,messages,onTok){
-  const res=await fetch(base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,messages:messages,max_tokens:2000,stream:true})});
+  const ac=new AbortController();const killer=setTimeout(()=>ac.abort(),90000);
+  const res=await fetch(base,{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,body:JSON.stringify({model:MODEL,messages:messages,max_tokens:2000,stream:true})});
   if(res.status===429){const ra=res.headers.get('Retry-After');throw{retry:parseInt(ra||'5',10),kind:'rate'}}
   if(res.status===402)throw{retry:25,kind:'rate'}
   if(res.status===503)throw{retry:3,kind:'busy'};
@@ -84,13 +85,13 @@ async function callBase(base,messages,onTok){
     let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
       if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')continue;
       try{const j=JSON.parse(data);const t=j.choices&&j.choices[0]&&(j.choices[0].delta?j.choices[0].delta.content:j.choices[0].message&&j.choices[0].message.content);if(t){got=true;onTok(t)}}catch(e){}}}
-  if(!got)throw{retry:1,kind:'empty'};
+  clearTimeout(killer);if(!got)throw{retry:1,kind:'empty'};
 }
 async function horde(messages){
   const prompt=messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content).join('\n')+'\nAssistant:';
   const r=await fetch('https://aihorde.net/api/v2/generate/text/async',{method:'POST',headers:{'Content-Type':'application/json','apikey':'0000000000'},body:JSON.stringify({prompt,max_length:512,max_context_length:2048})});
   if(!r.ok)throw{retry:0,kind:'horde'};const j=await r.json();const id=j.id;if(!id)throw{retry:0,kind:'horde'};
-  for(let n=0;n<45;n++){await new Promise(s=>setTimeout(s,2000));
+  for(let n=0;n<10;n++){await new Promise(s=>setTimeout(s,2000));
     const c=await fetch('https://aihorde.net/api/v2/generate/text/check/'+id);if(!c.ok)continue;const cj=await c.json();
     if(cj.done&&cj.generations&&cj.generations.length)return cj.generations[0].text;
     if(cj.faulted)throw{retry:0,kind:'horde'};}
@@ -104,7 +105,7 @@ async function ask(q){
   for(let pass=0;pass<2&&!done;pass++){
     if(pass){st.textContent='brain cooling down, retrying';await new Promise(s=>setTimeout(s,25000))}
     for(let base of BASES){try{await callBase(base,messages,t=>{acc+=t;out.innerHTML=fmt(acc);log.scrollTop=log.scrollHeight});done=true;break}catch(e){
-    if(e&&e.retry&&e.kind==='rate'){st.textContent='cooling down, waiting '+e.retry+'s';await new Promise(s=>setTimeout(s,Math.min(e.retry,40)*1000));continue}
+    if(e&&e.retry&&e.kind==='rate'){let left=Math.min(e.retry,40);while(left>0){st.textContent='free tier cooling, '+left+'s';await new Promise(s=>setTimeout(s,1000));left--}continue}
     if(e&&e.retry&&e.kind==='busy'){st.textContent='busy, retrying';await new Promise(s=>setTimeout(s,3000));continue}
   }}}
   if(!done){st.textContent='brain busy, asking the horde fleet';
