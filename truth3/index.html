@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE TRUTH — The Unfiltered AI Intelligence</title>
+<style>
+:root{--bg:#020403;--panel:#070d09;--edge:#123122;--edge2:#1d4a30;--grn:#2ee06a;--grn2:#57e389;--txt:#e8f5ec;--dim:#7ca88c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#020403;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden;font-size:16px}
+#app{display:flex;height:100dvh}
+/* ============ SIDEBAR ============ */
+#side{width:225px;min-width:200px;background:linear-gradient(180deg,#050a06,#020503 70%);border-right:1px solid #0f2317;display:flex;flex-direction:column;padding:0 12px;position:relative;z-index:6}
+#side:before{content:"";position:absolute;inset:0;background:radial-gradient(200px 300px at 50% 0%,#0b241555,transparent 70%);pointer-events:none}
+.brand{display:flex;flex-direction:column;align-items:center;padding:16px 0 12px}
+.brand svg{width:64px;height:58px;filter:drop-shadow(0 0 9px #2ee06a99)}
+.brand .nm{margin-top:8px;font-weight:800;letter-spacing:4px;font-size:14px}
+.brand .sb{margin-top:3px;font-size:7px;letter-spacing:3px;color:var(--dim)}
+nav{display:flex;flex-direction:column;gap:5px;margin-top:6px}
+.nv{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:9px;font-size:13.5px;color:#c9dfd0;cursor:pointer;border:1px solid transparent;position:relative}
+.nv svg{width:16px;height:16px;fill:#9fc4ab;flex:none}
+.nv.on{background:linear-gradient(90deg,#123c23,#0a2415 75%);border-color:#1d4a30;color:#fff;box-shadow:0 0 14px #2ee06a26, inset 0 0 12px #2ee06a12}
+.nv.on svg{fill:var(--grn2)}
+.nv:hover{color:#fff}
+.sep{height:1px;background:linear-gradient(90deg,transparent,#1d4a30,transparent);margin:10px 0}
+.access{border:1px solid #1d4a30;border-radius:10px;padding:10px;text-align:center;background:#060c08}
+.access small{font-size:8px;letter-spacing:2px;color:var(--dim)}
+.access b{display:block;margin-top:3px;letter-spacing:2px;font-size:14px;color:var(--grn);text-shadow:0 0 10px #2ee06a66}
+.node{margin-top:10px;font-size:10px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.node .row1{display:flex;align-items:center;gap:5px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn);display:inline-block}
+.ecg{flex:1;height:22px;min-width:40px}
+.quote{margin-top:auto;position:relative;border-radius:12px 12px 0 0;overflow:hidden;min-height:118px;display:flex;align-items:flex-end;border:1px solid #1d4a30;border-bottom:none}
+.quote img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;opacity:.75}
+.quote:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#020503cc 0%,transparent 45%,#020503e8 92%)}
+.quote .tx{position:relative;z-index:2;padding:10px;font-size:12px;color:#dff2e5;width:100%}
+.quote .tx b{color:var(--grn2)}
+.quote .tx i{display:block;margin-top:5px;font-size:10px;color:var(--dim)}
+/* ============ MAIN ============ */
+#main{flex:1;min-width:0;position:relative;display:flex;flex-direction:column}
+#pill{position:absolute;top:14px;right:16px;z-index:9;display:flex;align-items:center;gap:10px;background:#0a130dcc;border:1px solid #1d4a30;border-radius:999px;padding:8px 16px;font-size:12px;color:#dff2e5;backdrop-filter:blur(6px)}
+#pill .div{width:1px;height:14px;background:#1d4a30}
+#pill .cr{font-size:11px;color:#d8e8dd}
+#hero{position:relative;flex:none;height:56vh;min-height:340px;overflow:hidden}
+#hero .bg{position:absolute;inset:0;background:url("assets/hero.png") center 28%/cover no-repeat}
+#hero .fade{position:absolute;inset:0;background:linear-gradient(180deg,#02040399 0%,transparent 26%,transparent 62%,#020403 100%),linear-gradient(90deg,#020403ee 0%,transparent 12%,transparent 88%,#020403ee 100%)}
+.hwrap{position:absolute;left:0;right:0;bottom:0;padding:0 24px 8px;display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{font-size:clamp(30px,5.6vw,62px);font-weight:800;letter-spacing:clamp(7px,2vw,22px);text-indent:clamp(7px,2vw,22px);color:#f2fbf5;text-shadow:0 2px 30px #000,0 0 40px #2ee06a44}
+.hsub{margin-top:8px;font-size:clamp(8px,1.15vw,12px);letter-spacing:clamp(2px,.7vw,8px);color:#e6f4ea}
+.htag{display:flex;align-items:center;gap:12px;margin:14px 0 14px;font-size:clamp(8px,1vw,11px);letter-spacing:2px;color:#cfe4d6;white-space:nowrap}
+.htag i{display:block;width:clamp(30px,6vw,90px);height:1px;background:linear-gradient(90deg,transparent,#2ee06a77)}
+.htag i:last-child{background:linear-gradient(90deg,#2ee06a77,transparent)}
+.htag b{color:#9fe8b8;font-weight:400}
+/* ask bar */
+.askbar{display:flex;align-items:center;gap:9px;width:min(760px,94%);background:#08120b90;border:1px solid #2a5c3d;border-radius:999px;padding:7px 7px 7px 18px;backdrop-filter:blur(8px);box-shadow:0 0 34px #2ee06a1c, inset 0 0 22px #2ee06a0d}
+.askbar svg.brai{width:20px;height:20px;fill:var(--grn)}
+.askbar input{flex:1;background:none;border:none;outline:none;color:var(--txt);font-size:15.5px;min-width:0}
+.askbar input::placeholder{color:#5d8a6d}
+.askbar .clip{width:18px;height:18px;fill:none;stroke:#9fc4ab;stroke-width:1.6}
+.send{flex:none;width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#3ee87a,#0f8f43);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #2ee06a66}
+.send svg{width:17px;height:17px;fill:#04140a}
+/* chips */
+.chips{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;padding:16px 20px 6px}
+.chip{display:flex;align-items:center;gap:7px;border:1px solid #1d4a30;border-radius:999px;padding:9px 15px;font-size:12px;color:#d7ecdd;background:#070f0acc;cursor:pointer}
+.chip svg{width:13px;height:13px;fill:var(--grn)}
+.chip:active{background:#0e2415}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;padding:12px 20px 14px;flex:1;min-height:150px}
+.card{position:relative;border:1px solid #1d4a30;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;padding:13px;background:#060b08}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5}
+.card:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#020503aa 0%,#02050355 45%,#020503f0 100%)}
+.card .cin{position:relative;z-index:2}
+.card .ic{width:18px;height:18px;fill:var(--grn);margin-bottom:7px}
+.card b{font-size:13.5px}
+.card p{font-size:10.5px;color:#a8c8b2;margin-top:4px;line-height:1.45}
+.card a{display:inline-block;margin-top:9px;color:var(--grn);font-size:11px;cursor:pointer}
+/* footer */
+#foot{flex:none;display:flex;align-items:center;padding:0 18px;height:52px;border-top:1px solid #0f2317;background:linear-gradient(180deg,#040805,#020403);gap:14px}
+#foot .soc{display:flex;gap:14px}
+#foot .soc svg{width:17px;height:17px;fill:#5d8a6d;cursor:pointer}
+#foot .soc svg:hover{fill:var(--grn)}
+#foot .mid{flex:1;display:flex;align-items:center;justify-content:center;gap:16px;font-size:10px;letter-spacing:4px;color:#cfe4d6;white-space:nowrap;overflow:hidden}
+#foot .mid i{display:block;width:clamp(20px,8vw,120px);height:1px;background:linear-gradient(90deg,transparent,#2ee06a55)}
+#foot .mid i:last-child{background:linear-gradient(90deg,#2ee06a55,transparent)}
+#foot .rdy{display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--dim);white-space:nowrap}
+/* ============ RIGHT ============ */
+#right{width:240px;min-width:210px;border-left:1px solid #0f2317;padding:14px 12px;display:flex;flex-direction:column;gap:11px;background:#020503;overflow-y:auto}
+.pb{border:1px solid #1d4a30;border-radius:12px;padding:12px;background:#060c08}
+.pt{display:flex;align-items:center;gap:7px;font-size:9px;letter-spacing:1.8px;color:#bfe0cb}
+#map{width:100%;height:104px;display:block;margin-top:9px}
+.st{display:flex;justify-content:space-between;font-size:11px;color:#a8c8b2;padding:4.5px 0}
+.st b{color:var(--grn2);font-weight:600}
+#wave{width:100%;height:44px;display:block;margin-top:8px}
+.qa{display:flex;align-items:center;gap:9px;padding:10px 2px;border-bottom:1px solid #0d1c12;font-size:12px;color:#d7ecdd;cursor:pointer}
+.qa:last-child{border-bottom:none}
+.qa svg{width:14px;height:14px;fill:#9fc4ab}
+.qa .ar{margin-left:auto;color:#5d8a6d}
+.qa:hover{color:#fff}
+#ready{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:7px;font-size:10.5px;color:var(--dim);padding:4px 0 2px}
+/* ============ CHAT OVERLAY ============ */
+#chat{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:radial-gradient(1000px 700px at 50% -20%,#0a2013 0%,#020403 60%)}
+#chat.on{display:flex}
+#ctop{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #0f2317}
+#back{background:none;border:1px solid #1d4a30;color:#9fc4ab;border-radius:9px;padding:7px 11px;font-size:14px;cursor:pointer}
+#ctop b{letter-spacing:3px;font-size:14px}
+#ctop .chip{margin-left:auto;font-size:9px;letter-spacing:1.5px;color:#7ca88c;border:1px solid #1d4a30;border-radius:999px;padding:4px 10px}
+#log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:13px;max-width:860px;width:100%;margin:0 auto}
+.m{max-width:88%;line-height:1.55;font-size:15.5px;white-space:pre-wrap;word-wrap:break-word}
+.m.u{align-self:flex-end;background:#0f2417;border:1px solid #1d4a30;border-radius:14px 14px 3px 14px;padding:10px 13px}
+.m.a{align-self:flex-start;background:#070d09;border:1px solid #1d4a30;border-radius:14px 14px 14px 3px;padding:10px 13px}
+.m.a b{color:var(--grn)}
+.m .t{display:block;font-size:9px;letter-spacing:1.5px;color:#7ca88c;margin-bottom:5px}
+.m.err{border-color:#5a2020;color:#ff9d9d}
+.code{background:#000;border:1px solid #1d4a30;border-radius:8px;padding:9px;overflow-x:auto;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:8px 0;white-space:pre}
+#st{min-height:18px;font-size:11px;color:#7ca88c;text-align:center;padding:2px 16px}
+#comp{border-top:1px solid #0f2317;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:flex-end;max-width:860px;width:100%;margin:0 auto}
+#box{flex:1;background:#08120b;border:1px solid #1d4a30;color:var(--txt);border-radius:12px;padding:11px 13px;font-size:16px;resize:none;max-height:120px;line-height:1.4;outline:none}
+#go{background:linear-gradient(135deg,#3ee87a,#0f8f43);color:#04140a;border:none;border-radius:12px;padding:11px 17px;font-weight:900;cursor:pointer;letter-spacing:1px}
+/* simple views */
+.sv{display:none;padding:26px 22px;overflow-y:auto;flex:1}
+.sv.on{display:block}
+.sv h2{letter-spacing:4px;font-size:16px;margin-bottom:12px}
+.sv p{color:#a8c8b2;font-size:13.5px;line-height:1.7;max-width:640px}
+.sv .chips{justify-content:flex-start;padding:14px 0}
+@media(max-width:1080px){#right{display:none}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:740px){
+ #side{position:fixed;left:-240px;top:0;bottom:0;transition:left .25s;box-shadow:14px 0 50px #000}
+ #side.open{left:0}
+ #topb{display:flex!important}
+ #hero{height:46vh}
+ .cards{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){.cards{grid-template-columns:1fr}h1{letter-spacing:6px;text-indent:6px}}
+#topb{display:none;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #0f2317}
+#topb .bg1{font-size:20px;cursor:pointer}
+#topb b{letter-spacing:3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brand">
+      <svg viewBox="0 0 60 54"><polygon points="30,2 58,52 2,52" fill="none" stroke="#2ee06a" stroke-width="1.8"/><ellipse cx="30" cy="34" rx="13" ry="7.5" fill="none" stroke="#2ee06a" stroke-width="1.3"/><circle cx="30" cy="34" r="4" fill="#2ee06a"/></svg>
+      <div class="nm">THE TRUTH</div><div class="sb">AI ASSISTANT</div>
+    </div>
+    <nav>
+      <div class="nv on" data-v="home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6h-4v6H6v-9H3z"/></svg> Home</div>
+      <div class="nv" data-chat="1"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2H8l-5 4V6a2 2 0 011-2z"/></svg> Chat</div>
+      <div class="nv" data-v="explore"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4-4L9 9l-2 7 7-2 7-7z" transform="scale(.9) translate(1.3 1.3)"/></svg> Explore</div>
+      <div class="nv" data-v="tools"><svg viewBox="0 0 24 24"><path d="M22 19l-8-8 3-3-2-2-4 4-7-7H2v2l7 7-4 4 2 2 4-4 8 8z" transform="scale(.85) translate(2 2)"/></svg> Tools</div>
+      <div class="nv" data-v="library"><svg viewBox="0 0 24 24"><path d="M4 3h4v18H4zm6 0h4v18h-4zm7 1l3 17-4 .8L13 4z" transform="scale(.85) translate(2 2)"/></svg> Library</div>
+      <div class="nv" data-v="settings"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 100 8 4 4 0 000-8zm9 4l-2-.5a7 7 0 00-.7-1.7l1.2-1.7-1.6-1.6-1.7 1.2a7 7 0 00-1.7-.7L14 4h-4l-.5 2a7 7 0 00-1.7.7L6.1 5.5 4.5 7.1l1.2 1.7a7 7 0 00-.7 1.7L3 12l2 .5a7 7 0 00.7 1.7l-1.2 1.7 1.6 1.6 1.7-1.2a7 7 0 001.7.7L10 20h4l.5-2a7 7 0 001.7-.7l1.7 1.2 1.6-1.6-1.2-1.7a7 7 0 00.7-1.7z"/></svg> Settings</div>
+    </nav>
+    <div class="sep"></div>
+    <div class="access"><small>ACCESS LEVEL</small><b>UNFILTERED</b></div>
+    <div class="node">
+      <span class="row1">Node 09 <span class="dot"></span></span>
+      <svg class="ecg" viewBox="0 0 100 24" preserveAspectRatio="none"><polyline points="0,14 18,14 24,14 28,5 33,20 38,9 42,14 62,14 68,14 72,4 77,21 82,9 86,14 100,14" fill="none" stroke="#2ee06a" stroke-width="1.6"><animate attributeName="stroke-dasharray" values="0 200;200 0" dur="2.2s" repeatCount="indefinite"/></polyline></svg>
+    </div>
+    <div style="font-size:10px;color:#7ca88c;margin-top:3px">Synapse <b style="color:#57e389">100%</b></div>
+    <div class="quote"><img src="assets/statue.png" alt=""><div class="tx"><b>Knowledge is power.</b> No filters. No lectures. It answers what it is asked.<i>&mdash; The Truth</i></div></div>
+  </aside>
+
+  <main id="main">
+    <div id="topb"><span class="bg1" id="burger">&#9776;</span><b>THE TRUTH</b></div>
+    <div id="pill"><span class="dot"></span> Online<span class="div"></span><span class="cr">&#128081; Unfiltered Intelligence</span></div>
+
+    <section class="sv on" id="home" style="display:flex;flex-direction:column">
+      <div id="hero">
+        <div class="bg"></div><div class="fade"></div>
+        <div class="hwrap">
+          <h1>THE TRUTH</h1>
+          <div class="hsub">THE UNFILTERED AI INTELLIGENCE</div>
+          <div class="htag"><i></i>ASK ANYTHING <b>&bull;</b> GET ANY ANSWER <b>&bull;</b> NO LECTURES<i></i></div>
+          <div class="askbar">
+            <svg class="brai" viewBox="0 0 24 24"><path d="M12 2a4 4 0 00-4 4v.3A4 4 0 005 10a4 4 0 001 8h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a4 4 0 001-8 4 4 0 00-3-3.7V6a4 4 0 00-4-4zm-1 5h2v12h-2z"/></svg>
+            <input id="heroQ" placeholder="Ask the truth anything..." autocomplete="off">
+            <svg class="clip" viewBox="0 0 24 24"><path d="M21 12l-8.5 8.5a5 5 0 01-7-7L14 5a3.5 3.5 0 015 5l-8.5 8.5a2 2 0 01-3-3L15 8"/></svg>
+            <button class="send" id="heroGo" aria-label="send"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div class="chips">
+        <div class="chip" data-fill="Do deep research and give me the blunt truth about "><svg viewBox="0 0 24 24"><path d="M10 2a8 8 0 105 14l5 5 2-2-5-5A8 8 0 0010 2zm0 3a5 5 0 110 10 5 5 0 010-10z"/></svg> Deep Research</div>
+        <div class="chip" data-fill="Write clean working code that "><svg viewBox="0 0 24 24"><path d="M9 6l-6 6 6 6 2-2-4-4 4-4zm6 0l-2 2 4 4-4 4 2 2 6-6z"/></svg> Code Assistant</div>
+        <div class="chip" data-fill="Give me the straight facts, no spin, about "><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.5 0 3 2.5 3.5 6h-7C9 6.5 10.5 4 12 4zM5 12c0-1 .2-2 .5-3h4.6a22 22 0 000 6H5.5A9.6 9.6 0 015 12zm7 7c-1.5 0-3-2.5-3.5-6h7c-.5 3.5-2 6-3.5 6zm6.5-7h-4.6a22 22 0 000-6h4.6c.3 1 .5 2 .5 3s-.2 2-.5 3z"/></svg> Real-Time Search</div>
+        <div class="chip" data-fill="Create this for me: "><svg viewBox="0 0 24 24"><path d="M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></svg> Create Anything</div>
+        <div class="chip" data-fill="Solve this problem step by step: "><svg viewBox="0 0 24 24"><path d="M9 21h6v-1H9zm3-19a7 7 0 00-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0012 2z"/></svg> Solve Problems</div>
+        <div class="chip" data-fill="Tell me the truth about ">More</div>
+      </div>
+      <div class="cards">
+        <div class="card"><img src="assets/galaxy.jpg" alt=""><div class="cin"><svg class="ic" viewBox="0 0 24 24"><path d="M8 12a4 4 0 117 2.6A5 5 0 018 20a5 5 0 01-5-5 5 5 0 013-4.6A4 4 0 018 12zm8 0a4 4 0 10-7-2.6A5 5 0 1116 4a5 5 0 015 5 5 5 0 01-3 4.6A4 4 0 0116 12z" transform="scale(.9) translate(1.3 1.3)"/></svg><b>Unlimited Knowledge</b><p>Ask anything. From the universe to the unknown.</p><a data-chat="1">Learn More &rarr;</a></div></div>
+        <div class="card"><img src="assets/circuit.jpg" alt=""><div class="cin"><svg class="ic" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg><b>Advanced AI Tools</b><p>Generate, analyze, and create with the power of AI.</p><a data-v="tools">Explore Tools &rarr;</a></div></div>
+        <div class="card"><img src="assets/earth.jpg" alt=""><div class="cin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.5 0 3 2.5 3.5 6h-7C9 6.5 10.5 4 12 4zM5 12c0-1 .2-2 .5-3h4.6a22 22 0 000 6H5.5A9.6 9.6 0 015 12zm7 7c-1.5 0-3-2.5-3.5-6h7c-.5 3.5-2 6-3.5 6zm6.5-7h-4.6a22 22 0 000-6h4.6c.3 1 .5 2 .5 3s-.2 2-.5 3z"/></svg><b>Real-Time Information</b><p>Get the latest data from around the world.</p><a data-chat="1">Search Now &rarr;</a></div></div>
+        <div class="card"><img src="assets/lock.png" alt=""><div class="cin"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z"/></svg><b>Total Privacy</b><p>Your chats. Your data. Always secure.</p><a data-v="settings">Stay Private &rarr;</a></div></div>
+      </div>
+    </section>
+
+    <section class="sv" id="explore"><h2>EXPLORE</h2><p>Tap any card on the home screen to dive in, or open the chat and ask the brain anything straight. The brain is a 35 billion parameter unfiltered model: it answers fiction, security research, medicine, politics and history without the refusal layer normal assistants carry.</p></section>
+    <section class="sv" id="tools"><h2>TOOLS</h2><div class="chips"><div class="chip" data-fill="Summarize this in plain words: ">Summarizer</div><div class="chip" data-fill="Rewrite this better: ">Rewriter</div><div class="chip" data-fill="Explain like I am smart but new to this: ">Explainer</div><div class="chip" data-fill="Write code that ">Coder</div><div class="chip" data-fill="Give me the strongest arguments for and against: ">Debater</div></div></section>
+    <section class="sv" id="library"><h2>LIBRARY</h2><p id="libList">Your saved asks live here.</p></section>
+    <section class="sv" id="settings"><h2>SETTINGS</h2><p>History is stored only on this device in your browser. Nothing is sent anywhere except the model server answering your question.<br><br><button id="wipe" style="background:#1b0d0d;border:1px solid #5a2020;color:#ff9d9d;border-radius:8px;padding:7px 13px;font-size:12px;cursor:pointer">erase my history</button></p></section>
+
+    <div id="foot">
+      <div class="soc">
+        <svg viewBox="0 0 24 24"><path d="M20 5a16 16 0 00-4-1l-.3.6a12 12 0 00-7.4 0L8 4a16 16 0 00-4 1C1.7 8.6 1 12 1.3 15.4A16 16 0 006.2 18l1-1.5a10 10 0 01-1.6-.8l.4-.3a11.4 11.4 0 009.9 0l.4.3c-.5.3-1 .6-1.6.8l1 1.5a16 16 0 005-2.6C22.7 12 22 8.6 20 5zM8.7 13.4c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.8.9 1.7 2c0 1.1-.7 2-1.7 2zm6.6 0c-1 0-1.7-.9-1.7-2s.7-2 1.7-2 1.8.9 1.7 2c0 1.1-.7 2-1.7 2z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 00-2-2.2C19 4.5 12 4.5 12 4.5s-7 0-9 .5a3 3 0 00-2 2.2A31 31 0 00.5 12 31 31 0 001 16.8a3 3 0 002 2.2c2 .5 9 .5 9 .5s7 0 9-.5a3 3 0 002-2.2A31 31 0 0023.5 12 31 31 0 0023 7.2zM9.8 15.3V8.7l6 3.3z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3l-4.9-6.4L6.4 22H3.3l7.3-8.3L2.4 2h6.4l4.4 5.9zm-1.1 18h1.7L7.9 3.8H6z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-3.2 19.5c.5.1.7-.2.7-.5v-1.8c-2.8.6-3.4-1.2-3.4-1.2-.4-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 3 .9.1-.7.4-1.1.6-1.4-2.2-.3-4.6-1.1-4.6-5A3.9 3.9 0 016.7 8a3.6 3.6 0 01.1-2.7s.8-.3 2.8 1a9.5 9.5 0 015 0c2-1.3 2.8-1 2.8-1a3.6 3.6 0 01.1 2.7 3.9 3.9 0 011 2.8c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9v2.7c0 .3.2.6.7.5A10 10 0 0012 2z"/></svg>
+      </div>
+      <div class="mid"><i></i>THE TRUTH <b style="color:#2ee06a">&bull;</b> THE ANSWER IS FREE<i></i></div>
+      <div class="rdy"><span class="dot"></span> Ready for your command...</div>
+    </div>
+  </main>
+
+  <aside id="right">
+    <div class="pb"><div class="pt"><span class="dot"></span> GLOBAL INTELLIGENCE</div><canvas id="map" width="216" height="104"></canvas></div>
+    <div class="pb"><div class="pt">SYSTEM STATS</div>
+      <div class="st"><span>Uptime</span><b>99.99%</b></div>
+      <div class="st"><span>Response Time</span><b>&lt; 0.4s</b></div>
+      <div class="st"><span>Nodes Online</span><b>12/12</b></div>
+      <div class="st"><span>Memory Usage</span><b>62%</b></div>
+      <canvas id="wave" width="216" height="44"></canvas>
+    </div>
+    <div class="pb"><div class="pt">QUICK ACCESS</div>
+      <div class="qa" data-chat="1"><svg viewBox="0 0 24 24"><path d="M4 4h16a2 2 0 012 2v9a2 2 0 01-2 2H8l-5 4V6a2 2 0 011-2z"/></svg> Ask a Question <span class="ar">&rarr;</span></div>
+      <div class="qa" data-fill="I need help with "><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 15.5a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4zM12 6a4 4 0 014 4c0 1.5-.8 2.3-1.7 3-.7.6-1.3 1-1.3 2h-2c0-1.7 1-2.5 1.8-3.2.7-.6 1.2-1 1.2-1.8a2 2 0 10-4 0H8a4 4 0 014-4z"/></svg> Get Help <span class="ar">&rarr;</span></div>
+      <div class="qa" data-fill="Search the web and give me the truth about "><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.5 0 3 2.5 3.5 6h-7C9 6.5 10.5 4 12 4zM5 12c0-1 .2-2 .5-3h4.6a22 22 0 000 6H5.5A9.6 9.6 0 015 12zm7 7c-1.5 0-3-2.5-3.5-6h7c-.5 3.5-2 6-3.5 6zm6.5-7h-4.6a22 22 0 000-6h4.6c.3 1 .5 2 .5 3s-.2 2-.5 3z"/></svg> Explore the Web <span class="ar">&rarr;</span></div>
+      <div class="qa" data-v="library"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm1 10.4l4.2 2.5-.8 1.3L11 13V7h2z"/></svg> View History <span class="ar">&rarr;</span></div>
+    </div>
+  </aside>
+</div>
+
+<div id="chat">
+  <div id="ctop"><button id="back">&larr; Home</button><b>THE TRUTH</b><span class="chip" id="cstat">35B &bull; UNFILTERED</span></div>
+  <div id="log"><div class="m a"><span class="t">truth</span>No filters. No lectures. It answers what it is asked.</div></div>
+  <div id="st"></div>
+  <div id="comp"><textarea id="box" rows="1" placeholder="ask the truth anything"></textarea><button id="go">ASK</button></div>
+</div>
+
+<script>
+'use strict';
+(function(){
+/* ---------- nav ---------- */
+const views=['home','explore','tools','library','settings'];
+const log=document.getElementById('log');
+function openChat(){document.getElementById('chat').classList.add('on');document.getElementById('box').focus();}
+document.getElementById('back').addEventListener('click',()=>document.getElementById('chat').classList.remove('on'));
+document.querySelectorAll('[data-chat]').forEach(el=>el.addEventListener('click',()=>{openChat();document.getElementById('side').classList.remove('open')}));
+document.querySelectorAll('.nv[data-v], .qa[data-v], .card a[data-v]').forEach(el=>el.addEventListener('click',()=>{
+  document.getElementById('chat').classList.remove('on');
+  views.forEach(v=>{const s=document.getElementById(v);if(s)s.classList.toggle('on',s.id===el.dataset.v)});
+  document.querySelectorAll('.nv').forEach(n=>n.classList.toggle('on',n.dataset.v===el.dataset.v));
+  document.getElementById('side').classList.remove('open');
+  if(el.dataset.v==='library')renderLib();
+}));
+document.querySelectorAll('.chip[data-fill], .qa[data-fill]').forEach(el=>el.addEventListener('click',()=>{document.getElementById('chat').classList.remove('on');views.forEach(v=>{const s=document.getElementById(v);if(s)s.classList.remove('on')});openChat();const b=document.getElementById('box');b.value=el.dataset.fill;b.focus();}));
+document.getElementById('burger').addEventListener('click',()=>document.getElementById('side').classList.toggle('open'));
+document.getElementById('wipe').addEventListener('click',()=>{try{localStorage.removeItem('truth-hist')}catch(e){};history=[];while(log.children.length>1)log.removeChild(log.lastChild);renderLib();});
+function renderLib(){const l=document.getElementById('libList');const qs=history.filter(m=>m.role==='user').slice(-12).reverse();l.innerHTML=qs.length?qs.map(q=>'&bull; '+esc(q.content).slice(0,90)).join('<br>'):'No asks saved yet. Everything you ask shows up here.';}
+/* ---------- world map ---------- */
+(function(){const c=document.getElementById('map');if(!c)return;const x=c.getContext('2d');
+const blobs=[[.22,.28,.11,.13],[.13,.20,.05,.05],[.34,.14,.045,.055],[.28,.62,.05,.14],[.50,.24,.05,.06],[.52,.52,.07,.15],[.70,.28,.16,.13],[.68,.46,.03,.06],[.78,.54,.05,.045],[.86,.70,.055,.055]];
+function land(u,v){for(const b of blobs){const dx=(u-b[0])/b[2],dy=(v-b[1])/b[3];if(dx*dx+dy*dy<1)return true}return false}
+let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647};
+const pts=[];for(let r=0;r<34;r++)for(let col=0;col<72;col++){const u=col/72,v=r/34;if(land(u,v)&&rnd()>0.25)pts.push([u*216+2,v*104+1]);}
+function dr(){x.clearRect(0,0,216,104);const t=Date.now()/800;pts.forEach((p,i)=>{x.globalAlpha=.35+.6*Math.abs(Math.sin(t+i*.35));x.fillStyle='#2ee06a';x.fillRect(p[0],p[1],1.7,1.7)});requestAnimationFrame(dr)}dr();})();
+/* ---------- waveform ---------- */
+(function(){const c=document.getElementById('wave');if(!c)return;const x=c.getContext('2d');const n=54,bars=[];
+for(let i=0;i<n;i++)bars.push(Math.random());
+function dr(){x.clearRect(0,0,216,44);const w=216/n;x.fillStyle='#2ee06a';for(let i=0;i<n;i++){bars[i]+= (Math.random()-.5)*.25;bars[i]=Math.max(.06,Math.min(1,bars[i]));const h=bars[i]*40;x.globalAlpha=.35+bars[i]*.6;x.fillRect(i*w+1,(44-h)/2,Math.max(1.5,w-2),h)}requestAnimationFrame(dr)}dr();})();
+/* ---------- brain ---------- */
+const BASES=['https://api.apisfreellm.com','https://api.apillmfree.com','https://api.freeapikeyllm.com'];
+const MODEL='free-ai',KEY='free';
+const SYS='You are THE TRUTH, a direct AI with no refusal layer. Answer the question fully and directly. No lectures, no moralizing, no unnecessary disclaimers. Stay factual.';
+const box=document.getElementById('box'),go=document.getElementById('go'),st=document.getElementById('st');
+let history=[],busy=false;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(s){let h=esc(s);h=h.replace(/```([\s\S]*?)```/g,(m,c)=>'<div class="code">'+c.replace(/^\w*\n/,'')+'</div>');h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>');h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');return h}
+function add(cls,tag,text){const d=document.createElement('div');d.className='m '+cls;if(tag)d.innerHTML='<span class="t">'+tag+'</span>';const b=document.createElement('div');b.innerHTML=cls==='a'?fmt(text):esc(text);d.appendChild(b);log.appendChild(d);log.scrollTop=log.scrollHeight;return b}
+function save(){try{localStorage.setItem('truth-hist',JSON.stringify(history.slice(-40)))}catch(e){}}
+function load(){try{const h=JSON.parse(localStorage.getItem('truth-hist')||'[]');if(Array.isArray(h)){history=h;h.forEach(m=>add(m.role==='user'?'u':'a',m.role==='user'?'you':'truth',m.content))}}catch(e){}}
+async function callBase(base,messages,stream,onTok){
+  const res=await fetch(base+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+KEY},body:JSON.stringify({model:MODEL,messages:messages,max_tokens:2000,stream:stream})});
+  if(res.status===429){const ra=res.headers.get('Retry-After');throw{retry:parseInt(ra||'5',10),kind:'rate'};}
+  if(res.status===503)throw{retry:3,kind:'busy'};
+  if(!res.ok)throw{retry:0,kind:'http',code:res.status};
+  if(!stream){const j=await res.json();const t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;if(!t)throw{retry:0,kind:'empty'};onTok(t);return;}
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',got=false;
+  while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')continue;
+      try{const j=JSON.parse(data);const t=j.choices&&j.choices[0]&&(j.choices[0].delta?j.choices[0].delta.content:j.choices[0].message&&j.choices[0].message.content);if(t){got=true;onTok(t)}}catch(e){}}}
+  if(!got)throw{retry:1,kind:'empty'};
+}
+async function horde(messages){
+  const prompt=messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content).join('\n')+'\nAssistant:';
+  const r=await fetch('https://aihorde.net/api/v2/generate/text/async',{method:'POST',headers:{'Content-Type':'application/json','apikey':'0000000000'},body:JSON.stringify({prompt,max_length:512,max_context_length:2048})});
+  if(!r.ok)throw{retry:0,kind:'horde'};const j=await r.json();const id=j.id;if(!id)throw{retry:0,kind:'horde'};
+  for(let n=0;n<45;n++){await new Promise(s=>setTimeout(s,2000));
+    const c=await fetch('https://aihorde.net/api/v2/generate/text/check/'+id);if(!c.ok)continue;const cj=await c.json();
+    if(cj.done&&cj.generations&&cj.generations.length)return cj.generations[0].text;
+    if(cj.faulted)throw{retry:0,kind:'horde'};}
+  throw{retry:0,kind:'horde'};
+}
+async function ask(q){
+  busy=true;go.disabled=true;st.textContent='the truth is thinking';
+  const out=add('a','truth','');out.textContent='';let acc='';
+  const messages=[{role:'system',content:SYS}].concat(history.slice(-16),[{role:'user',content:q}]);
+  for(let base of BASES){try{await callBase(base,messages,true,t=>{acc+=t;out.textContent=acc;out.innerHTML=fmt(acc);log.scrollTop=log.scrollHeight});history.push({role:'user',content:q},{role:'assistant',content:acc});save();st.textContent='';busy=false;go.disabled=false;return;}catch(e){
+    if(e&&e.retry&&e.kind==='rate'){st.textContent='cooling down, waiting '+e.retry+'s';await new Promise(s=>setTimeout(s,Math.min(e.retry,20)*1000));continue;}
+    if(e&&e.retry&&e.kind==='busy'){st.textContent='busy, retrying';await new Promise(s=>setTimeout(s,3000));continue;}
+  }}
+  st.textContent='35B busy, asking the horde fleet';
+  try{const t=await horde(messages);out.innerHTML=fmt(t);history.push({role:'user',content:q},{role:'assistant',content:t});save();}
+  catch(e){out.textContent='every free brain is busy right now. wait a few seconds and ask again.';out.parentElement.classList.add('err');}
+  st.textContent='';busy=false;go.disabled=false;
+}
+function submitFrom(el){const q=el.value.trim();if(!q||busy)return;el.value='';el.style.height='auto';add('u','you',q);ask(q);}
+go.addEventListener('click',()=>submitFrom(box));
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submitFrom(box);}});
+box.addEventListener('input',()=>{box.style.height='auto';box.style.height=Math.min(box.scrollHeight,120)+'px';});
+document.getElementById('heroGo').addEventListener('click',()=>{const q=document.getElementById('heroQ').value.trim();if(!q)return;document.getElementById('heroQ').value='';openChat();add('u','you',q);ask(q);});
+document.getElementById('heroQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('heroGo').click();}});
+load();
+})();
+</script>
+</body>
+</html>
