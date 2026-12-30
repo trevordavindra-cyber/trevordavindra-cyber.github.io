@@ -106,9 +106,19 @@ async function horde(messages){
     if(cj.faulted)throw{retry:0,kind:'horde'};}
   throw{retry:0,kind:'horde'};
 }
+const STOP=new Set(['what','is','the','a','an','of','in','on','at','to','for','how','why','when','who','where','do','does','did','are','were','and','or','around','about','right','now','newest','latest','current','today','much','many','tell','me','give','can','you','please']);
+function keywords(q){return q.toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)).join(' ').slice(0,90)}
 async function wikiFacts(q){
   try{
-    const sr=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q.slice(0,100))+'&format=json&origin=*&srlimit=3');
+    const kw=keywords(q);
+    const tries=[kw,q].filter(t=>t&&t.length>2);
+    let hits=[];
+    for(const t of tries){
+      const sr=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(t)+'&format=json&origin=*&srlimit=3');
+      if(!sr.ok)continue;const sj=await sr.json();
+      hits=(sj.query&&sj.query.search)||[];
+      if(hits.length)break;
+    }
     if(!sr.ok)return null;const sj=await sr.json();
     const hits=(sj.query&&sj.query.search)||[];
     if(!hits.length)return null;
