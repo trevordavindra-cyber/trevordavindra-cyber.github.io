@@ -119,8 +119,6 @@ async function wikiFacts(q){
       hits=(sj.query&&sj.query.search)||[];
       if(hits.length)break;
     }
-    if(!sr.ok)return null;const sj=await sr.json();
-    const hits=(sj.query&&sj.query.search)||[];
     if(!hits.length)return null;
     let out='';
     for(const h of hits.slice(0,2)){
