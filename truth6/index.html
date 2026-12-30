@@ -134,15 +134,19 @@ async function ask(q){
   if(draft.trim().length>40){
     st.textContent='searching the web + refining for a smarter answer';
     let facts=null;try{facts=await factsP}catch(e){}
-    if(facts&&facts.length>40){
-      const better=await once([
-        {role:'system',content:REFSYS},
-        {role:'user',content:'QUESTION: '+q+'\n\nFRESH WEB FACTS:\n'+facts+'\n\nDRAFT ANSWER:\n'+draft}
-      ]);
-      if(better&&better.trim().length>40&&better.trim()!==draft.trim()){
-        draft=better.trim();out.innerHTML='<div style="margin-top:4px"></div>'+fmt(draft);
-        const tg=out.parentElement.querySelector('.t');if(tg)tg.innerHTML='truth <span class="sm">&bull; web-smart refined</span>';
-      }
+    const refineMsgs=[
+      {role:'system',content:REFSYS},
+      {role:'user',content:'QUESTION: '+q+(facts&&facts.length>40?'\n\nFRESH WEB FACTS (use these to correct anything outdated):\n'+facts:'')+'\n\nDRAFT ANSWER:\n'+draft}
+    ];
+    let better=null;
+    for(let t=0;t<2&&!better;t++){
+      if(t)await new Promise(r=>setTimeout(r,6000));
+      better=await once(refineMsgs);
+      if(better&&(!better.trim()||better.trim()===draft.trim()))better=null;
+    }
+    if(better&&better.trim().length>40){
+      draft=better.trim();out.innerHTML='<div style="margin-top:4px"></div>'+fmt(draft);
+      const tg=out.parentElement.querySelector('.t');if(tg)tg.innerHTML='truth <span class="sm">&bull; web-smart refined</span>';
     }
   }
   history.push({role:'user',content:q},{role:'assistant',content:draft});save();
