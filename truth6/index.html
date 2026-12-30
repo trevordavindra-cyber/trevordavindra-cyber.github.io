@@ -106,14 +106,32 @@ async function horde(messages){
     if(cj.faulted)throw{retry:0,kind:'horde'};}
   throw{retry:0,kind:'horde'};
 }
+async function wikiFacts(q){
+  try{
+    const sr=await fetch('https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(q.slice(0,100))+'&format=json&origin=*&srlimit=3');
+    if(!sr.ok)return null;const sj=await sr.json();
+    const hits=(sj.query&&sj.query.search)||[];
+    if(!hits.length)return null;
+    let out='';
+    for(const h of hits.slice(0,2)){
+      try{
+        const er=await fetch('https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro&explaintext&format=json&origin=*&titles='+encodeURIComponent(h.title));
+        if(!er.ok)continue;const ej=await er.json();
+        const pages=(ej.query&&ej.query.pages)||{};
+        for(const k in pages){const ex=(pages[k].extract||'').replace(/\s+/g,' ').slice(0,600);if(ex)out+='- '+h.title+' :: '+ex+'\n';}
+      }catch(e){}
+    }
+    return out.trim()||null;
+  }catch(e){return null}
+}
 async function webFacts(q){
   try{
     const r=await fetch('https://freeserp.ai/api.php?index=web&q='+encodeURIComponent(q));
-    if(!r.ok)return null;const j=await r.json();
-    const rs=(j.results||[]).slice(0,6);
-    if(!rs.length)return null;
-    return rs.map(x=>'- '+(x.title||'')+' :: '+(x.snippet||'').replace(/\s+/g,' ').slice(0,220)).join('\n');
-  }catch(e){return null}
+    if(r.ok){const j=await r.json();
+      const rs=(j.results||[]).slice(0,6);
+      if(rs.length)return rs.map(x=>'- '+(x.title||'')+' :: '+(x.snippet||'').replace(/\s+/g,' ').slice(0,220)).join('\n');}
+  }catch(e){}
+  return wikiFacts(q);
 }
 async function ask(q){
   busy=true;go.disabled=true;
@@ -144,7 +162,9 @@ async function ask(q){
       better=await once(refineMsgs);
       if(better&&(!better.trim()||better.trim()===draft.trim()))better=null;
     }
-    if(better&&better.trim().length>40){
+    let ok=!!better&&better.trim().length>40&&better.trim()!==draft.trim();
+    if(ok&&!facts)ok=better.trim().length>=draft.trim().length*1.25;
+    if(ok){
       draft=better.trim();out.innerHTML='<div style="margin-top:4px"></div>'+fmt(draft);
       const tg=out.parentElement.querySelector('.t');if(tg)tg.innerHTML='truth <span class="sm">&bull; web-smart refined</span>';
     }
