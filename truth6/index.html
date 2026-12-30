@@ -131,7 +131,7 @@ async function ask(q){
     try{draft=await horde(messages);out.innerHTML=fmt(draft);done=true}
     catch(e){}}
   if(!done){out.textContent='every free brain is busy right now. wait a few seconds and ask again.';out.parentElement.classList.add('err');st.textContent='';busy=false;go.disabled=false;return}
-  if(draft.trim().length>120){
+  if(draft.trim().length>40){
     st.textContent='searching the web + refining for a smarter answer';
     let facts=null;try{facts=await factsP}catch(e){}
     if(facts&&facts.length>40){
@@ -139,7 +139,7 @@ async function ask(q){
         {role:'system',content:REFSYS},
         {role:'user',content:'QUESTION: '+q+'\n\nFRESH WEB FACTS:\n'+facts+'\n\nDRAFT ANSWER:\n'+draft}
       ]);
-      if(better&&better.trim().length>Math.max(80,draft.trim().length*0.5)&&better.trim()!==draft.trim()){
+      if(better&&better.trim().length>40&&better.trim()!==draft.trim()){
         draft=better.trim();out.innerHTML='<div style="margin-top:4px"></div>'+fmt(draft);
         const tg=out.parentElement.querySelector('.t');if(tg)tg.innerHTML='truth <span class="sm">&bull; web-smart refined</span>';
       }
