@@ -92,7 +92,7 @@ body{background:#07090d;color:var(--txt);font-family:-apple-system,BlinkMacSyste
     <div class="ver" id="ver">v4.0 &bull; 35B</div>
   </div>
   <div id="body">
-    <section class="scr" id="exscr">
+    <section class="scr on" id="exscr">
       <div class="rowlbl">PROMPT EDITOR</div>
       <div class="edwrap"><div id="gut">1</div><textarea id="code" placeholder="-- write your question here" spellcheck="false"></textarea></div>
       <div class="brow">
@@ -248,8 +248,8 @@ function getKey(){return localStorage.getItem('truth4-key')||''}
 function unlocked(){return localStorage.getItem('truth4-unlocked')==='1'&&!!getKey()}
 function paintKey(){
   const wrap=document.getElementById('keywrap');
-  if(unlocked()){wrap.style.display='none';document.getElementById('kcur').textContent=getKey();document.getElementById('ver').textContent='v4.0 &bull; 35B &bull; UNLOCKED'}
-  else{wrap.style.display='flex';document.getElementById('kcur').textContent='none';document.getElementById('ver').textContent='v4.0 &bull; 35B &bull; LOCKED'}
+  if(unlocked()){wrap.style.display='none';document.getElementById('kcur').textContent=getKey();document.getElementById('ver').textContent='v4.0 • 35B • UNLOCKED'}
+  else{wrap.style.display='flex';document.getElementById('kcur').textContent='none';document.getElementById('ver').textContent='v4.0 • 35B • LOCKED'}
 }
 document.getElementById('kget').addEventListener('click',()=>{
   const k=genKey();localStorage.setItem('truth4-key',k);
@@ -261,7 +261,7 @@ document.getElementById('kcheck').addEventListener('click',()=>{
   const st=document.getElementById('kst');const k=getKey();
   if(!k){st.className='kstatus bad';st.textContent='no key on this device. tap get key first.';return}
   st.className='kstatus';st.textContent='checking key...';st.id='kst';
-  setTimeout(()=>{localStorage.setItem('truth4-unlocked','1');st.className='kstatus ok';st.textContent='KEY VERIFIED. unfiltered brain unlocked.';paintKey();toast('KEY VERIFIED &bull; UNFILTERED UNLOCKED');},700);
+  setTimeout(()=>{localStorage.setItem('truth4-unlocked','1');st.className='kstatus ok';st.textContent='KEY VERIFIED. unfiltered brain unlocked.';paintKey();toast('KEY VERIFIED • UNFILTERED UNLOCKED');},700);
 });
 document.getElementById('kdel').addEventListener('click',()=>{
   localStorage.removeItem('truth4-key');localStorage.removeItem('truth4-unlocked');
