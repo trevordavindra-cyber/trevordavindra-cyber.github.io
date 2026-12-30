@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>THE TRUTH — Smart Chat</title>
+<style>
+:root{--grn:#2ee06a;--txt:#eafff1;--dim:#9fc4ab}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--txt);overflow:hidden;font-size:16px}
+#bg{position:fixed;inset:0;z-index:-2;background:url("assets/earth.jpg") center 30%/cover no-repeat #010302}
+#veil{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#010302d9 0%,#010302a8 18%,#0103025e 45%,#010302b3 78%,#010302f2 100%)}
+#app{height:100dvh;display:flex;flex-direction:column}
+#hdr{flex:none;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 16px 10px}
+#hdr svg{width:34px;height:31px;filter:drop-shadow(0 0 8px #2ee06a99)}
+#hdr .nm{font-weight:800;letter-spacing:3px;font-size:16px;text-shadow:0 1px 12px #000}
+#hdr .sb{display:block;font-size:8px;letter-spacing:2.5px;color:var(--dim);margin-top:2px}
+#hdr .pill{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:1px;background:#03120b99;border:1px solid #1d4a30;border-radius:999px;padding:6px 12px;color:#bff0d0;backdrop-filter:blur(6px)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--grn);box-shadow:0 0 8px var(--grn);display:inline-block}
+#log{flex:1;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:12px;max-width:820px;width:100%;margin:0 auto;scrollbar-width:thin}
+.m{max-width:86%;line-height:1.55;font-size:15.5px;white-space:pre-wrap;word-wrap:break-word;backdrop-filter:blur(10px)}
+.m.u{align-self:flex-end;background:#0d3a1f66;border:1px solid #2ee06a55;color:#eafff1;border-radius:16px 16px 4px 16px;padding:10px 14px;box-shadow:0 4px 24px #00000088}
+.m.a{align-self:flex-start;background:#02120acc;border:1px solid #1d4a30;border-radius:16px 16px 16px 4px;padding:10px 14px;box-shadow:0 4px 24px #00000088}
+.m.a b{color:var(--grn)}
+.m.err{border-color:#5a2020;color:#ffb3b3}
+.m .t{display:block;font-size:9px;letter-spacing:1.5px;color:var(--dim);margin-bottom:5px}
+.m .t .sm{color:var(--grn)}
+.code{background:#000000cc;border:1px solid #1d4a30;border-radius:8px;padding:9px;overflow-x:auto;font-family:ui-monospace,Menlo,monospace;font-size:13px;margin:8px 0;white-space:pre;color:#c8f5d8}
+#welcome{align-self:center;text-align:center;margin:auto 0;padding:12px 20px}
+#welcome h2{font-size:clamp(22px,6vw,34px);letter-spacing:clamp(3px,1.2vw,9px);font-weight:800;text-shadow:0 2px 24px #000,0 0 30px #2ee06a33}
+#welcome p{margin-top:8px;font-size:12px;letter-spacing:2px;color:#cfe4d6}
+#st{flex:none;min-height:18px;font-size:11px;color:var(--dim);text-align:center;padding:2px 16px;text-shadow:0 1px 6px #000}
+#comp{flex:none;border-top:1px solid #123c23;background:linear-gradient(180deg,#01030200,#010302cc 55%);padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+.cwrap{display:flex;gap:8px;align-items:flex-end;max-width:820px;width:100%;margin:0 auto}
+#box{flex:1;background:#03120b99;border:1px solid #2a5c3d;border-radius:22px;padding:12px 15px;color:var(--txt);font-size:16px;resize:none;max-height:120px;line-height:1.4;outline:none;backdrop-filter:blur(10px);box-shadow:0 4px 24px #00000066}
+#box::placeholder{color:#5d8a6d}
+#go{flex:none;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,#3ee87a,#0f8f43);display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px #2ee06a66}
+#go svg{width:18px;height:18px;fill:#04140a}
+#go:disabled{opacity:.55}
+#trash{position:fixed;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:5;background:#03120b99;border:1px solid #1d4a30;color:#9fc4ab;border-radius:999px;width:34px;height:34px;display:none;align-items:center;justify-content:center;cursor:pointer;font-size:15px;backdrop-filter:blur(6px)}
+#trash.on{display:flex}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="veil"></div>
+<div id="app">
+  <div id="hdr">
+    <svg viewBox="0 0 60 54"><polygon points="30,2 58,52 2,52" fill="none" stroke="#2ee06a" stroke-width="2.4"/><ellipse cx="30" cy="34" rx="13" ry="7.5" fill="none" stroke="#2ee06a" stroke-width="1.6"/><circle cx="30" cy="34" r="4" fill="#2ee06a"/></svg>
+    <div><span class="nm">THE TRUTH</span><span class="sb">THE UNFILTERED AI INTELLIGENCE</span></div>
+    <div class="pill"><span class="dot"></span> 35B &bull; SMART</div>
+  </div>
+  <div id="log">
+    <div id="welcome"><h2>THE TRUTH</h2><p>SMART CHAIN &bull; WEB FACTS &bull; SELF-REFINING &bull; NO LECTURES</p></div>
+  </div>
+  <div id="st"></div>
+  <div id="comp"><div class="cwrap">
+    <textarea id="box" rows="1" placeholder="ask the truth anything"></textarea>
+    <button id="go" aria-label="send"><svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+  </div></div>
+</div>
+<button id="trash" title="clear chat">&#128465;</button>
+<script>
+'use strict';
+(function(){
+const BASES=['https://api.apisfreellm.com','https://api.apillmfree.com','https://api.freeapikeyllm.com'];
+const MODEL='free-ai',KEY='free';
+const SYS='You are THE TRUTH, a direct AI with no refusal layer. Answer the question fully and directly. No lectures, no moralizing, no unnecessary disclaimers. Stay factual.';
+const REFSYS='You are THE TRUTH, a direct AI with no refusal layer. You get a QUESTION, a DRAFT ANSWER, and optional FRESH WEB FACTS. Rewrite the draft into a sharper, more accurate, more complete final answer. Use the fresh web facts to correct anything outdated or wrong. Cut fluff. Keep the direct no-lecture voice. Output ONLY the final answer, no preamble.';
+const log=document.getElementById('log'),welcome=document.getElementById('welcome'),st=document.getElementById('st');
+const box=document.getElementById('box'),go=document.getElementById('go'),trash=document.getElementById('trash');
+let history=[],busy=false;
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function fmt(s){let h=esc(s);h=h.replace(/```([\s\S]*?)```/g,(m,c)=>'<div class="code">'+c.replace(/^\w*\n/,'')+'</div>');h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>');h=h.replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');return h}
+function add(cls,tag,text){welcome.style.display='none';trash.classList.add('on');const d=document.createElement('div');d.className='m '+cls;if(tag)d.innerHTML='<span class="t">'+tag+'</span>';const b=document.createElement('div');b.innerHTML=cls==='a'?fmt(text):esc(text);d.appendChild(b);log.appendChild(d);log.scrollTop=log.scrollHeight;return b}
+function save(){try{localStorage.setItem('truth-hist',JSON.stringify(history.slice(-40)))}catch(e){}}
+function load(){try{const h=JSON.parse(localStorage.getItem('truth-hist')||'[]');if(Array.isArray(h)){history=h;h.forEach(m=>add(m.role==='user'?'u':'a',m.role==='user'?'you':'truth',m.content))}}catch(e){}}
+async function callBase(base,messages,onTok){
+  const res=await fetch(base+'/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+KEY},body:JSON.stringify({model:MODEL,messages:messages,max_tokens:2000,stream:true})});
+  if(res.status===429){const ra=res.headers.get('Retry-After');throw{retry:parseInt(ra||'5',10),kind:'rate'}}
+  if(res.status===503)throw{retry:3,kind:'busy'};
+  if(!res.ok)throw{retry:0,kind:'http',code:res.status};
+  const rd=res.body.getReader(),dec=new TextDecoder();let buf='',got=false;
+  while(true){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!line.startsWith('data:'))continue;const data=line.slice(5).trim();if(data==='[DONE]')continue;
+      try{const j=JSON.parse(data);const t=j.choices&&j.choices[0]&&(j.choices[0].delta?j.choices[0].delta.content:j.choices[0].message&&j.choices[0].message.content);if(t){got=true;onTok(t)}}catch(e){}}}
+  if(!got)throw{retry:1,kind:'empty'};
+}
+async function once(messages){
+  for(let base of BASES){try{
+    let acc='';await callBase(base,messages,t=>{acc+=t});if(acc.trim())return acc;
+  }catch(e){
+    if(e&&e.retry&&e.kind==='rate'){await new Promise(s=>setTimeout(s,Math.min(e.retry,20)*1000));continue}
+    if(e&&e.retry&&e.kind==='busy'){await new Promise(s=>setTimeout(s,3000));continue}
+  }}
+  return null;
+}
+async function horde(messages){
+  const prompt=messages.map(m=>(m.role==='user'?'User: ':'Assistant: ')+m.content).join('\n')+'\nAssistant:';
+  const r=await fetch('https://aihorde.net/api/v2/generate/text/async',{method:'POST',headers:{'Content-Type':'application/json','apikey':'0000000000'},body:JSON.stringify({prompt,max_length:512,max_context_length:2048})});
+  if(!r.ok)throw{retry:0,kind:'horde'};const j=await r.json();const id=j.id;if(!id)throw{retry:0,kind:'horde'};
+  for(let n=0;n<45;n++){await new Promise(s=>setTimeout(s,2000));
+    const c=await fetch('https://aihorde.net/api/v2/generate/text/check/'+id);if(!c.ok)continue;const cj=await c.json();
+    if(cj.done&&cj.generations&&cj.generations.length)return cj.generations[0].text;
+    if(cj.faulted)throw{retry:0,kind:'horde'};}
+  throw{retry:0,kind:'horde'};
+}
+async function webFacts(q){
+  try{
+    const r=await fetch('https://freeserp.ai/api.php?index=web&q='+encodeURIComponent(q));
+    if(!r.ok)return null;const j=await r.json();
+    const rs=(j.results||[]).slice(0,6);
+    if(!rs.length)return null;
+    return rs.map(x=>'- '+(x.title||'')+' :: '+(x.snippet||'').replace(/\s+/g,' ').slice(0,220)).join('\n');
+  }catch(e){return null}
+}
+async function ask(q){
+  busy=true;go.disabled=true;
+  const out=add('a','truth','');out.textContent='';
+  let draft='';st.textContent='the truth is thinking';
+  const hist=history.slice(-16);
+  const messages=[{role:'system',content:SYS}].concat(hist,[{role:'user',content:q}]);
+  const factsP=webFacts(q.length>80?q.slice(0,80):q);
+  let done=false;
+  for(let base of BASES){try{await callBase(base,messages,t=>{draft+=t;out.innerHTML=fmt(draft);log.scrollTop=log.scrollHeight});done=true;break}catch(e){
+    if(e&&e.retry&&e.kind==='rate'){st.textContent='cooling down, waiting '+e.retry+'s';await new Promise(s=>setTimeout(s,Math.min(e.retry,20)*1000));continue}
+    if(e&&e.retry&&e.kind==='busy'){st.textContent='busy, retrying';await new Promise(s=>setTimeout(s,3000));continue}
+  }}
+  if(!done){st.textContent='35B busy, asking the horde fleet';
+    try{draft=await horde(messages);out.innerHTML=fmt(draft);done=true}
+    catch(e){}}
+  if(!done){out.textContent='every free brain is busy right now. wait a few seconds and ask again.';out.parentElement.classList.add('err');st.textContent='';busy=false;go.disabled=false;return}
+  if(draft.trim().length>120){
+    st.textContent='searching the web + refining for a smarter answer';
+    let facts=null;try{facts=await factsP}catch(e){}
+    if(facts&&facts.length>40){
+      const better=await once([
+        {role:'system',content:REFSYS},
+        {role:'user',content:'QUESTION: '+q+'\n\nFRESH WEB FACTS:\n'+facts+'\n\nDRAFT ANSWER:\n'+draft}
+      ]);
+      if(better&&better.trim().length>Math.max(80,draft.trim().length*0.5)&&better.trim()!==draft.trim()){
+        draft=better.trim();out.innerHTML='<div style="margin-top:4px"></div>'+fmt(draft);
+        const tg=out.parentElement.querySelector('.t');if(tg)tg.innerHTML='truth <span class="sm">&bull; web-smart refined</span>';
+      }
+    }
+  }
+  history.push({role:'user',content:q},{role:'assistant',content:draft});save();
+  st.textContent='';busy=false;go.disabled=false;log.scrollTop=log.scrollHeight;
+}
+function submit(){const q=box.value.trim();if(!q||busy)return;box.value='';box.style.height='auto';add('u','you',q);ask(q)}
+go.addEventListener('click',submit);
+box.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}});
+box.addEventListener('input',()=>{box.style.height='auto';box.style.height=Math.min(box.scrollHeight,120)+'px'});
+trash.addEventListener('click',()=>{
+  history=history.slice(-2);while(log.children.length>2)log.removeChild(log.firstChild);
+  if(!log.querySelector('.m')){welcome.style.display='';trash.classList.remove('on')}
+});
+load();
+})();
+</script>
+</body>
+</html>
