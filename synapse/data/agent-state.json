@@ -1,8 +1,20 @@
 {
   "v": "0.6-server",
-  "cycle": 161,
+  "cycle": 162,
   "startedAt": 1794228560595,
   "events": [
+    {
+      "t": 1798849856601,
+      "type": "act",
+      "src": "server",
+      "text": "STRATEGIST → server proposal #27 queued"
+    },
+    {
+      "t": 1798849856601,
+      "type": "think",
+      "src": "server",
+      "text": "STRATEGIST (server) — file a mission report"
+    },
     {
       "t": 1798829164144,
       "type": "act",
@@ -1190,18 +1202,6 @@
       "type": "think",
       "src": "server",
       "text": "SCOUT (server) — verify one new research topic and file it"
-    },
-    {
-      "t": 1795881982319,
-      "type": "act",
-      "src": "server",
-      "text": "SCOUT → Mixture of experts: Mixture of experts (MoE) is a machine learning technique where multiple expert networks (learners) are used to divide a problem space into homogeneous regions. MoE repres"
-    },
-    {
-      "t": 1795881982141,
-      "type": "think",
-      "src": "server",
-      "text": "SCOUT (server) — verify one new research topic and file it"
     }
   ],
   "memory": {
@@ -1376,7 +1376,7 @@
       "arg": {}
     }
   ],
-  "nextDecisionId": 27,
+  "nextDecisionId": 28,
   "cards": [],
   "theme": "synapse",
   "researched": [
@@ -1392,7 +1392,7 @@
     "Mixture of experts"
   ],
   "metrics": {
-    "done": 148,
+    "done": 149,
     "failed": 13,
     "toolStats": {}
   },
